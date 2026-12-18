@@ -57,3 +57,9 @@ None recorded.
 - acclaim.mp3 — earshot crowd/cheer · sfxwright
 
 - jeer.mp3 — earshot crowd/boo · sfxwright
+
+- fist.mp3 — earshot hit/punch · sfxwright
+
+- tavern.mp3 — earshot laugh/crowd · sfxwright
+
+- goblet.mp3 — earshot glass/cheers · sfxwright

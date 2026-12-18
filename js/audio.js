@@ -4,6 +4,9 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
+  goblet: ['goblet'],
+  tavern: ['tavern'],
+  fist: ['fist'],
   jeer: ['jeer'],
   acclaim: ['acclaim'],
   exhale: ['exhale'],
@@ -91,7 +94,7 @@ export const SFX = (() => {
       const i = beat % 16, dt = nextBeat - ac.currentTime;
       if (K[i]) play1('timpani', 0.55, kr, dt);
       if (T[i] && intensity > 0.3) play1('timpani', 0.3, tr, dt);
-      if (A[i] && intensity > (cfg.music === 'north' ? 0.2 : 0.72) && buf[FILES[acc][0]]) play1(FILES[acc][0], cfg.music === 'north' ? 0.5 : 0.35, cfg.music === 'north' ? 0.9 : 0.5, dt);
+      if (A[i] && intensity > (cfg.music === 'north' || !['rome','japan','teuton'].includes(cfg.music) ? 0.2 : 0.72) && buf[FILES[acc][0]]) play1(FILES[acc][0], cfg.music === 'north' ? 0.5 : 0.35, cfg.music === 'north' ? 0.9 : 0.5, dt);
       nextBeat += spb; beat++;
     }
   }
@@ -102,6 +105,10 @@ export const SFX = (() => {
   }
   return {
     init, play, setLoop,
+    style(id,[bpm,k,t,a,kr,tr,acc]) {
+      const bar = hits => Array.from({length:16},(_,i)=>hits.includes(i));
+      STYLES[id]=[bpm,bar(k),bar(t),bar(a),kr,tr,acc];
+    },
     get ready() { return loaded; },
     toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },

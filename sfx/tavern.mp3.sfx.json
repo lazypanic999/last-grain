@@ -1,0 +1,24 @@
+{
+ "file": "tavern.mp3",
+ "sha256": "e8d246268646da7571ee1aef0e068156bd9161723e446c59e5009458b71d826d",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "laugh/crowd",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "peak",
+   "value": -4.0,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  null
+ ]
+}

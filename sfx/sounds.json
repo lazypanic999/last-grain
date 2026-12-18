@@ -2484,6 +2484,125 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "fist",
+   "event": "hit/punch",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.28,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "fist.mp3",
+     "sha256": "a343b897b106a2caab5ad69724afa206f6b912f7a5bc89f894017fc196d20047",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "hit/punch",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "tidy",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "tavern",
+   "event": "laugh/crowd",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 3.05,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "tavern.mp3",
+     "sha256": "e8d246268646da7571ee1aef0e068156bd9161723e446c59e5009458b71d826d",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "laugh/crowd",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "goblet",
+   "event": "glass/cheers",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.795,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "goblet.mp3",
+     "sha256": "9d00249defde78a00bb78b5d6427f8a166342817c5ccd3d0fb20eb9cde40c280",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "glass/cheers",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

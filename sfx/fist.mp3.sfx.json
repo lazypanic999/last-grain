@@ -1,0 +1,29 @@
+{
+ "file": "fist.mp3",
+ "sha256": "a343b897b106a2caab5ad69724afa206f6b912f7a5bc89f894017fc196d20047",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "hit/punch",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "peak",
+   "value": -4.0,
+   "date": "2026-12-18"
+  },
+  {
+   "op": "tidy",
+   "value": null,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  "fist.mp3"
+ ]
+}
