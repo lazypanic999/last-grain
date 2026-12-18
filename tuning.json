@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "values": [
+    { "id": "hitstopLightMs", "value": 65, "min": 0, "max": 140, "label": "Hafif vuruş donması (ms)" },
+    { "id": "hitstopHeavyMs", "value": 115, "min": 0, "max": 220, "label": "Ağır vuruş donması (ms)" },
+    { "id": "hitstopBlockMs", "value": 55, "min": 0, "max": 140, "label": "Kalkan donması (ms)" },
+    { "id": "hitstopKoMs", "value": 170, "min": 0, "max": 400, "label": "Nakavt donması (ms)" },
+    { "id": "shakeMax", "value": 11, "min": 0, "max": 24, "label": "En büyük ekran sarsıntısı (px)" },
+    { "id": "shakeScale", "value": 1.35, "min": 0, "max": 3, "label": "Sarsıntı çarpanı" },
+    { "id": "kick", "value": 5, "min": 0, "max": 12, "label": "Vuruş yönüne tepme (px)" },
+    { "id": "traumaDecay", "value": 1.5, "min": 0.3, "max": 4, "label": "Sarsıntının sönme hızı" },
+    { "id": "animFps", "value": 15, "min": 8, "max": 60, "label": "Karakter animasyon kare hızı" },
+    { "id": "rays", "value": 1, "min": 0, "max": 1, "label": "Işık huzmeleri" }
+  ]
+}

@@ -1,0 +1,843 @@
+{
+ "schema": 1,
+ "project": "Arena",
+ "use": "game",
+ "commercial": true,
+ "frame_rate": null,
+ "style": "gritty roman arena, gladiator duel",
+ "created": "2026-12-18",
+ "sounds": [
+  {
+   "id": "swing",
+   "event": "light sword swing",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "swing_1.mp3",
+     "sha256": "9cb47c2ad797a68e00ff45b356a609b2dc54893d6d46dea7f38c34d8668c3101",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "swing_2.mp3",
+     "sha256": "9f68105481d74d2437ba2d6a9d2f9e0ce01c4b05ea8e27d9a700eb8f9f0d46ac",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "swing_3.mp3",
+     "sha256": "14bd7105d8e9ef4f658105d0e72900b33b876969716c552007c28dd29bcb0dbd",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "whoosh",
+   "event": "heavy attack swing",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "whoosh_1.mp3",
+     "sha256": "655ecf90811b8af992a69a63246501efab134157f7e5803eb925f4a7c10d9be3",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "whoosh_2.mp3",
+     "sha256": "8ecae1781906ccf8c887dba825ce77be3ab1ee0cfc7a96b27f13547e5464713f",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "clash",
+   "event": "blade hits shield",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "clash_1.mp3",
+     "sha256": "0fcaabad22f59dd82d0b32e89957d80c45cd559346f4fda21f5dc322f3b0715a",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "clash_2.mp3",
+     "sha256": "a053bdc35ff6995dbec14b2e1abd4af5f398955c357df5646c656118a688f915",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "clash_3.mp3",
+     "sha256": "061883790117252e29cc1a0b45b32d8a65e9896183939c2c91106b8c4ca29dfc",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "block",
+   "event": "shield takes a blow",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "block_1.mp3",
+     "sha256": "b182303cdeb53a420686c19f6b06b373a6a5586c23dcd9164b0f434b6d2769fc",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "block_2.mp3",
+     "sha256": "fc8408fe9e6a9c8e25ea9faab7689c8c0f7366d08dcbd6158ce5549195ee40a2",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "cut",
+   "event": "sword cuts flesh",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "cut_1.mp3",
+     "sha256": "74efc308133d54d65ceab64cd99bd23148b2366dcd2176b5f1be6a61ca56ac68",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "cut_2.mp3",
+     "sha256": "ef5406cb375db58e1b0c30d75df6ddee4c591de06cdd05353835abda65ba23b8",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "cut_3.mp3",
+     "sha256": "9700e4ae7373568448163ad6c68337f08327ffe8bb4015807b2fbe46394290a7",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "crit",
+   "event": "heavy/critical hit",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "crit_1.mp3",
+     "sha256": "af168a59887af1b8daeede918eddb1dae8a1e1449829edeb8859fd5be1761ee7",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "crit_2.mp3",
+     "sha256": "0107d6d96edd7d6b8525d62b1342d58a9e49ac3211082fe9134b74080c687c1c",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "fall",
+   "event": "body hits sand",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "fall.mp3",
+     "sha256": "e1173ea6978bb57c5a6c2bd223c12fc8edb57827c3d23b82ed8481b2e98af429",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "bodyfall",
+   "event": "KO collapse",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "bodyfall.mp3",
+     "sha256": "b166fd009555ae3c4e6f4443247f1676d3d998a9232bb2f55507cc51d93cfb85",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "cheer",
+   "event": "crowd cheers",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "cheer_1.mp3",
+     "sha256": "6dac4200e8edd708f47f5d63a843e1edc91ffdc6a9e33ce2dd4223e841e5e205",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "cheer_2.mp3",
+     "sha256": "e9cd643f3628c6eb95ad81dde576eac3050474d5cbba6842b39e1665d90acc5a",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "boo",
+   "event": "crowd boos",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "boo.mp3",
+     "sha256": "a88873eda57fa54938590acf61a52aee8942bb44720f635594ef6e3870e9d992",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "applause",
+   "event": "crowd applauds",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 3.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "applause.mp3",
+     "sha256": "6388b7ff7272368d635ff078366291bf5493a378aa2bedd81100a095ed2e80ac",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "horn",
+   "event": "round start horn",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.7,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "horn.mp3",
+     "sha256": "0aa6aafe439464c88e6130f8d04b25271fc27939eb1f7a9a4cbb220f14bcd505",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "timpani",
+   "event": "fight start",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.2,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "timpani.mp3",
+     "sha256": "d452f481831953f5b4588bd378615c0bf59c54c3e9b381be298f7879fd91ea70",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "boom",
+   "event": "KO boom",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "boom.mp3",
+     "sha256": "aa0e7aa0427c02b01b15b15f0b8d54c1107ec4f00b8c0e4e0badb32943f3d7dd",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "roll",
+   "event": "round intro drum roll",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 6.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "roll.mp3",
+     "sha256": "f702a7fcefa4ccaeaec37d7ddc57154e39e1975954634f0bd13833f207b57211",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "gong",
+   "event": "match end",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "gong.mp3",
+     "sha256": "d28c5cee520703f732df1bcf48c5f87e497f611f7ad57d60c5b1e14a281c0d77",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "event": "footstep on sand",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.5,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "step.mp3",
+     "sha256": "60e34558d630306426555da350f3e7d7566815892b43cf00769e7e10f83aa342",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "event": "arena gate",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.7,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "gate.mp3",
+     "sha256": "6ef1f00e9c122e215b5f2de68c71f635a811bbc4506fc656a7ffd1a6fceb8e24",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "amb_crowd",
+   "event": "crowd murmur bed",
+   "kind": "ambience",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 10.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "amb_crowd.wav",
+     "sha256": "beabf64a57f6b244f588490669a7433580e67589594c0673718076d8e556c987",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "amb_fire",
+   "event": "brazier fire bed",
+   "kind": "ambience",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 10.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "amb_fire.wav",
+     "sha256": "0ab3fda53ce168bef382c3e38a33746178665a75de68002a203eb49e44dd59c8",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "amb_wind",
+   "event": "wind bed",
+   "kind": "ambience",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 10.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "amb_wind.wav",
+     "sha256": "b78e2fe40bd54871ebcd420b8e237889a17e6d7d83214c9c322874eb001622ab",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "title": "",
+      "author": "earshot (Leonxlnx), rendered for this project",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,16 +1,26 @@
 # Arena — 2D pixel art 1v1 düello
 
-Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü prototipi. İlk bölüm: Kolezyum (Murmillo vs Thraex).
+Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. İlk bölüm: Kolezyum (Murmillo vs Thraex), gün batımı.
 
-- Tek dosya: `index.html` (bağımlılık yok, tarayıcıda aç)
-- Karakterler şimdilik kodla çizilen iskelet + pixel fırça; ileride sprite sheet ile değiştirilecek
-- Kan, kıvılcım, toz parçacıkları; kumda kalıcı kan lekeleri; hitstop, ekran sarsıntısı, KO slow-motion
-- Sesler WebAudio ile kod içinde üretiliyor
+Yerelde çalıştırmak için (ES modülleri ve ses dosyaları yüzünden bir sunucu gerekir):
+
+```bash
+python3 -m http.server 8000   # sonra http://localhost:8000
+```
+
+## Kullanılan açık kaynak repolar
+
+| Repo | Oyunda ne yapıyor |
+|---|---|
+| [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | `vendor/pixelfx/`: mangallar (`fire/brazier`), kalkan çarpışması (`impacts/parry`), vuruş kıvılcımı (`impacts/hit-spark`, kan paletiyle), ağır/kritik/KO patlaması (`impacts/crit-hit`), düşüş tozu (`impacts/blunt-hit`). `fx/arena-rays.js` pixelfx `weather/god-rays`'ten 480×270 ve şeffaf hava için uyarlandı. |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT) | `sfx/` içindeki tüm sesler earshot ile üretildi: kılıç savurma, kılıç çarpışması, kalkan, kesik, kritik vuruş, düşüş, kalabalık tezahürat/yuhalama/alkış, boru, timpani, davul ruloları, gong, kum adımı, kapı; ortam döngüleri (kalabalık uğultusu, ateş, rüzgâr). Savaş davulları da earshot timpanisinden çalınıyor. |
+| [m4bwav/sfxwright](https://github.com/m4bwav/sfxwright) (MIT) | Sesleri kırptı, fade verdi, pitch indirdi, ortam seslerini dikişsiz döngüye çevirdi (`loop`), seviyeledi (`level`), kontrol etti (`check`), webe hazırladı (`finish`). `sfx/sounds.json` sfxwright listesi; `ship` sonucu: **CLEAR**. |
+| [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Oyun hissi kuralları `skills-v2/game/references/game-feel-craft.md`'den: travma tabanlı kamera sarsıntısı, aktöre özel vuruş donması (45–120 ms), donmada girdi tamponu, `tuning.json` ile canlı ayar. `window.__omGame` (getState / runSelfTests / sendAction / tuning) opengame playtest sözleşmesi. |
+| [WordPress/openverse](https://github.com/WordPress/openverse) | Henüz kullanılmadı: api.openverse.org bu geliştirme ortamının ağ izinlerinde kapalı. |
 
 ## Kontroller
 A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
 
 ## Yol haritası
-1. Kolezyum (gladyatör) — prototip ✅ (gün batımı, parallax kamera, davullar)
+1. Kolezyum (gladyatör) ✅
 2. Kuzey (viking, kar) 3. Turnuva (atlı mızrak) 4. Sokak (haydut yumruk kavgası)
-5. pixelfx efektleri, earshot/sfxwright sesleri, gerçek sprite'lar

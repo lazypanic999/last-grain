@@ -1,0 +1,47 @@
+# Sound credits and licences: Arena
+
+Generated from the sound list on 2026-12-18.
+
+## Attribution owed
+
+None.
+
+## AI tools used to make shipped sound
+
+None recorded.
+
+## Every file
+
+| Sound | File | Type | Source | Licence |
+|---|---|---|---|---|
+| swing | out/swing_1.mp3 | generated | earshot | own |
+| swing | out/swing_2.mp3 | generated | earshot | own |
+| swing | out/swing_3.mp3 | generated | earshot | own |
+| whoosh | out/whoosh_1.mp3 | generated | earshot | own |
+| whoosh | out/whoosh_2.mp3 | generated | earshot | own |
+| clash | out/clash_1.mp3 | generated | earshot | own |
+| clash | out/clash_2.mp3 | generated | earshot | own |
+| clash | out/clash_3.mp3 | generated | earshot | own |
+| block | out/block_1.mp3 | generated | earshot | own |
+| block | out/block_2.mp3 | generated | earshot | own |
+| cut | out/cut_1.mp3 | generated | earshot | own |
+| cut | out/cut_2.mp3 | generated | earshot | own |
+| cut | out/cut_3.mp3 | generated | earshot | own |
+| crit | out/crit_1.mp3 | generated | earshot | own |
+| crit | out/crit_2.mp3 | generated | earshot | own |
+| fall | out/fall.mp3 | generated | earshot | own |
+| bodyfall | out/bodyfall.mp3 | generated | earshot | own |
+| cheer | out/cheer_1.mp3 | generated | earshot | own |
+| cheer | out/cheer_2.mp3 | generated | earshot | own |
+| boo | out/boo.mp3 | generated | earshot | own |
+| applause | out/applause.mp3 | generated | earshot | own |
+| horn | out/horn.mp3 | generated | earshot | own |
+| timpani | out/timpani.mp3 | generated | earshot | own |
+| boom | out/boom.mp3 | generated | earshot | own |
+| roll | out/roll.mp3 | generated | earshot | own |
+| gong | out/gong.mp3 | generated | earshot | own |
+| step | out/step.mp3 | generated | earshot | own |
+| gate | out/gate.mp3 | generated | earshot | own |
+| amb_crowd | out/amb_crowd.wav | generated | earshot | own |
+| amb_fire | out/amb_fire.wav | generated | earshot | own |
+| amb_wind | out/amb_wind.wav | generated | earshot | own |
