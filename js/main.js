@@ -1,5 +1,6 @@
 // Arena — 2D pixel art 1v1 düello. pixelfx (efektler), earshot + sfxwright (sesler), opengame (oyun hissi kuralları,
 // tuning.json ve window.__omGame test kancası sözleşmesi) ile.
+import { readRoad, writeRoad, encounter, record, score, testRoad } from './campaign.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
 
@@ -841,6 +842,11 @@ function makeCombos(kind, M) {
   if (!sam) list.push(combo('JJJ', last.name, last));
   if (kind === 'berserker') list.push(combo('JJJJ','Kurt pençesi',second,{cost:18,rec:24}),combo('JJJJK','Son nefes',heavy,{wind:12,dmg:30,rec:42,knock:true}));
   if (kind === 'murmillo') list.push(combo('>JK','Kalkan ve gladius',first,{kind:'pierce',dmg:18}));
+  for (const [id,d] of Object.entries(LEVELS)) {
+    const [input,name,kind,dmg] = d.unlock;
+    list.push(combo(input,name,kind === 'mordhau' ? heavy : last,
+      {kind,dmg,wind:9,cost:17,gdmg:3,lunge:5},id));
+  }
   return list;
 }
 function available(c, F) { return !c.unlock || F !== player || game.mode === 'practice' || game.unlocked.includes(c.unlock); }
@@ -1170,7 +1176,7 @@ class Fighter {
     if (this.st < 0) this.st = 0;
 
     this.x += this.vx; this.vx *= this.onIce() ? 0.95 : 0.82;
-    if (!this.dead) this.envCollide(opp);
+    if (!this.dead && game.state !== 'finish') this.envCollide(opp);
     for (const key in target) this.pose[key] += (target[key] - this.pose[key]) * k;
     const stepN = Math.max(1, Math.round(60 / TUNE.animFps / (this.state === 'active' || this.state === 'fin' ? 2 : 1)));
     if (!this.spose || this.state !== this.lastState || ++this.stepT >= stepN) { this.spose = { ...this.pose }; this.swalk = this.walkPh; this.stepT = 0; }
@@ -1253,12 +1259,12 @@ class Fighter {
     const tr = this.trail; let sdx = f, sdy = heavy ? 0.9 : -0.25;
     if (tr.length >= 2) { const p1 = tr[tr.length - 1], p0 = tr[tr.length - 2]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1) { sdx = p1.x - p0.x; sdy = p1.y - p0.y; } }
     const sn = Math.hypot(sdx, sdy) || 1; sdx /= sn; sdy /= sn;
-    const mul = this.stats.dmg * this.factor * (this.perfect ? 1.12 : 1) * (this.rage > 0 ? 1.4 : 1) * (this.lost.w || this.lost.s ? 0.85 : 1);
+    const mul = this.stats.dmg * (this === player && game.boost ? 1.18 : 1) * this.factor * (this.perfect ? 1.12 : 1) * (this.rage > 0 ? 1.4 : 1) * (this.lost.w || this.lost.s ? 0.85 : 1);
     const blocked = opp.state === 'block' && opp.face === -f && opp.guardBroken <= 0;
     if (blocked) {
       this.broken = true; this.penalty += 6; this.combo = 0;
       opp.riposte = 20;
-      if (opp.t < msF(TUNE.parryMs)) {
+      if (opp.t < msF(LV.id === 'japan' ? 48 : TUNE.parryMs)) {
         this.penalty += 12; opp.parried = 23; opp.st = Math.min(100, opp.st + 6);
         SFX.clang(true); popup('SAVMA', opp.x, GROUND - 65, '#a9ebff');
         fxWorld.spawn(FX.parry, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, seed: 5 });
@@ -1285,6 +1291,8 @@ class Fighter {
     let dmg = a.dmg * mul, label = null;
     if (opp.state === 'stagger') { dmg *= 1.5; label = 'KRİTİK'; }
     else if (opp.state === 'windup') { dmg *= 1.25; label = 'KARŞI'; }
+    if (LV.id === 'teuton' && opp === enemy && !['pierce','mordhau'].includes(a.kind) && opp.state !== 'stagger') dmg *= .44;
+    if (LV.id === 'japan' && (this.sequence === 'P-K' || a.kind === 'dash' || opp.state === 'recover')) dmg *= 1.35;
     dmg *= 1 - opp.stats.armor * (a.kind === 'pierce' ? 0.3 : 1);
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.vx += f * a.kb;
     if (a.kind === 'bash' || a.kind === 'mordhau') { opp.set('stagger'); opp.t = a.kind === 'bash' ? 10 : 0; if (a.kind === 'mordhau') { opp.dent = (opp.dent || 0) + 1; SFX.play('g_dent', { vol: 1 }); } else SFX.play('g_slam', { vol: 0.9 }); }
@@ -1309,7 +1317,15 @@ class Fighter {
     if (heavy || label === 'KRİTİK') { fxWorld.spawn(FX.critHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, flip: f < 0, seed: R(rnd(1, 99)) }); game.flash = 0.22; }
     else fxWorld.spawn(FX.hitSpark, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: pick([PAL.bloodSpark, PAL.blood]), angle: Math.atan2(sdy, sdx), seed: R(rnd(1, 99)) });
     game.excite = Math.min(1, game.excite + (heavy ? 0.35 : 0.18));
-    if (this === player && LV.id === 'rome' && this.repeat >= 3) SFX.play('jeer',{vol:.35});
+    if (this === player && LV.def.aiProfile.style === 'tempo') {
+      game.favor = clamp(game.favor + (this.repeat > 1 ? -24 : this.perfect ? 37 : 18),0,100);
+      if (this.repeat > 1) SFX.play('jeer',{vol:.35});
+      if (game.favor >= 100) {
+        game.favor = 0; game.boost = 210; SFX.play('acclaim',{vol:.52});
+        popup('COŞKU',this.x,GROUND-82,'#ffcf55');
+      }
+      game.excite = Math.max(game.excite,game.favor/100);
+    }
     else if (this.perfect) SFX.play('acclaim',{vol:.18});
     else if (heavy || label) SFX.crowd(0.3);
     if (label) popup(label, opp.x, oJ.head.y - 14, label === 'KRİTİK' ? '#ff5a3c' : '#9fd3ff');
@@ -1707,15 +1723,40 @@ class Fighter {
 //  Yapay zekâ
 // ============================================================
 class AI {
-  constructor() { this.reset(1); }
+  constructor() { this.phase = 1; }
   reset(round) {
     this.lvl = [0.42, 0.55, 0.68][round - 1] ?? 0.68; this.react = [9, 8, 6][round - 1] ?? 6;
+    const m = game.match;
+    this.phase = 1; this.pattern = 0; this.cooldown = 0;
+    if (m) { this.react = [15,9,7,5][m.rank]; this.lvl = [.22,.38,.52,.67][m.rank]; }
     this.think = 30; this.mode = 'wait'; this.hold = 0; this.plan = null; this.seen = 0; this.punishRolled = false;
   }
   input(me, pl) {
     const inp = { left: 0, right: 0, light: 0, heavy: 0, block: 0, dodge: 0 };
     if (game.state !== 'fight' || me.dead) return inp;
     const dist = Math.abs(pl.x - me.x), tow = pl.x > me.x ? 'right' : 'left', away = tow === 'right' ? 'left' : 'right', reach = me.reach || 36;
+    const m = game.match, profile = LV.def.aiProfile;
+    const uses = style => profile.style === style || (m?.rank >= 2 && profile.mix === style);
+    if (m?.boss && me.hp <= 50 && this.phase === 1) {
+      this.phase = 2; this.react = 3; this.cooldown = 0; this.pattern = 0;
+      popup('İKİNCİ FAZ',me.x,GROUND-85,'#ffbd49'); SFX.horn();
+    }
+    if (this.cooldown > 0) this.cooldown--;
+    const exposed = pl.state === 'recover' || pl.state === 'stagger' || pl.tired;
+    if (me.canAct() && !me.tired && !this.hold) {
+      if (uses('guard') && pl.state === 'windup' && dist < reach+20 && pl.t >= this.react/2 && Math.random() < .44) {
+        this.plan = 'block'; this.hold = Math.max(9,pl.atk.wind-pl.t+7);
+      } else if (uses('counter') && exposed && dist < reach+6) {
+        return { [me.cool ? 'light':'special']:true };
+      } else if (m?.boss && !this.cooldown && dist < reach+3 && me.st > 16) {
+        const pattern = profile.pattern;
+        const i = this.pattern++ % pattern.length;
+        const key = pattern[this.phase === 2 ? pattern.length-1-i : i];
+        this.cooldown = (this.phase === 2 ? 31 : 54) - (m.final ? 9 : 0);
+        return { [key === 'special' && me.cool ? 'heavy' : key]:true };
+      }
+    }
+    if (uses('counter') && !exposed && dist < reach+3 && me.canAct() && game.tick % 100 < 54 && pl.state === 'idle') return {};
     // oyuncunun hazırlığına tepki
     this.seen = pl.state === 'windup' ? this.seen + 1 : 0;
     if (pl.state === 'windup' && pl.repeat >= 2 && this.seen === Math.max(1, pl.atk.wind - 2) && me.canAct() && dist < reach + 18 && Math.random() < 0.4 + this.lvl) {
@@ -1739,7 +1780,7 @@ class AI {
     if (!open) this.punishRolled = false;
 
     if (--this.think <= 0) {
-      this.think = R(rnd(8, 22));
+      this.think = R(rnd(8, 22)) + (m ? [15,7,2,0][m.rank] : 0);
       const r = Math.random();
       if (me.st < 22) this.mode = r < 0.7 ? 'retreat' : 'wait';
       else if (dist > reach + 4) this.mode = r < 0.8 ? 'approach' : 'wait';
@@ -1749,6 +1790,7 @@ class AI {
       if (me.cool <= 0 && dist < reach + 6 && (pl.x < 80 || pl.x > WW - 80) && Math.random() < 0.5) this.mode = me.moves.special.kind === 'bash' || me.moves.special.kind === 'mordhau' ? 'special' : 'heavy';
       if (this.mode === 'guard') { this.plan = 'block'; this.hold = R(rnd(14, 30)); }
     }
+    if (m?.rank === 0 && this.think > 14 && !exposed) return inp;
     switch (this.mode) {
       case 'approach': inp[tow] = 1; break;
       case 'retreat': { const nx = me.x + (away === 'left' ? -30 : 30); if (game.hazards.some(h => h.type === 'fire' && Math.abs(h.x - nx) < h.w + 10) || nx < 30 || nx > WW - 30) inp[tow] = 1; else inp[away] = 1; break; }
@@ -2119,7 +2161,7 @@ Object.assign(FINISHERS, {
       w.noFace = true; w.face = -side; l.face = side * -1; l.finPose = FP.dragged; l.finK = 0.2; fn.drag = true;
       w.walkTo = () => fire.x - side * 50;
     }],
-    [30, 'kick', 0.5, (w, l, fn) => { fn.drag = false; w.walkTo = null; w.face = fn.side; l.vx = fn.side * 5; fn.kicked = true; SFX.play('g_slam', { vol: 0.9 }); game.feedback(0.6, msF(80), fn.side, [w]); }, (w, l, fn) => Math.abs(w.x - (fn.fire.x - fn.side * 50)) < 3],
+    [30, 'kick', 0.5, (w, l, fn) => { fn.drag = false; w.walkTo = null; w.face = fn.side; l.vx = fn.side * 6; fn.kicked = true; SFX.play('g_slam', { vol: 0.9 }); game.feedback(0.6, msF(80), fn.side, [w]); }, (w, l, fn) => Math.abs(w.x - (fn.fire.x - fn.side * 50)) < 3],
     [60, 'salute', 0.08, null, (w, l, fn) => fn.lit],
     [210, null, 0, (w, l) => { l.fallDir = pick([-1, 1]); l.set('dead'); l.dead = true; }], [250, 'salute', 0.1]
   ], need: () => game.hazards.some(h => h.type === 'fire' && !h.temp) },
@@ -2208,7 +2250,7 @@ function updateFinisher() {
   }
   if (fn.phase === 'done' && fn.t === 60) { petals(game.cam, 90); SFX.crowdBig(); }
   if (fn.phase === 'done' && fn.t > 170) {
-    game.wins[w === player ? 0 : 1]++; game.state = 'end'; game.timer = 0; game.wave = 1; SFX.gong();
+    game.wins[w === player ? 0 : 1]++; if (game.mode === 'road') finishRoad(w === player); game.state = 'end'; game.timer = 0; game.wave = 1; SFX.gong();
     if (w !== player) SFX.boo();
     l.burn = 0;
   }
@@ -2265,9 +2307,14 @@ function updateHazards() {
     if (LV.def.birdCall) SFX.play(LV.def.birdCall, { vol: 0.35 });
   }
   for (let i = game.birds.length - 1; i >= 0; i--) { const b = game.birds[i]; b.fx.options.x += b.vx; if (b.fx.options.x < -80 || b.fx.options.x > W + 80) { b.fx.stop(); game.birds.splice(i, 1); } }
+  if (game.warning && --game.warning.t <= 0) { groundStrike(game.warning.x); game.warning = null; }
   if (game.bolt && --game.bolt.t <= 0) game.bolt = null;
 }
 function drawHazards() {
+  if (game.warning) {
+    ctx.fillStyle=game.tick%10<5?'#bcddfb77':'#fce8aa44';ctx.fillRect(game.warning.x-18,GROUND-4,36,7);
+    text('!',game.warning.x,GROUND-75,3,'#c0e5ff');
+  }
   for (const hz of game.hazards) {
     if (hz.type === 'brazier' && !hz.up) { // devrik mangal
       const d = hz.dir || 1, x = hz.x, y = GROUND + 2;
@@ -2288,9 +2335,9 @@ function drawHazards() {
     ctx.globalAlpha = k; for (let i = 1; i < B.pts.length; i++) seg(ctx, B.pts[i - 1], B.pts[i], 4, '#6a8aff'); for (let i = 1; i < B.pts.length; i++) seg(ctx, B.pts[i - 1], B.pts[i], 2, '#ffffff'); ctx.globalAlpha = 1;
   }
 }
-function groundStrike() {
+function groundStrike(x) {
   if (game.state !== 'fight') return;
-  const tgt = pick([player, enemy]), x = clamp(tgt.x + rnd(-30, 30), 30, WW - 30), pts = [];
+  const pts = [];
   let px = x + rnd(-40, 40); for (let y = 0; y <= GROUND; y += 12) { pts.push({ x: px, y }); px += rnd(-9, 9) + (x - px) * 0.25; } pts.push({ x, y: GROUND });
   game.bolt = { x, t: 10, pts }; game.flash = 0.7; game.lightning = 1; game.feedback(0.9, 0, 0);
   SFX.play('thunder', { vol: 1, jitter: 0 }); sparks(x, GROUND - 2, 30, 0);
@@ -2399,15 +2446,21 @@ const game = {
   },
   newMatch() { this.paused = this.list = false; this.frozen = 0; setupHazards(); this.dash = null; this.ghosts = []; this.round = 1; this.wins = [0, 0]; dcx.clearRect(0, 0, WW, H); props.length = 0; this.pools = []; player.swordBlood = enemy.swordBlood = 0; this.newRound(); },
   newRound() {
-    player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0; emitters.length = 0; slashes.length = 0; for (let i = props.length - 1; i >= 0; i--) if (!(props[i].rest && (props[i].kind === 'arm' || props[i].kind === 'stone' || props[i].kind === 'head'))) props.splice(i, 1); for (const p of props) p.weapon = false; this.fin = null; this.bolt = null; SFX.music(true);
+    player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0; emitters.length = 0; slashes.length = 0; for (let i = props.length - 1; i >= 0; i--) if (!(props[i].rest && (props[i].kind === 'arm' || props[i].kind === 'stone' || props[i].kind === 'head'))) props.splice(i, 1); for (const p of props) p.weapon = false; this.fin = null; this.warning = this.bolt = null; SFX.music(true);
     if (this.mode === 'practice') { player.x = 330; enemy.x = 361; }
+    this.favor = this.boost = 0;
+    if (this.match) {
+      const m = this.match;
+      enemy.stats = {...enemy.moves.stats, speed:enemy.moves.stats.speed * [.76,.9,1,1.08][m.rank],
+        dmg:enemy.moves.stats.dmg * (m.final ? 1.32 : [.7,.85,1,1.1][m.rank])};
+    }
     this.state = 'intro'; this.timer = 0; this.timeScale = 1; this.wave = 0; SFX.horn(); fxWorld.list = fxWorld.list.filter(fx => fx.meta.loop);
     this.cam = this.round % 2 ? 0 : WW - W; // kamera arenayı tarayarak gelir
     if (!this.music) { this.music = true; SFX.music(true); }
   },
   ko(winner, loser, pt) {
     if (this.mode === 'practice') { loser.reset(loser === enemy ? 361 : 330, loser === enemy ? -1 : 1); return; }
-    const final = this.wins[winner === player ? 0 : 1] + 1 >= 2;
+    const final = this.mode === 'road' || this.wins[winner === player ? 0 : 1] + 1 >= 2;
     bloodSpray(pt.x, pt.y, winner.face, -0.3, true); bloodSpray(pt.x, pt.y, winner.face, 0.4, true);
     if (final) {
       // maçı bitiren darbe: diz çöktür ve infaz
@@ -2439,8 +2492,16 @@ const game = {
       const pool = Object.keys(FIGHTERS);
       this.classIndex = (this.classIndex + (+tap('KeyD','ArrowRight')) - (+tap('KeyA','ArrowLeft')) + pool.length) % pool.length;
       player.configure(FIGHTERS[pool[this.classIndex]]);
-      if (tap('Enter')) this.newMatch();
+      if (tap('Enter')) {
+        if (this.mode === 'road') { road.last = player.kind; beginRoad(); }
+        else this.newMatch();
+      }
       this.idleAnim(); return;
+    }
+    if (this.state === 'complete') { if (tap('Enter')) goHome(); return; }
+    if (this.state === 'title' && tap('KeyY')) {
+      this.mode = 'road'; this.classIndex = Math.max(0,Object.keys(FIGHTERS).indexOf(road.last));
+      this.state = 'class'; return;
     }
     if (this.state === 'title' && tap('KeyT')) { this.mode = 'practice'; this.state = 'select'; return; }
     if (this.state === 'title') { if (tap('Enter', 'Space', 'KeyJ')) { SFX.gate(); this.state = 'select'; } this.idleAnim(); return; }
@@ -2454,11 +2515,15 @@ const game = {
         else this.newMatch(); }
       this.idleAnim(); this.tickEvents(); return;
     }
+    if (this.state === 'end' && this.mode === 'road') {
+      if (tap('Enter')) beginRoad();
+      return;
+    }
     if (tap('KeyR')) { this.newMatch(); return; }
     this.timer++;
     if (this.slowT > 0) this.slowT--; else if (this.state !== 'ko' && this.timeScale < 1) this.timeScale = Math.min(1, this.timeScale + 0.03);
     if (this.state === 'finish') { updateFinisher(); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.tickEvents(); this.excite = Math.max(0.6, this.excite - 0.002); return; }
-    if (this.state === 'intro' && this.timer > 150) { this.state = 'fight'; SFX.fight(); SFX.crowd(0.25); }
+    if (this.state === 'intro' && this.timer > (this.mode === 'road' ? 235 : 150)) { this.state = 'fight'; SFX.fight(); SFX.crowd(0.25); }
     if (this.state === 'ko') {
       if (this.timer > 60) this.timeScale = Math.min(1, this.timeScale + 0.02);
       if (this.timer === 70) petals(this.cam, 70);
@@ -2482,6 +2547,7 @@ const game = {
       this.frozen--;
       player.queue(pin);
     } else { player.update(pin, enemy); enemy.update(ein, player); }
+    if (this.boost > 0) this.boost--;
     if (this.mode === 'practice') {
       enemy.x = 361; enemy.vx = 0; enemy.hp = 100; enemy.bleed = enemy.burn = 0;
     }
@@ -2513,7 +2579,7 @@ const game = {
 // ============================================================
 const [sil, sg] = mkCanvas(W, H);
 function goHome() {
-  game.paused = game.list = false; game.state = 'title'; game.mode = 'quick'; game.timeScale = 1;
+  game.match = null; game.paused = game.list = false; game.state = 'title'; game.mode = 'quick'; game.timeScale = 1;
   game.fin = null; game.zoom = 1; props.length = emitters.length = 0;
   useLevel(LEVEL_ORDER[game.sel]); player.reset(300,1); enemy.reset(420,-1); SFX.music(false);
 }
@@ -2551,6 +2617,12 @@ function drawPractice() {
 }
 function drawHUD() {
   if (game.mode === 'practice') drawPractice();
+  if (LV.def.aiProfile.style === 'tempo') {
+    center(game.boost ? 'HASAR +%18' : 'COŞKU',24,1,'#ffd579');
+    ctx.fillStyle=OUT; ctx.fillRect(196,32,88,5);
+    ctx.fillStyle='#ffc362'; ctx.fillRect(197,33,R(86*(game.boost ? game.boost/210 : game.favor/100)),3);
+  }
+  if (game.match?.boss) text('FAZ '+ai.phase,W-126,26,1,'#ffc256');
   const BW = 180;
   const bar = (x, w, v, dv, col, dir) => {
     ctx.fillStyle = OUT; ctx.fillRect(x - 1, 9, w + 2, 8);
@@ -2648,16 +2720,24 @@ function render() {
   if (lb > 0) { ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, W, lb); ctx.fillRect(0, H - lb, W, lb); }
 
   if (game.paused) { drawPause(); return; }
+  if (game.state === 'complete') {
+    panel(38,66,404,116); center('YOL TAMAMLANDI',88,3,'#ffce64');
+    center(road.last+'   /   '+road.heroes[road.last].medals.filter(m=>m==='Altın').length+' ALTIN',123,2);
+    center('ENTER   ANA MENÜ',154); return;
+  }
+  if (game.mode === 'road' && (game.state === 'end' || (game.state === 'intro' && game.timer < 195))) {
+    drawRoad(game.state === 'end'); return;
+  }
   if (game.state === 'class') {
     panel(60,46,360,116); center('SINIF SEÇ',60,2,'#ffcc6c'); center('<  '+player.name+'  >',88,3);
-    center(player.moves.special.name,119); center('A / D   DEĞİŞTİR      ENTER   BAŞLA',139); return;
+    center(player.moves.special.name + (game.mode === 'road' ? '    /    '+(road.heroes[player.kind]?.step || 0)+' ZAFER' : ''),119); center('A / D   DEĞİŞTİR      ENTER   BAŞLA',139); return;
   }
   if (game.state === 'title') {
     ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
     text('ARENA', W / 2, 70, 8, '#f0c060', '#4a1a12', 'c');
     text('DORT DIYAR - TEK KILIC', W / 2, 120, 2, '#f3e2b0', OUT, 'c');
     panel(90,150,300,75);
-    center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2);
+    center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2); center('Y   DÖRT DİYAR YOLU',206,2,'#ffcf73');
     return;
   }
   if (game.state === 'select') { drawSelect(); return; }
@@ -2727,6 +2807,9 @@ const FIGHTERS = {
 const GRADE = (a, b, c) => ({ a, b, c });
 const LEVELS = {
   rome: {
+    teaches:'Tempo ve dayanıklılık', intro:'Tribünleri kazanmak için vuruşlarını çeşitlendir.',
+    aiProfile:{power:2, style:'tempo', pattern:['light','heavy','special'], mix:'guard'},
+    unlock:['JI','Arena hamlesi','pierce',15],
     name: 'KOLEZYUM', sub: 'ROMA - GUN BATIMI', p: 'murmillo', e: 'thraex',
     build: [romeSky, romeFar, romeStands, romeArena, romeDetail, romeAwning, romeFore],
     hazards: [{ type: 'brazier', x: 44 }, { type: 'brazier', x: 676 }], birds: PAL.pigeon, birdCall: 'g_wings',
@@ -2738,9 +2821,12 @@ const LEVELS = {
     fin: ['behead', 'impale', 'iugulatio', 'shieldsmash'], finNames: { behead: 'DECAPITATED!', impale: 'IMPALED!', iugulatio: 'IUGULATIO!', shieldsmash: 'SHIELD EDGE!' },
   },
   north: {
+    teaches:'Kalkan kırma ve buz', intro:'Geçit nöbetçisini geri it. İleri K ile kalkanı yor.',
+    aiProfile:{power:5, style:'guard', pattern:['heavy','special','heavy'], mix:'tempo'},
+    unlock:['KI','Buz baltası','hook',16],
     name: 'KUZEY', sub: 'FIYORT - KUZEY ISIKLARI', p: 'viking', e: 'berserker',
     build: [northSky, northFar, northStand, northArena, northDetail, northAwn, northFore],
-    hazards: [{ type: 'fire', x: 50, w: 15 }, { type: 'fire', x: 670, w: 15 }], ice: [[110, 18], [470, 26], [640, 14]], birds: ['#050408', '#0c0a10', '#16121c', '#221c2a', '#302838', '#403648', '#5a4c60'], birdCall: 'crow',
+    hazards: [{type:'brazier',x:192},{type:'brazier',x:528},{ type: 'fire', x: 50, w: 15 }, { type: 'fire', x: 670, w: 15 }], ice: [[110, 18], [470, 26], [640, 14]], birds: ['#050408', '#0c0a10', '#16121c', '#221c2a', '#302838', '#403648', '#5a4c60'], birdCall: 'crow',
     fires: () => [{ mod: FX.campfire, x: 150, y: 207, o: { light: 1 } }, { mod: FX.campfire, x: 570, y: 207, o: { light: 1 } }],
     rays: { palette: ['#02040c', '#06102a', '#102a54', '#2a5a96', '#6a9ad0', '#c4e0fa', '#ffffff'], flip: true, alpha: 0.55 },
     weather: { mod: FX.snow, palette: null }, sky: { mod: FX.aurora }, footprints: '#9aaccc', breath: true,
@@ -2751,6 +2837,9 @@ const LEVELS = {
     fin: ['behead', 'axethrow', 'bonfire', 'cleave'], finNames: { behead: 'HEAD TAKEN!', axethrow: 'AXE TO THE SKULL!', bonfire: 'INTO THE FIRE!', cleave: 'SKULL SPLIT!' },
   },
   japan: {
+    teaches:'Savma ve karşı vuruş', intro:'Avlu ustasına kendini kanıtla. Son anda L ardından K.',
+    aiProfile:{power:6, style:'counter', pattern:['special','light','heavy'], mix:'guard'},
+    unlock:['KJI','Ay kesişi','dash',17],
     name: 'SAMURAY', sub: 'KYOTO - SAKURA ALACAKARANLIGI', p: 'samurai', e: 'ronin',
     build: [japanSky, japanFar, japanStand, japanArena, japanDetail, japanAwn, japanFore],
     hazards: [{ type: 'lantern', x: 40 }, { type: 'lantern', x: 680 }], weather2: { mod: FX.fireflies },
@@ -2764,6 +2853,9 @@ const LEVELS = {
     fin: ['seppuku', 'iai', 'behead', 'cleave'], finNames: { seppuku: 'SEPPUKU', behead: 'KAISHAKU!', cleave: 'KABUTO-WARI!', iai: 'IAI-GIRI!' },
   },
   teuton: {
+    teaches:'Zırh ve açıklık', intro:'Kaleye girmek için zırhı aş. Geri K veya K J kullan.',
+    aiProfile:{power:9, style:'armor', pattern:['heavy','heavy','special'], mix:'counter'},
+    unlock:['JJI','Demir yumruk','mordhau',20],
     name: 'TOTON', sub: 'MARIENBURG - FIRTINA', p: 'teuton', e: 'polish',
     build: [teutonSky, teutonFar, teutonStand, teutonArena, teutonDetail, teutonAwn, teutonFore],
     hazards: [], birds: ['#050408', '#0c0a10', '#16121c', '#221c2a', '#302838', '#403648', '#5a4c60'], birdCall: 'crow',
@@ -2777,6 +2869,39 @@ const LEVELS = {
   },
 };
 const LEVEL_ORDER = ['rome', 'north', 'japan', 'teuton'];
+const ROAD_ORDER = [...LEVEL_ORDER];
+const road = readRoad();
+function beginRoad() {
+  const hero = road.heroes[road.last] ||= {step:0,medals:[]};
+  if (hero.step > ROAD_ORDER.length*4) { game.state = 'complete'; return; }
+  const match = game.match = encounter(hero.step,ROAD_ORDER,LEVELS);
+  game.sel = LEVEL_ORDER.indexOf(match.id); useLevel(match.id);
+  player.configure(FIGHTERS[road.last]); enemy.configure(FIGHTERS[match.rival]);
+  game.saved = writeRoad(road); game.newMatch();
+}
+function finishRoad(won) {
+  game.result = {...score(player),won};
+  if (won) record(road,road.heroes[road.last],game.match,game.result.grade);
+  game.saved = writeRoad(road);
+}
+function drawRoad(end) {
+  const m=game.match, d=LV.def, total=ROAD_ORDER.length*4+1;
+  panel(31,52,418,128);
+  center((m.step+1)+' / '+total+'     '+d.name+'    -    '+m.name,64,2,'#ffd477');
+  if (end) {
+    const r=game.result;
+    center((r.won?'Zafer':'Yenilgi')+'   /   '+r.grade,87,2);
+    center('Zamanlama %'+r.timing+'     Çeşitlilik '+r.styles+'     Alınan hasar '+r.damage,110);
+    if (m.boss && r.won && !m.final) center('Teknik açıldı   '+d.unlock[1]+'   '+d.unlock[0],130,2,'#89ebbf');
+    center('ENTER   '+(r.won?'Devam':'Tekrar dene')+'     ESC   Ana menü',153);
+  } else {
+    center(player.name+'   /   '+enemy.name,89,2); center(d.intro,111);
+    center(['Acele etme. Rakibin hazırlığını izle.','Rakip hızlandı. Dayanıklılığını koru.',
+      'Şampiyon ikinci bir taktik kullanıyor.', 'Yarı canda saldırı dizisi değişir.'][m.rank],128);
+    center(d.teaches,149,2,'#97dfd1');
+  }
+  if (!game.saved) center('Tarayıcı kaydı kapalı. İlerleme bu sekmede kalır.',169,1,'#ff9766');
+}
 const BUILT = {};
 let LV = null;
 const fxSky = new FxLayer(W, 190), fxWeather = new FxLayer(W, H), fxRays = new FxLayer(W, H);
@@ -2804,7 +2929,7 @@ function useLevel(id) {
   game.events = (d.events || []).map(e => ({ ...e, t: R(rnd(e.every[0], e.every[1])) }));
   SFX.setLevel(d.audio);
 }
-function strikeLightning() { if (game.state === 'fight' && Math.random() < 0.3) { groundStrike(); return; } game.lightning = 1; game.flash = Math.max(game.flash, 0.35); setTimeout(() => SFX.play(Math.random() < 0.5 ? 'thunder' : 'thunderroll', { vol: 0.9 }), R(rnd(200, 1100))); }
+function strikeLightning() { if (game.state === 'fight' && Math.random() < 0.3) { game.warning = {x:pick([player,enemy]).x,t:48}; return; } game.lightning = 1; game.flash = Math.max(game.flash, 0.35); setTimeout(() => SFX.play(Math.random() < 0.5 ? 'thunder' : 'thunderroll', { vol: 0.9 }), R(rnd(200, 1100))); }
 
 // bölüm seçim ekranı: arkada seçili bölüm canlı oynar
 function drawSelect() {
@@ -2826,6 +2951,7 @@ function drawSelect() {
   text('A / D  -  1 2 3 4', W / 2, H - 9, 1, '#a89a88', null, 'c');
 }
 
+game.unlocked = road.unlocks;
 for (const [kind,M] of Object.entries(MOVES)) M.combos = makeCombos(kind,M);
 for (const id of LEVEL_ORDER) buildLevel(id);
 useLevel('rome');
@@ -2840,13 +2966,13 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // ---------- opengame test sözleşmesi: window.__omGame (getState / runSelfTests / sendAction / tuning) ----------
-const PHASE = { title: 'menu', select: 'menu', class:'menu', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
+const PHASE = { title: 'menu', select: 'menu', class:'menu', complete:'over', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
 const finite = o => Object.values(o).every(v => typeof v !== 'number' || Number.isFinite(v));
 window.__omGame = {
   get phase() { return PHASE[game.state]; },
   getState() {
     const f = F => ({ x: +F.x.toFixed(1), hp: +F.hp.toFixed(1), st: +F.st.toFixed(1), state: F.state, dead: F.dead });
-    return { phase: PHASE[game.state], state: game.state, round: game.round, wins: [...game.wins], player: f(player), enemy: f(enemy), fx: fxWorld.list.length, audioReady: SFX.ready };
+    return { phase: PHASE[game.state], state: game.state, mode:game.mode, level:LV.id, step:game.match?.step, round: game.round, wins: [...game.wins], player: f(player), enemy: f(enemy), fx: fxWorld.list.length, audioReady: SFX.ready };
   },
   sendAction(a) { if (a && a.key) { pressed[a.key] = true; keys[a.key] = !!a.hold; if (!a.hold) setTimeout(() => keys[a.key] = false, 80); } },
   tuning: { get: () => ({ ...TUNE }), set: (id, v) => { if (id in TUNE) TUNE[id] = v; } },
@@ -2859,6 +2985,7 @@ window.__omGame = {
     r.early = { pass: test.broken && !test.combo && !test.buffer && test.penalty > 0, detail: test.verdict };
     const factors = ['J','J','J','K'].map(id => repeatFactor(test, id));
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
+    r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
     r.ready = { pass: crowd.length > 100 && Object.keys(BUILT).length === 4, detail: `${LV.id}: ${crowd.length} seyirci, ${Object.keys(BUILT).length} bölüm` };
     r.pixelfx = { pass: fxWorld.list.filter(fx => fx.meta.loop).length >= 2, detail: `${fxWorld.list.length} efekt, hava: ${fxWeather.list.length}, gök: ${fxSky.list.length}` };
@@ -2871,5 +2998,5 @@ window.__omGame = {
     return r;
   }
 };
-window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, FINISHERS, useLevel, LEVELS, get LV() { return LV; } };
+window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, ROAD_ORDER, FINISHERS, useLevel, LEVELS, get LV() { return LV; } };
 

@@ -14,7 +14,7 @@ Her bölümün kendi infaz isimleri ve davul deseni var (Kuzey: kalkan duvarı r
 Yerelde çalıştırmak için (ES modülleri ve ses dosyaları yüzünden bir sunucu gerekir):
 
 ```bash
-python3 -m http.server 8000   # sonra http://localhost:8000
+python3 -m http.server 8765   # sonra http://localhost:8765
 ```
 
 ## Kullanılan açık kaynak repolar
@@ -41,12 +41,16 @@ Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!
 ## Kontroller
 A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
 
-## Yol haritası
-1. Kolezyum (gladyatör) ✅
-2. Kuzey (viking, kar) 3. Turnuva (atlı mızrak) 4. Sokak (haydut yumruk kavgası)
+## Dört Diyar Yolu
+
+Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diyar Efendisi ile birer düello yap. Efendi yarı canda ikinci faza geçer. Kazandığın teknikler tüm sınıflara açılır. Finalde güç puanı en yüksek efendi geri döner. Kayıt tarayıcıda sınıf başına tutulur. Depolama kapalıysa sekmeyi kapatana kadar oynayabilirsin.
+
+**Enter** Hızlı Maç, **T** Antrenman, **Esc** duraklat, ardından **H** Hamle Listesi, **Q** ana menü. **A/D** hareket, **J/K/I** hafif, ağır, özel, **L** blok, **Boşluk** kaçış.
+
+İlk isabetten 80–200 ms sonra ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
 
 ## Savaşçıya özel dövüş (v5)
-Her sınıfın kendi tutuşu, 3'lü kombosu, ağır vuruşu ve **I** tuşuyla özel hareketi var:
+Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla özel hareketi var:
 | Sınıf | Tarz | Özel (I) |
 |---|---|---|
 | Murmillo | kalkan arkasından gladius saplama | Kalkan darbesi (sersemletir) |

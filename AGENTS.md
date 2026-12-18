@@ -36,7 +36,8 @@ Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: 
 ## Kontroller
 A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–4.
 
-## Sıradaki işler
-- Atlı mızraklı şövalyeler bölümü
-- Haydut çetesi yumruk savaşı bölümü
-- Karakter seçimi
+## Kampanya ve antrenman
+- Y ile kampanya, T ile antrenman, Esc ile duraklat, H ile liste, Q ile çık.
+- js/campaign.js kayıt (arena.yol.v1), madalya ve rakip seçimini yönetir. LEVELS içinde teaches, aiProfile, intro, hazards, unlock zorunlu. ROAD_ORDER kampanya sırasıdır.
+- makeCombos sınıfa özel MOVES.combos dizilerini kurar. Temas süresi game.tick üzerinden donma dahil ölçülür. Ayarlar tuning.json ve TUNE içinde eşleşmeli.
+- Yeni bölümde runSelfTests ve kayıt döngüsünü, boss geçişi ve son vuruşu da kontrol et.
