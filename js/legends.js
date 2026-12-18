@@ -480,3 +480,4 @@ export const WHY = {
     'ZEUS': 'Düzenin bekçisi. Bir ölümlünün tanrıların tahtına ulaşması bütün düzeni yıkar.',
   },
 };
+export function addEra(id, e) { ERAS[id] = e; }

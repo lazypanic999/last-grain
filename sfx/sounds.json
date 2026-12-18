@@ -3310,6 +3310,454 @@
     }
    ],
    "files": []
+  },
+  {
+   "id": "plasmahum",
+   "event": "plasmahum for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "plasmahum.mp3",
+     "sha256": "49e05176e5850e539b5a98968fa3a8a7385c49021e86e9cf609cb7f28553c753",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "plasmaclash",
+   "event": "plasmaclash for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "plasmaclash.mp3",
+     "sha256": "8ed1516f093d272a55f8ed0c60e6eaed71e952085414485e94e90b04fd65db39",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "plasmaswing",
+   "event": "plasmaswing for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "plasmaswing.mp3",
+     "sha256": "db1190bccad112ffb769992e5cae19551878c47352562bce772fa54e852ba78b",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "plasmaon",
+   "event": "plasmaon for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "plasmaon.mp3",
+     "sha256": "6f2df4a504356a2cc6181ab4f1af838403136cb2afd90ac0d98f6618144cb5d5",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "plasmaburn",
+   "event": "plasmaburn for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "plasmaburn.mp3",
+     "sha256": "37d1a9ee0816f327290c38be0fa1a571917ccbe0118168a767f4c9a2f2c3d5d8",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_creak",
+   "event": "x_creak for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_creak.mp3",
+     "sha256": "3034030f9e7695856788bd3d3bc697709e80d27e3147f936849311df73579b24",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_splash",
+   "event": "x_splash for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_splash.mp3",
+     "sha256": "c7eae9fab9fe86c679c09478fa58e97fb255adff9a838387e16d90aaa851ddb4",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_gun",
+   "event": "x_gun for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_gun.mp3",
+     "sha256": "ef00b2f35a3a3c7880aa772fb36f4e2460779f8f71e18918595d0d0c5f534f56",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_rope",
+   "event": "x_rope for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_rope.mp3",
+     "sha256": "1d7e2338c3af87fb4715b929935bbbb3da1467974b63f7efb40d936ba6b3a207",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_moto",
+   "event": "x_moto for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_moto.mp3",
+     "sha256": "3adb6690174488fd364b4722a6708453ea82faafa1de4d8be17492c8bb13da61",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_siren",
+   "event": "x_siren for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_siren.mp3",
+     "sha256": "94e9dba311b5c18864c47e7651ae018e7124e6f0b226dc6bceddea28e4df5688",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_owl",
+   "event": "x_owl for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_owl.mp3",
+     "sha256": "0f5e0d50f31de7d1ea26d187eee3f0c8224972bac77a6b28110f8d373575d62a",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_stick",
+   "event": "x_stick for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_stick.mp3",
+     "sha256": "410862f905b56b3a212dc73d8fecb5c68712afc98f0746335c61acf0deb75ec9",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "x_tick",
+   "event": "x_tick for new realms",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "x_tick.mp3",
+     "sha256": "0d8d6afbe71f0470630250596cf87f4c83667352f7442b39d284de14ec942989",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
   }
  ]
 }

@@ -75,22 +75,23 @@ export function landscape(scene, layers, kit) {
     paint(3,b=>{
       const {box,w,g}=b;
       ditherV(g, w, 197, 270, [c[2], mix(c[2], c[3], .5), c[3]], 10, (x, y) => vnoise(x, y, 1) * .09);
+      if (scene.smooth) { for (let y = 212; y < 270; y += scene.smooth) box(0, y, w, 1, mix(c[3], '#000000', .3)); for (let i = 0; i < 300; i++) box(rnd(0, w), rnd(210, 270), Math.ceil(rnd(2, 12)), 1, mix(c[2], '#ffffff', rnd(.05, .2))); }
       // çakıl: aydınlık üst, gölgeli alt
-      for (let i = 0; i < 900; i++) {
+      if (!scene.smooth) for (let i = 0; i < 900; i++) {
         const x = rnd(0, w), y = rnd(210, 270), s = rnd(0, 1) < .8 ? 1 : 2;
         box(x, y, s + 1, 1, mix(c[2], '#fff4d8', rnd(.2, .45))); box(x, y + 1, s + 1, 1, mix(c[3], '#140a10', rnd(.2, .5)));
       }
       for (let i = 0; i < 1200; i++) { const x = rnd(0, w), y = rnd(203, 270); box(x, y, Math.ceil(rnd(1, 5)), 1, mix(c[2], c[3], rnd(.1, .95))); }
       // çatlaklar ve izler
-      for (let i = 0; i < 26; i++) { let x = rnd(0, w), y = rnd(222, 268); g.fillStyle = mix(c[3], '#140a10', .45); for (let j = 0; j < rnd(6, 16); j++) { g.fillRect(Math.round(x), Math.round(y), 1, 1); x += rnd(.5, 1.6); y += rnd(-.8, .8); } }
-      for (let i = 0; i < 40; i++) { const x = rnd(0, w), y = rnd(226, 262); box(x, y, 2, 1, mix(c[3], '#1a0e10', .35)); box(x + 4, y + 2, 2, 1, mix(c[3], '#1a0e10', .35)); }
+      if (!scene.smooth) for (let i = 0; i < 26; i++) { let x = rnd(0, w), y = rnd(222, 268); g.fillStyle = mix(c[3], '#140a10', .45); for (let j = 0; j < rnd(6, 16); j++) { g.fillRect(Math.round(x), Math.round(y), 1, 1); x += rnd(.5, 1.6); y += rnd(-.8, .8); } }
+      if (!scene.smooth) for (let i = 0; i < 40; i++) { const x = rnd(0, w), y = rnd(226, 262); box(x, y, 2, 1, mix(c[3], '#1a0e10', .35)); box(x + 4, y + 2, 2, 1, mix(c[3], '#1a0e10', .35)); }
       arena(b);
       // duvar dibi gölgesi ve sıcak ışık havuzları
       overlay(g, w, 206, 222, '#140a10', .42, 0);
       for (const [, lx, ly] of scene.lights || []) glow(g, lx, ly + 14, 60, 16, scene.sun[3], night ? .28 : .16);
       // duvar dibine ot öbekleri
       const grass = scene.grass || mix(c[2], '#4e6a2e', .55);
-      for (let i = 0; i < 70; i++) { const x = rnd(0, w), y = rnd(207, 214); for (let k = 0; k < 4; k++) { box(x + k, y - rnd(1, 5), 1, 5, k % 2 ? grass : mix(grass, '#f0e0a0', .3)); } }
+      if (scene.grass !== false) for (let i = 0; i < 70; i++) { const x = rnd(0, w), y = rnd(207, 214); for (let k = 0; k < 4; k++) { box(x + k, y - rnd(1, 5), 1, 5, k % 2 ? grass : mix(grass, '#f0e0a0', .3)); } }
     }),
     paint(3,detail), paint(4,awn), paint(5,b=>{ fore(b); overlay(b.g, b.w, 240, 270, '#0e0810', 0, .35, 'source-atop'); })
   ];

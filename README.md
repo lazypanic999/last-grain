@@ -5,7 +5,7 @@ A pixel-art duel through twelve ages. Create your fighter, rise from back-alley 
 <p align="center"><img src="docs/media/hero.gif" alt="LAST GRAIN gameplay: Colosseum, Kyoto, Las Vegas and Olympus" width="720"></p>
 
 <p align="center">
-  <img alt="Realms" src="https://img.shields.io/badge/realms-12-c8a040">
+  <img alt="Realms" src="https://img.shields.io/badge/realms-16-c8a040">
   <img alt="Warriors" src="https://img.shields.io/badge/warrior%20types-76-b02a22">
   <img alt="Career" src="https://img.shields.io/badge/career%20fights-36-2a5a8a">
   <img alt="Languages" src="https://img.shields.io/badge/language-EN%20%7C%20TR-3a6a3a">
@@ -76,9 +76,15 @@ python3 -m http.server 8765
 | U | Realm action (grab, hook, bow, lance...) |
 | Esc / H | Pause / move list |
 | G | Language (title screen) |
+| O | Throw your weapon (walk over it to pick it up) |
+| T | Taunt |
 | M | Sound on/off |
 
-Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys or the mouse.
+Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys, the mouse or a controller.
+
+**Two players.** Pick *Two Players* on the title screen. Player 1 uses WASD, J K L I, Space and O; player 2 uses the arrow keys with Numpad 1 2 3 4 0 (or M , . N /). With two controllers each player gets one; with one controller it goes to player 2.
+
+**Controller (PS5 DualSense and others).** Square light, Triangle special, R2 heavy, L2 block, Cross jump, Circle evade, R1 throw, L1 realm action, Options pause. Hits, blocks, severed limbs and blade locks rumble the controller. On Chrome, *PS5 Triggers* on the title screen connects the DualSense over WebHID for adaptive triggers: L2 resists harder as your stamina drops and goes slack when your guard breaks, R2 clicks like a trigger for heavy attacks, and both triggers buzz during a blade lock.
 
 ## Modes
 
@@ -86,6 +92,8 @@ Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys
   - **Progression.** Level up and spend points on Strength, Agility, Endurance and Technique, each with perks at 3, 6 and 9 (Butcher, Shield Breaker, Last Breath, Master Chain...).
   - **Gear.** Buy weapons, armor, helmets and shields from the smith with the gold you earn. Bosses drop better weapons. Every weapon brings its own fighting style.
   - **Fame and scars.** Earn nicknames from your record (Street Dog, Headhunter, Undefeated...). Losing can leave a scar on your face that stays for the whole career.
+- **Two players.** Local versus on one keyboard, or with one or two controllers.
+- **Bushido.** A title-screen toggle: the first clean hit wins the round.
 - **Quick match.** Pick a realm. Every round brings two new warriors from that culture.
 - **Training.** A fixed target, input history and a timing meter.
 
@@ -105,6 +113,10 @@ Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys
 | 10 | Teutonic | Marienburg, 1410 | Teutonic and Polish knights, mace brother, poleaxe footman |
 | 11 | Tourney | Tourney ground, 1350 | jousting knights: lance pass, then a duel on foot |
 | 12 | Olympus | Outside of time | Heracles, Achilles, Perseus, Theseus vs Hephaestus, Poseidon, Athena, Hades, Ares and Zeus |
+| 13 | Pirate Deck | The Caribbean, 1715 | pirates, navy officers, boarding men, a pirate captain; the deck rolls with the waves |
+| 14 | Bamboo Night | Outside Kyoto, 1580 | shinobi, kunoichi, night samurai, mountain monk, shadow master |
+| 15 | Neon Rooftop | Neo Istanbul, 2077 | chrome samurai, netrunners with vibro-knives; cyber limbs come off in sparks |
+| 16 | Plasma Dojo | Orbital station, 3077 | glowing plasma blades and twin-edged staves that cauterize every cut |
 
 ## Combat
 
@@ -112,6 +124,7 @@ Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys
 - **Timing over spam.** Light attacks chain only inside a timing window after contact. Pressing early breaks the chain, repeating the same move weakens it, and stamina runs out.
 - **Weight.** Heavier weapons hit with longer hit-stop, stronger screen shake and blunt impact effects.
 - **Gore and the battlefield.** Hands, arms, legs and heads can come off mid-fight; a fighter keeps going one-handed or on one knee. Spears get a butt strike and a spinning sweep up close. Braziers tip over and set fighters on fire, ice is slippery, lightning strikes, and every realm has its own finishers, from seppuku to a knockout count.
+- **Duel mechanics.** Blades lock when a heavy strike meets a guard: mash attack to win the push. Throw your weapon across the arena and walk over it to take it back. Taunt to rile the crowd. The final blow plays in a slow-motion kill cam before the finisher. Over 30 combos per fighter, including overhead slams, low sweeps, thrust flurries and a whirlwind.
 - **Changing weather and living maps.** Rain makes the ground slippery, storms bring lightning, snow and blizzards slow your stamina, fog and sandstorms close in, and the weather can turn mid-fight. Lions pace and roar in cages at the Colosseum, a stray dog wanders the alley, wolves howl over the fjord.
 - **Live crowds.** Every spectator has their own body, clothes and era-appropriate hat. They follow the fight with their heads, chat with neighbours, clap, and jump up a moment after a big hit.
 

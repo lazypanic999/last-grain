@@ -6,7 +6,8 @@ const pick = a => a[(Math.random() * a.length) | 0];
 const FILES = {
   bugle: ['bugle'],
   ringbell: ['ringbell'], flashbulb: ['flashbulb'], ringwhistle: ['ringwhistle'], heaven: ['heaven'], olympus: ['olympus'],
-  hooves: ['hooves'], lionroar: ['lionroar'], wolfhowl: ['wolfhowl'], dogbark: ['dogbark'],
+  hooves: ['hooves'], plasmaswing: ['plasmaswing'], plasmaclash: ['plasmaclash'], plasmaburn: ['plasmaburn'], plasmahum: ['plasmahum'], plasmaon: ['plasmaon'],
+  x_creak: ['x_creak'], x_splash: ['x_splash'], x_gun: ['x_gun'], x_rope: ['x_rope'], x_moto: ['x_moto'], x_siren: ['x_siren'], x_owl: ['x_owl'], x_stick: ['x_stick'], x_tick: ['x_tick'], lionroar: ['lionroar'], wolfhowl: ['wolfhowl'], dogbark: ['dogbark'],
   zil: ['zil'],
   davul: ['davul'],
   steppe: ['steppe'],

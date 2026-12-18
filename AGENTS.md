@@ -76,5 +76,17 @@ A/D hareket, W zıpla, S eğil, J hafif (3'lü kombo), K ağır, I özel, L (bas
 - `styleFor(silah, kalkan)` silah ailesini seçer (spearShield, spearTwoHand, polearm, shortSword, curved, khopesh, mace, nodachi, bolt). `flavor(M, diyar, stil)` stili uygular, kültür duruşunu (`CULTURE`) ekler ve her hafif/ağır saldırıya yüksek/alçak `alts` üretir; `startAtk` bunlardan rastgele seçer.
 - `mass` silahın ağırlığıdır; vuruş donması ve sarsıntı onunla ölçeklenir, 1.3 ve üstü küt darbe efekti çıkarır.
 
+## Girdi, iki kişilik ve kol (js/input.js)
+- `makeInput` klavye setleri (solo, p1, p2) ve Gamepad API. `inp.fighter(i)` Fighter girdisi döner; `game.mode = 'versus'` iken düşman `inp.fighter(1)` ile oynar. Menüler kol D-pad / Çarpı / Daire ile çalışır (step başında `inp.poll()`).
+- Titreşim: `rumble(F, güçlü, zayıf, ms)`; vuruş, blok, uzuv kopması, kilitlenme ve KO'da çağrılır.
+- DualSense tetikleri: `makeTriggers` WebHID ile USB (rapor 0x02) ve Bluetooth (0x31 + CRC32) çıkış raporu yollar. `updateTriggers()` L2 kalkan direncini ve R2 ağır vuruş tıkını ayarlar.
+
+## Düello mekanikleri
+- Kılıç kilitlenmesi: `startLock/updateLock/drawLock`, durum `lock`. Silah fırlatma: `throwWeapon` + `updateThrown` (kind 'sword', `fly`), üstünden yürüyünce kapılır (`playerExtras`). Meydan okuma: durum `taunt`. Son darbe: durum `killcam` (ağır çekim + zoom) sonra `startFinisher`. Bushido: `game.bushido` her temiz vuruşu öldürücü yapar.
+
+## Yeni diyarlar (js/realms2.js)
+- `pirate`, `ninja`, `cyber`, `plasma`; havuzlar, hikâye, ERAS ve WHY `LEGENDS2` içinde, main.js'te birleştirilir. Kariyer yolu sadece `CH_TEXT.chapters` olan diyarları kullanır (yeni diyarlar şimdilik kariyerde yok).
+- `burnCut` (plazma: kan yerine kıvılcım ve duman), `sparkCut` (siber: kan ve kıvılcım), `glow` silahlar parlayan iz bırakır, `rock` (korsan: güverte sallanır). Sesler earshot + sfxwright: plasmahum/clash/swing/on/burn, x_creak, x_splash, x_gun, x_owl, x_siren...
+
 ## GitHub
 - Repo: https://github.com/lazypanic999/last-grain (herkese açık). Commit mesajları İngilizce, yazar Doğukan Sağlık.

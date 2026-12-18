@@ -1,6 +1,7 @@
 // Arena — 2D pixel art 1v1 düello. pixelfx (efektler), earshot + sfxwright (sesler), opengame (oyun hissi kuralları,
 // tuning.json ve window.__omGame test kancası sözleşmesi) ile.
 import { makeUI } from './ui.js';
+import { makeInput, makeTriggers } from './input.js';
 import * as CAR from './career.js';
 import { readRoad, writeRoad, encounter, record, score, testRoad } from './campaign.js';
 import { landscape } from './realms.js';
@@ -12,10 +13,11 @@ import { tilt } from './tilt.js';
 import { alley } from './alley.js';
 import { boxing } from './boxing.js';
 import { olympus } from './olympus.js';
+import { plasma, cyber, ninja, pirate, setRealms2Kit, LEGENDS2 } from './realms2.js';
 import { fightStyles } from './styles.js';
 import { L as LT, lang, setLang, MISSED } from './lang.js';
 window.__missed = MISSED;
-import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, WHY, rng } from './legends.js';
+import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, WHY, rng, addEra } from './legends.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
 
@@ -993,6 +995,22 @@ function makeCombos(kind, M, weapon) {
     combo('yJ', 'Dip darbesi', first, { reverse: true, kind: 'shove', wind: 4, act: 6, lunge: 0, dmg: 6, kb: 7, stun: 22, h: 'mid' }),
     combo('yK', 'Dönen mızrak', heavy, { spin: true, wind: 10, act: 12, lunge: 0, dmg: 15, kb: 7, knock: true, h: 'mid' }),
   );
+  // yeni animasyonlu kombolar: tepeden, yatay süpürme, saplama, dönüş
+  const over = m => ({ ...m, w: m.w && { ...m.w, wu: 190, wf: 212, sw: 222, lean: -12 }, a: m.a && { ...m.a, wu: 62, wf: 22, sw: -8, lean: 26, hy: (m.a.hy || 0) + 6 }, f: m.f && { ...m.f, wu: 40, wf: 10, sw: -20, lean: 24, hy: (m.f.hy || 0) + 6 } });
+  const sweep = m => ({ ...m, w: m.w && { ...m.w, wu: -40, wf: -60, sw: -80, lean: -6 }, a: m.a && { ...m.a, wu: 95, wf: 102, sw: 104, lean: 18 }, f: m.f && { ...m.f, wu: 120, wf: 140, sw: 150, lean: 10 } });
+  const thrust = m => ({ ...m, w: m.w && { ...m.w, wu: -20, wf: 60, sw: 90, lean: -12 }, a: m.a && { ...m.a, wu: 92, wf: 90, sw: 90, lean: 26 }, f: m.f && { ...m.f, wu: 88, wf: 88, sw: 88, lean: 22 } });
+  list.push(
+    combo('JKK', 'Ezici final', over(heavy), { wind: 10, dmg: 22, knock: true, cost: 22, gdmg: 3 }),
+    combo('KJK', 'Yarım ay', sweep(heavy), { h: 'low', wind: 9, dmg: 17, sever: .3, cost: 20 }),
+    combo('>JJ', 'Hücum serisi', thrust(first), { kind: 'pierce', wind: 4, lunge: 5, dmg: 11 }),
+    combo('<JK', 'Geri sıçrama', over(heavy), { wind: 8, lunge: -1, dmg: 15, kb: 5 }),
+    combo('vJK', 'Diz biçen', low(sweep(heavy)), { h: 'low', kind: 'low', wind: 9, dmg: 16, sever: .38, cost: 20 }),
+    combo('^JJ', 'Hava serisi', air(second), { h: 'air', wind: 3, act: 7, dmg: 11 }),
+    combo('D-J', 'Kaçış kesiği', sweep(first), { wind: 3, lunge: 6, dmg: 12 }),
+    combo('P-J', 'Sav ve kes', sweep(second), { wind: 3, dmg: 18, sever: .3 }),
+    combo('B-K', 'Kalkan kır', over(heavy), { wind: 7, gdmg: 6, dmg: 12, knock: true }),
+  );
+  if (kind !== 'berserker') list.push(combo('JJJJ', 'Kasırga', second, { spin: true, wind: 6, act: 12, dmg: 12, kb: 5, cost: 18 }));
   if (kind === 'berserker') list.push(combo('JJJJ','Kurt pençesi',second,{cost:18,rec:24}),combo('JJJJK','Son nefes',heavy,{wind:12,dmg:30,rec:42,knock:true}));
   if (kind === 'murmillo') list.push(combo('>JK','Kalkan ve gladius',first,{kind:'pierce',dmg:18}));
   for (const [id,d] of Object.entries(LEVELS)) {
@@ -1356,6 +1374,9 @@ class Fighter {
       case 'stagger': target = POSES.stagger; k = 0.2; if (this.t >= 46) this.set('idle'); break;
       case 'dodge': target = POSES.dodge; k = 0.4; this.invuln = this.t > 1 && this.t < 12; if (this.t >= 17) { this.evaded = 19; this.invuln = false; this.set('idle'); } break;
       case 'win': target = POSES.win; k = 0.08; break;
+      case 'lock': target = Q(16 + Math.sin(game.tick * .5) * 2, 64, 88, 96 + Math.sin(game.tick * .7) * 3, 112, 64, 'wide', 7); k = 0.3; this.vx *= 0.5; break;
+      case 'taunt': { const ph = Math.floor(this.t / 14) % 2; target = this.tauntPose === 1 ? (ph ? POSES.win : Q(-6, 40, 70, 150, 175, 200, 'std', 0)) : Q(-8 + ph * 6, 30, 60, ph ? 120 : 160, ph ? 140 : 170, ph ? 140 : 190, 'wide', 2); k = 0.18; if (this.t >= 56) this.set('idle'); break; }
+      case 'throw': target = this.t < 10 ? Q(-12, 40, 70, 170, 200, 210, 'wide', 3) : Q(22, 70, 90, 70, 60, 50, 'lunge', 5); k = 0.35; if (this.t === 10) throwWeapon(this); if (this.t >= 22) this.set('idle'); break;
       case 'dead':
         target = POSES.hit; k = 0.2;
         if (!this.landed) {
@@ -1427,6 +1448,7 @@ class Fighter {
 
   // kol koparma: kol (ve tuttuğu silah/kalkan) savrulur, omuzdan kan fışkırır, savaş tek kolla sürer
   severArm(which, dir, by) {
+    rumble(this, 1, 1, 450); if (by) rumble(by, .5, .8, 260);
     if (by === player && game.deeds) game.deeds.severs++;
     if (this.lost[which] || LV?.def.noSever || (this === player && game.difficulty.id === 'easy')) return;
     const J = this.joints(), sh = J.sh, el = which === 'w' ? J.we : J.se, hand = which === 'w' ? J.wh : J.sha;
@@ -1452,6 +1474,7 @@ class Fighter {
 
   // el bileğinden kopma: silah ya da kalkan eliyle birlikte düşer
   severHand(which, dir, by) {
+    rumble(this, 1, 1, 450); if (by) rumble(by, .5, .8, 260);
     if (by === player && game.deeds) game.deeds.severs++;
     if (this.lost[which] || this.cut[which] || LV?.def.noSever || (this === player && game.difficulty.id === 'easy')) return;
     const J = this.joints(), el = which === 'w' ? J.we : J.se, hand = which === 'w' ? J.wh : J.sha;
@@ -1469,6 +1492,7 @@ class Fighter {
   }
   // bacaktan kopma: dizüstü ve sekerek dövüşür
   severLeg(which, dir, by) {
+    rumble(this, 1, 1, 450); if (by) rumble(by, .5, .8, 260);
     if (by === player && game.deeds) game.deeds.severs++;
     if (this.cut.leg || LV?.def.noSever || (this === player && game.difficulty.id === 'easy')) return;
     const J = this.joints(), knee = which === 'b' ? J.bk : J.fk, foot = which === 'b' ? J.bf : J.ff;
@@ -1482,6 +1506,7 @@ class Fighter {
   }
   // dövüşün içinde kafa uçurma (öldürücü ağır kesik boyna gelirse)
   decapitate(dir, by) {
+    rumble(this, 1, 1, 450); if (by) rumble(by, .5, .8, 260);
     if (by === player && game.deeds) game.deeds.heads++;
     if (this.headless) return;
     const J = this.joints();
@@ -1531,7 +1556,8 @@ class Fighter {
         game.feedback(0.44, 4, f); return;
       }
       const bj = opp.shieldType === 'none' ? oJ.mid : oJ.sha, sp = { x: bj.x + f * -2, y: clamp(hitPt.y, bj.y - 8, bj.y + 6) };
-      sparks(sp.x, sp.y, heavy ? 22 : 12, -f); SFX.clang(heavy); opp.guardFlash = 4;
+      sparks(sp.x, sp.y, heavy ? 22 : 12, -f); SFX.clang(heavy); opp.guardFlash = 4; rumble(opp, .25, heavy ? .7 : .45, 100); rumble(this, .15, .3, 70);
+      if (!game.lock && opp.state === 'block' && this.atk && heavy !== undefined && (WEAPONS[this.weapon] && !WEAPONS[this.weapon].free) && (WEAPONS[opp.weapon] && !WEAPONS[opp.weapon].free) && Math.random() < (heavy ? .45 : .22) && game.mode !== 'practice') { startLock(this, opp); return; }
       game.feedback(heavy ? 0.55 : 0.32, msF(TUNE.hitstopBlockMs) + (heavy ? 2 : 0), f, [this, opp]);
       fxWorld.spawn(FX.parry, { x: sp.x, y: GROUND, height: GROUND - sp.y, seed: R(rnd(1, 99)), flip: f < 0 });
       if (a.kind === 'hook') { opp.guardBroken = 90; opp.vx -= f * 2.5; opp.set('stagger'); opp.t = 24; popup('KALKAN AÇILDI', opp.x, oJ.head.y - 14, '#ffd34d'); SFX.play('axewood', { vol: 0.9 }); return; }
@@ -1559,7 +1585,9 @@ class Fighter {
     if ((LV.id === 'teuton' || game.match?.rank>=2 && LV.def.aiProfile.mix==='armor') && opp === enemy && !['pierce','mordhau'].includes(a.kind) && opp.state !== 'stagger') dmg *= .44;
     if (LV.id === 'japan' && (this.sequence === 'P-K' || a.kind === 'dash' || opp.state === 'recover')) dmg *= 1.35;
     dmg *= 1 - opp.stats.armor * (a.kind === 'pierce' ? 0.3 : 1);
+    if (game.bushido && opp.state !== 'block') dmg = Math.max(dmg, opp.hp + 1);
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.vx += f * a.kb;
+    rumble(opp, heavy ? .95 : .5, heavy ? .7 : .4, heavy ? 230 : 120); rumble(this, .1, heavy ? .45 : .22, 80);
     if (a.kind === 'bash' || a.kind === 'mordhau') { opp.set('stagger'); opp.t = a.kind === 'bash' ? 10 : 0; if (a.kind === 'mordhau') { opp.dent = (opp.dent || 0) + 1; SFX.play('g_dent', { vol: 1 }); } else SFX.play('g_slam', { vol: 0.9 }); }
     else if (a.knock || (heavy && this.perks?.has('DEV'))) opp.set('down');
     else { opp.set('hit'); opp.stun = a.stun * (opp.perks?.has('YIKILMAZ') ? .5 : 1); }
@@ -1987,6 +2015,7 @@ class Fighter {
     const tr = this.trail; if (tr.length < 2) return;
     const heavy = this.atk && this.atk.k === 'heavy';
     const cols = heavy ? ['#a8786a', '#d8b8a8', '#f4e4d8', '#ffffff'] : ['#8a9aa6', '#c4d0d8', '#e8f0f4', '#ffffff'];
+    const glow = WEAPONS[this.weapon]?.glow; if (glow) { const b = this.pal.blade; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 1; i < tr.length; i++) { const p0 = tr[i - 1], p1 = tr[i]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 70) continue; ctx.globalAlpha = .55 * i / tr.length; poly(ctx, [p0.m, p0, p1, p1.m], b); } ctx.restore(); ctx.globalAlpha = 1; return; }
     for (let i = 1; i < tr.length; i++) {
       const a = tr[i - 1], b = tr[i];
       if (Math.hypot(b.x - a.x, b.y - a.y) > 70) continue;
@@ -2199,6 +2228,8 @@ function drawSlashes() {
 // kan: kılıcın hareket yönüne göre farklı biçimlerde sıçrar; her vuruşta rastgele bir karışım
 function drop(x, y, vx, vy, sz = 1, life = 240, c = pick(BLOODC)) { parts.push({ t: 'b', x, y, vx, vy, c, sz, floor: GROUND + rnd(-8, 16), life }); }
 function bloodSpray(x, y, dx, dy, heavy) {
+  if (LV?.def.burnCut) { sparks(x, y, heavy ? 26 : 12, Math.sign(dx) || 1); for (let i = 0; i < (heavy ? 8 : 4); i++) parts.push({ t: 'm', x, y, vx: rnd(-.6, .6), vy: -rnd(.3, 1), life: R(rnd(20, 40)), c: '#5a5a66' }); return; }
+  if (LV?.def.sparkCut) sparks(x, y, heavy ? 18 : 8, Math.sign(dx) || 1);
   const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
   const ang = Math.atan2(dy, dx), kinds = heavy ? ['arc', 'gush', 'chunks', 'mist', 'ribbon'] : ['arc', 'mist', 'ribbon', 'arc', 'chunks'];
   const pickN = heavy ? 3 : 2, used = new Set();
@@ -2217,7 +2248,7 @@ function bloodSpray(x, y, dx, dy, heavy) {
 }
 // fışkırma kaynağı (atardamar): bir eklemi takip eder, kalp atışıyla nabız gibi atar
 function fountain(owner, joint, dx, dy, frames, power) {
-  emitters.push({ owner, joint, dx, dy, t: 0, max: frames, rate: 3, spd: power, spread: 0.18, pulse: true });
+  emitters.push({ owner, joint, dx, dy, t: 0, max: LV?.def.burnCut ? frames * .5 : frames, rate: 3, spd: power, spread: 0.18, pulse: true, spark: !!(LV?.def.burnCut || LV?.def.sparkCut && Math.random() < .5) });
 }
 function updateGore() {
   for (let i = slashes.length - 1; i >= 0; i--) if (--slashes[i].life <= 0) slashes.splice(i, 1);
@@ -2229,12 +2260,13 @@ function updateGore() {
     const n = R(e.rate * (e.pulse ? beat * 1.6 : 1));
     for (let j = 0; j < n; j++) {
       const a = Math.atan2(e.dy, e.dx) + rnd(-e.spread, e.spread), s = e.spd * (0.6 + beat * 0.6) * (0.4 + fade * 0.6) * rnd(0.8, 1.1);
-      drop(x, y, Math.cos(a) * s, Math.sin(a) * s, Math.random() < 0.25 ? 2 : 1);
+      if (e.spark) { if (Math.random() < .45) sparks(x, y, 1, Math.sign(Math.cos(a)) || 1); } else drop(x, y, Math.cos(a) * s, Math.sin(a) * s, Math.random() < 0.25 ? 2 : 1);
     }
     if (e.t >= e.max) emitters.splice(i, 1);
   }
   for (let i = props.length - 1; i >= 0; i--) {
     const p = props[i];
+    if (p.kind === 'sword' && p.fly) { updateThrown(p); continue; }
     if (p.kind === 'axeproj') {
       if (p.fly) {
         p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.a += p.va;
@@ -2748,6 +2780,9 @@ const ui = makeUI({ canvas: cv, W, H });
 // tıklama, Enter ile ilerleyen ekranlarda Enter sayılır
 const CLICK_ENTER = ['story', 'complete', 'class', 'intro'];
 cv.addEventListener('mousedown', () => { if (!game.paused && (CLICK_ENTER.includes(game.state) || (game.state === 'end' && game.mode !== 'career'))) pressed.Enter = true; });
+const inp = makeInput({ keys, pressed }), trig = makeTriggers();
+const padOf = F => F === player ? 0 : (game.mode === 'versus' ? 1 : 0);
+function rumble(F, s, w, ms) { if (F === enemy && game.mode !== 'versus') { s *= .45; w *= .45; } inp.rumble(padOf(F), s, w, ms); }
 const any = (...c) => c.some(k => keys[k]);
 const tap = (...c) => c.some(k => pressed[k]);
 
@@ -2781,7 +2816,8 @@ const game = {
   },
   newMatch() { this.deeds = { severs: 0, heads: 0, shields: 0 }; this.paused = this.list = false; this.frozen = 0; setupHazards(); this.dash = null; this.ghosts = []; this.round = 1; this.wins = [0, 0]; dcx.clearRect(0, 0, WW, H); props.length = 0; this.pools = []; player.swordBlood = enemy.swordBlood = 0; this.newRound(); },
   newRound() {
-    if (this.mode === 'quick') rollQuick();
+    this.lock = null;
+    if (this.mode === 'quick' || this.mode === 'versus') rollQuick();
     this.ready = false;
     player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0; emitters.length = 0; slashes.length = 0; for (let i = props.length - 1; i >= 0; i--) if (!(props[i].rest && (props[i].kind === 'arm' || props[i].kind === 'leg' || props[i].kind === 'stone' || props[i].kind === 'head'))) props.splice(i, 1); for (const p of props) p.weapon = false; this.fin = null; this.warning = this.bolt = null; SFX.music(true);
     LV.def.reset?.();
@@ -2806,7 +2842,8 @@ const game = {
       // maçı bitiren darbe: diz çöktür ve infaz
       this.feedback(1, msF(TUNE.hitstopKoMs), winner.face, [winner, loser]); this.flash = 0.5; this.excite = 1; this.slow(0.35, 50);
       fxWorld.spawn(FX.critHit, { x: pt.x, y: GROUND, height: GROUND - pt.y, palette: PAL.blood, flip: winner.face < 0, seed: 7 });
-      SFX.ko(); startFinisher(winner, loser); return;
+      SFX.ko(); rumble(loser, 1, 1, 700); rumble(winner, .6, .6, 400);
+      this.state = 'killcam'; this.kc = { w: winner, l: loser, t: 0, pt }; this.timeScale = 0.2; this.slowT = 80; loser.set('hit'); loser.stun = 999; return;
     }
     loser.dead = true; loser.set('dying'); loser.fallDir = pick([-1, 1]); loser.vx = winner.face * 2.4;
     this.state = 'ko'; this.timer = 0; this.timeScale = 0.35; this.winner = winner; this.excite = 1; this.wave = 1;
@@ -2815,6 +2852,11 @@ const game = {
     SFX.ko(); SFX.crowd(1); if (winner !== player) setTimeout(() => SFX.boo(), 900);
   },
   step() {
+    inp.versus = this.mode === 'versus'; inp.poll();
+    { const M = inp.menu, fighting = ['fight', 'tilt'].includes(this.state) && !this.paused;
+      if (M.pause) pressed.Escape = true;
+      if (!fighting) { if (M.enter) { uiIn.enter = true; pressed.Enter = true; } if (M.back) uiIn.back = true;
+        if (M.nav) { uiIn.nav = M.nav; pressed[M.nav[1] < 0 ? 'ArrowUp' : M.nav[1] > 0 ? 'ArrowDown' : M.nav[0] < 0 ? 'ArrowLeft' : 'ArrowRight'] = true; } } }
     if (this.paused) {
       if (tap('KeyH')) this.list = !this.list;
       if (tap('Escape','KeyP')) { if (this.list) this.list = false; else this.paused = false; }
@@ -2846,7 +2888,8 @@ const game = {
       let s = this.sel, n=LEVEL_ORDER.length;
       if (tap('KeyA','ArrowLeft')) s=(s+n-1)%n;
       if (tap('KeyD','ArrowRight')) s=(s+1)%n;
-      if (tap('ArrowUp','ArrowDown')) s=(s+6)%12<n ? (s+6)%12 : s;
+      if (tap('ArrowUp','KeyW') && s-6>=0) s-=6;
+      if (tap('ArrowDown','KeyS') && s+6<n) s+=6;
       LEVEL_ORDER.forEach((id,i)=>{if(tap('Digit'+((i+1)%10))) s=i;});
       if (this.pendingSel != null) { s = this.pendingSel; this.pendingSel = null; }
       if (s !== this.sel) { this.sel = s; useLevel(LEVEL_ORDER[s]); dcx.clearRect(0, 0, WW, H); player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); SFX.blip(); }
@@ -2862,6 +2905,7 @@ const game = {
     if (tap('KeyR')) { this.newMatch(); return; }
     this.timer++;
     if (this.slowT > 0) this.slowT--; else if (this.state !== 'ko' && this.timeScale < 1) this.timeScale = Math.min(1, this.timeScale + 0.03);
+    if (this.state === 'killcam') { const K = this.kc; K.t++; K.w.update({}, K.l); K.l.update({}, K.w); updateParts(); updateGore(); this.tickEvents(); if (K.t > 46) { this.timeScale = 0.6; startFinisher(K.w, K.l); } return; }
     if (this.state === 'finish') { updateFinisher(); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.tickEvents(); this.excite = Math.max(0.6, this.excite - 0.002); return; }
     if (this.state === 'intro' && (this.mode === 'road' || (this.mode === 'career' && this.round === 1)) && !this.ready) { if (tap('Enter', 'KeyJ', 'Space')) { this.ready = true; this.timer = 196; } else if (this.timer > 150) this.timer = 150; }
     if (this.state === 'intro' && this.timer > (this.mode === 'road' || this.mode === 'career' ? 235 : 200)) {
@@ -2883,16 +2927,15 @@ const game = {
       }
     }
     if (this.state === 'end') { if (tap('Enter')) { this.fin=null; this.state = 'select'; props.length = 0; emitters.length = 0; player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); SFX.music(false); return; } if (this.timer % 40 === 0) petals(this.cam, 8); }
-    const pin = {
-      action:tap('KeyU'), left: any('KeyA', 'ArrowLeft'), right: any('KeyD', 'ArrowRight'), block: any('KeyL', 'KeyC'), up: tap('KeyW', 'ArrowUp'), down: any('KeyS', 'ArrowDown'),
-      light: tap('KeyJ', 'KeyZ'), heavy: tap('KeyK', 'KeyX'), special: tap('KeyI', 'KeyB'), dodge: tap('Space', 'KeyV')
-    };
+    const pin = inp.fighter(0);
     // aktöre özel donma: sadece çarpışan dövüşçüler durur, parçacıklar/kalabalık/efektler akmaya devam eder
     if (!this.frozen && this.state === 'fight') { LV.def.update?.(pin); if (this.state !== 'fight') return; }
-    const ein = this.frozen || this.mode === 'practice' ? {} : ai.input(enemy, player);
+    const ein = this.frozen || this.mode === 'practice' ? {} : this.mode === 'versus' ? inp.fighter(1) : aiExtras(ai.input(enemy, player), enemy, player);
+    if (this.lock && this.state === 'fight') { updateLock(pin, ein); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.tickEvents(); return; }
+    if (this.state === 'fight') { updateTriggers(); playerExtras(player, pin, enemy); playerExtras(enemy, ein, player); }
     if (this.frozen > 0) {
       this.frozen--;
-      player.queue(pin);
+      player.queue(pin); if (this.mode === 'versus') enemy.queue(ein);
     } else { player.update(pin, enemy); enemy.update(ein, player); }
     if (this.boost > 0) this.boost--;
     if (this.mode === 'practice') {
@@ -2916,8 +2959,8 @@ const game = {
     if (CAMP_STATES.includes(this.state)) target = clamp(player.x - (this.state === 'create' ? 110 : 150), 0, WW - W);
     const k = this.state === 'intro' && this.timer < 110 ? 0.025 : (this.state === 'title' || this.state === 'select') ? 1 : 0.08;
     this.cam += (target - this.cam) * k;
-    const zT = this.state === 'finish' ? 1.7 + this.zoomPunch : 1; this.zoom += (zT - this.zoom) * (this.state === 'finish' ? 0.05 : 0.1); this.zoomPunch *= 0.9;
-    const lbT = this.state === 'fight' || this.state === 'tilt' || this.state === 'title' || this.state === 'select' || CAMP_STATES.includes(this.state) ? 0 : 22;
+    const zT = this.state === 'finish' ? 1.7 + this.zoomPunch : this.state === 'killcam' ? 2.1 : 1; this.zoom += (zT - this.zoom) * (this.state === 'finish' ? 0.05 : this.state === 'killcam' ? 0.18 : 0.1); this.zoomPunch *= 0.9;
+    const lbT = this.state === 'killcam' ? 34 : this.state === 'fight' || this.state === 'tilt' || this.state === 'title' || this.state === 'select' || CAMP_STATES.includes(this.state) ? 0 : 22;
     this.lb += (lbT - this.lb) * 0.08;
   },
   tickEvents() { tickWeather(); tickLife(); updateHazards(); this.lightning *= 0.86; for (const e of this.events) if (--e.t <= 0) { e.fn(); e.t = R(rnd(e.every[0], e.every[1])); } },
@@ -2969,12 +3012,12 @@ function drawPause() {
   center(player.name+'   /   L BLOK   SON ANDA L SAVMA   BOŞLUK KAÇIŞ   W ZIPLA   S EĞİL',45);
   const all = player.moves.combos;
   all.forEach((c,i) => {
-    const x=40+Math.floor(i/13)*207,y=61+(i%13)*12, col=available(c,player)?'#ffe4ab':'#827b7b';
+    const x=32+Math.floor(i/14)*142,y=58+(i%14)*11, col=available(c,player)?'#ffe4ab':'#827b7b';
     const command = {'B-J':'BLOK J','P-K':'SAVMA K','D-K':'KAÇIŞ K','Y-J':'YERDE J'}[c.input] || c.input.replace('^','W+').replace('v','S+').replace(/^y/,'DİP ');
-    text(command,x,y,1,col); text(c.name,x+38,y,1,col);
-    text(c.move.dmg+' / '+c.move.cost,x+187,y,1,col,OUT,'r');
+    text(command,x,y,1,col); text(c.name,x+34,y,1,col);
+    text(String(c.move.dmg),x+136,y,1,col,OUT,'r');
   });
-  center('HASAR / DAYANIKLILIK    -    GRİ HAMLELER KİLİTLİ',228);
+  center('SAĞDAKİ SAYI HASAR    -    GRİ HAMLELER KİLİTLİ    -    O FIRLAT   T MEYDAN OKU',220);
   if (ui.enter || ui.mouse.click) { game.list = false; ui.enter = ui.mouse.click = false; }
   center('ESC   GERİ',243,1,'#ffcc6c');
 }
@@ -3026,7 +3069,7 @@ function drawHUD() {
   const pc = player.hp < 30 ? '#d9583a' : '#c4302a', ec = enemy.hp < 30 ? '#d9583a' : '#2f8fb0';
   bar(12, BW, player.hp, player.dhp, pc, 1); bar(W - 12 - BW, BW, enemy.hp, enemy.dhp, ec, -1);
   sbar(12, 110, player.st, 1); sbar(W - 122, 110, enemy.st, -1);
-  text(player.name, 12, 25, 1, '#f3e2b0'); text(enemy.name + ' - AI', W - 12, 25, 1, '#f3e2b0', OUT, 'r');
+  text(player.name, 12, 25, 1, '#f3e2b0'); text(enemy.name + (game.mode === 'versus' ? '  P2' : ' - AI'), W - 12, 25, 1, '#f3e2b0', OUT, 'r'); if (game.mode === 'versus') text('P1', 12 + textW(LT(player.name), 1) + 6, 25, 1, '#97dfd1');
   // özel hareket ve durumlar
   for (const [F, x, al] of [[player, 12, 'l'], [enemy, W - 12, 'r']]) {
     const sp = F.moves.special, ready = F.cool <= 0;
@@ -3050,6 +3093,7 @@ function renderScene() {
   game.trauma = Math.max(0, game.trauma - TUNE.traumaDecay / 60); game.kick *= 0.72;
   const cam = game.cam;
   ctx.save(); ctx.translate(ox, oy);
+  if (LV.def.rock) { const a = LV.def.rock(); ctx.translate(W / 2, GROUND); ctx.rotate(a); ctx.scale(1.04, 1.04); ctx.translate(-W / 2, -GROUND); }
   // arka katmanlar
   drawLayer(LSKY, cam);
   if (fxSky.list.length) { if (game.tick % 2 === 0 || !skyReady) { skyReady = true; fxSky.list[0].update(1 / 30); fxSky.renderTo(0); } ctx.drawImage(fxSky.canvas, 0, 0); }
@@ -3135,11 +3179,13 @@ function renderScene() {
   if (game.state === 'select') { drawSelect(); return; }
   if (game.state === 'finish') { const fn = game.fin; if (fn.phase === 'kneel' && fn.t > 20 && fn.t < 120) { text(LV.def.chant[0], W / 2, 60, 5, '#e23a2a', '#2a0808', 'c'); text(LV.def.chant[1], W / 2, 98, 1, '#f3e2b0', OUT, 'c'); } return; }
   if (game.state !== 'intro' || game.timer > 110) drawHUD();
+  drawLock();
+  if (game.state === 'killcam') { text('SON DARBE', W / 2, 44, 3, '#ffd34d', OUT, 'c'); }
   drawWeatherNote();
   if (game.state === 'intro') {
     if (LV.def.ride && game.mode !== 'practice' && game.timer < 110) { panel(70,79,340,70);center('MIZRAK GEÇİŞİ',94,2);center('1 KALKAN    2 GÖĞÜS    3 KASK',118);center('AÇIK HEDEFİ SEÇ    YEŞİLDE J',133); }
     else if (game.timer < 110) { text('TUR ' + game.round, W / 2, 96, 4, '#f3e2b0', '#4a1a12', 'c'); text(LV.def.rounds[game.round - 1] || '', W / 2, 126, 1, '#e0b04e', OUT, 'c'); }
-    if (game.mode === 'quick' && game.timer < 190 && player.bio) { drawBio(player, 8, 150, 'SEN'); drawBio(enemy, 252, 150, 'RAKİP'); }
+    if ((game.mode === 'quick' || game.mode === 'versus') && game.timer < 190 && player.bio) { drawBio(player, 8, 150, game.mode === 'versus' ? 'OYUNCU 1' : 'SEN'); drawBio(enemy, 252, 150, game.mode === 'versus' ? 'OYUNCU 2' : 'RAKİP'); }
     else text('DÖVÜŞ!', W / 2, 100, 5, '#ffd34d', '#7a1a12', 'c');
   }
   if (game.state === 'ko' && game.timer < 160) {
@@ -3173,6 +3219,7 @@ const WEAPONS = {
   tanto: { mid: 3, tip: 8, curve: 0, reach: 20 }, dagger: { mid: 3, tip: 9, curve: 0, reach: 20 },
 };
 const LEG = legendKit({ dot, seg, limb, poly, polyOut }), LOOKS = LEG.LOOKS;
+Object.assign(LEG.POOLS, LEGENDS2.POOLS); Object.assign(STORY.chapters, LEGENDS2.CHAPTERS); Object.assign(WHY, LEGENDS2.WHY); for (const [k, e] of Object.entries(LEGENDS2.ERAS)) addEra(k, e);
 const SHIELD_SIZE = { scutum: [13, 3.5], parma: [8, 3], round: [11, 4], heater: [11, 4], none: [0, 0] };
 Object.assign(PALS, {
   viking:    ramp({ skin: '#e0a888', skinD: '#b87a5e', hair: '#c4622a', beard: '#c4622a', metal: '#9aa6b8', metalD: '#5e6878', cloth: '#2f4f7a', trim: '#c8a040', leather: '#5a3a22', leatherD: '#3a2414',
@@ -3318,7 +3365,8 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas,egypt,steppe,ottoman,tilt,boxing,olympus]) registerRealm(realm(realmKit));
+setRealms2Kit({ limb, seg, dot, poly });
+for(const realm of [alley,hellas,egypt,steppe,ottoman,tilt,boxing,olympus,pirate,ninja,cyber,plasma]) registerRealm(realm(realmKit));
 LEVELS.olympus.events.push({every:[520,1000],fn:()=>game.strike()});
 LEVELS.boxing.events.push({every:[90,240],fn:()=>{ if (game.state==='fight'||game.state==='intro') { game.flash=Math.max(game.flash,.14); SFX.play('flashbulb',{vol:.45}); } }});
 game.fists = MOVES.brawler;
@@ -3408,15 +3456,16 @@ function strikeLightning() { if (game.state === 'fight' && Math.random() < 0.3) 
 // bölüm seçim ekranı: arkada seçili bölüm canlı oynar
 function drawSelect() {
   const d=LV.def;
-  panel(8,7,464,82);
-  center(game.mode==='practice'?'ANTRENMAN':'HIZLI MAÇ',14,2,'#ffcf6d');
+  panel(8,5,464,96);
+  center(game.mode==='practice'?'ANTRENMAN':game.mode==='versus'?'İKİ KİŞİLİK':'HIZLI MAÇ',11,2,'#ffcf6d');
   LEVEL_ORDER.forEach((id,i)=>{
-    const x=13+i%6*76,y=32+Math.floor(i/6)*25,on=i===game.sel, m=ui.mouse;
-    if (m.click && m.x>=x && m.x<x+73 && m.y>=y && m.y<y+21) { m.click=false; if (on) pressed.Enter = true; else game.pendingSel = i; }
-    ctx.fillStyle=on?'#e8b65a':'#302635';ctx.fillRect(x,y,73,21);
-    text((i<10?((i+1)%10)+'  ':'')+LEVELS[id].name,x+37,y+8,1,on?'#221321':'#d7c9b4',null,'c');
+    const x=13+i%6*76,y=29+Math.floor(i/6)*23,on=i===game.sel, m=ui.mouse;
+    if (m.click && m.x>=x && m.x<x+73 && m.y>=y && m.y<y+20) { m.click=false; if (on) pressed.Enter = true; else game.pendingSel = i; }
+    ctx.fillStyle=on?'#e8b65a':i>=12?'#2a3440':'#302635';ctx.fillRect(x,y,73,20);
+    text((i<10?((i+1)%10)+'  ':'')+LEVELS[id].name,x+37,y+7,1,on?'#221321':i>=12?'#a8e0f0':'#d7c9b4',null,'c');
   });
-  panel(23,97,434,36); center(d.sub,104,2); center(d.teaches+'    /    '+(POOLS[LV.id]?.list.length || 2)+' FARKLI SAVAŞÇI, HER EL YENİ BEDEN',121);
+  panel(23,106,434,36); center(d.sub,113,2); center(d.teaches+'    /    '+(POOLS[LV.id]?.list.length || 2)+' FARKLI SAVAŞÇI, HER EL YENİ BEDEN',130);
+  if (game.mode==='versus') { inp.versus = true; panel(23,146,434,34); center('OYUNCU 1: '+inp.who(0)+(inp.who(0)==='KLAVYE'?'   WASD  J K L I  SPACE  O FIRLAT':''),152,1,'#97dfd1'); center('OYUNCU 2: '+inp.who(1)+(inp.who(1)==='KLAVYE'?'   OKLAR  NUM 1 2 3 4 0  (M , . N /)':''),166,1,'#ffb48a'); }
   panel(0,251,W,19);center('YÖN TUŞLARI VEYA FARE   DİYAR     ENTER / TIKLA   SEÇ     ESC   GERİ',258);
 }
 
@@ -3494,6 +3543,97 @@ function drawBio(F, x, y, label, w = 220) {
 }
 
 // ============================================================
+//  Düello mekanikleri: kılıç kilitlenmesi, silah fırlatma/kapma, meydan okuma, tetik ve titreşim
+// ============================================================
+function startLock(a, b) {
+  game.lock = { a, b, t: 0, p: 0, aiT: 0 };
+  for (const F of [a, b]) { F.set('lock'); F.buffer = null; F.vx = 0; }
+  const mid = (a.x + b.x) / 2; a.x = mid - a.face * 15; b.x = mid - b.face * 15;
+  SFX.play('blade', { vol: 1, rate: .6 }); SFX.clang(true); game.feedback(.6, 6, 0, [a, b]); game.flash = .25;
+  popup('KILITLENME!', mid, GROUND - 92, '#ffd34d');
+}
+function updateLock(pin, ein) {
+  const K = game.lock, { a, b } = K; K.t++;
+  const pa = a === player ? pin : ein, pb = b === player ? pin : ein;
+  const push = (F, i) => { if (F === enemy && game.mode !== 'versus') { K.aiT--; if (K.aiT <= 0) { K.aiT = Math.max(4, 11 - game.difficulty.damage * 6 + rnd(-2, 3)); return 1; } return 0; } return (i.light || i.heavy || i.special) ? 1 : 0; };
+  const st = F => .045 + F.st / 100 * .035 + (F.stats.dmg - 1) * .03;
+  K.p += push(a, pa) * st(a) - push(b, pb) * st(b);
+  if (K.t % 5 === 0) { const J = a.joints(); sparks(J.tip.x + a.face * 2, J.tip.y, 5, a.face); SFX.play('metalhit', { vol: .35, rate: rnd(.7, .9) }); rumble(a, .35, .5, 90); rumble(b, .35, .5, 90); }
+  if (K.t % 2 === 0) { a.x += a.face * K.p * .5; b.x += a.face * K.p * .5; }
+  trig.set('r', [0x06, 30, 200, 2]);
+  if (Math.abs(K.p) >= 1 || K.t > 200) {
+    const w = K.p >= 0 ? a : b, l = w === a ? b : a;
+    game.lock = null; w.set('idle'); l.set('stagger'); l.t = 0; l.vx = w.face * 4.5; spend(l, 30); w.st = Math.min(100, w.st + 15);
+    l.hp = Math.max(0.5, l.hp - (game.bushido ? 999 : 7 * w.stats.dmg * w.damageScale)); l.flash = 3;
+    const J = l.joints(); bloodSpray(J.neck.x, J.neck.y, w.face, -.3, true); SFX.flesh(true); SFX.crack(); game.feedback(.8, 8, w.face, [w, l]); game.flash = .3;
+    popup(w === player ? 'KİLİDİ KIRDIN!' : 'KİLİT KIRILDI', w.x, GROUND - 92, '#ffd34d'); game.excite = 1; SFX.crowd(1);
+    rumble(l, 1, .8, 300); rumble(w, .4, .6, 200);
+    if (l.hp <= 0.5 && game.bushido) game.ko(w, l, J.neck);
+  }
+}
+function drawLock() {
+  const K = game.lock; if (!K) return;
+  const x = W / 2 - 60, y = 62; ctx.fillStyle = '#140e18e0'; ctx.fillRect(x - 2, y - 12, 124, 22);
+  ctx.fillStyle = '#3a2e36'; ctx.fillRect(x, y, 120, 5);
+  const m = x + 60 + clamp(K.p, -1, 1) * 58 * (K.a === player ? 1 : -1); ctx.fillStyle = '#62c598'; ctx.fillRect(x + 60, y, R(m - x - 60), 5); ctx.fillStyle = '#fff'; ctx.fillRect(R(m) - 1, y - 2, 2, 9);
+  center(game.mode === 'versus' ? 'KİLİTLENME  -  SALDIRI TUŞUNA HIZLI BAS' : 'KİLİTLENME  -  J TUŞUNA HIZLI BAS', y - 9, 1, (game.tick >> 3) & 1 ? '#ffd34d' : '#fff2c8');
+}
+function throwWeapon(F) {
+  if (F.noWeapon || F.weaponHand === 'none' || F.weapon === 'fist' || WEAPONS[F.weapon].free) return;
+  const J = F.joints(); F.noWeapon = true; F.pickupT = 0;
+  props.push({ kind: 'sword', owner: F, fly: true, x: F.x + F.face * 8, y: J.neck.y + 8, vx: F.face * 6.2, vy: -0.5, a: 0, va: F.face * .55, floor: GROUND + rnd(2, 8), face: F.face, life: 0 });
+  SFX.play('g_throw', { vol: .9 }); SFX.swish(true); rumble(F, .2, .5, 120);
+}
+function updateThrown(p) {
+  p.x += p.vx; p.y += p.vy; p.vy += .07; p.a += p.va; p.life++;
+  const T = p.owner === player ? enemy : player;
+  if (!T.dead && T.state !== 'dodge' && Math.abs(p.x - T.x) < 9 && p.y > GROUND - 62 && p.y < GROUND - 4) {
+    const J = T.joints();
+    if (T.state === 'block' && T.face === -p.face) { p.vx *= -.25; p.vy = -2; p.fly = false; sparks(p.x, p.y, 16, -p.face); SFX.clang(true); popup('SEKTİ', T.x, GROUND - 80, '#a9ebff'); rumble(T, .3, .6, 120); return; }
+    const dmg = game.bushido ? 999 : 16 * p.owner.stats.dmg * p.owner.damageScale;
+    T.hp = Math.max(0, T.hp - dmg); T.set('hit'); T.stun = 26; T.vx += p.face * 3; T.flash = 3; T.bleed += 120;
+    bloodSpray(p.x, p.y, p.face, -.2, true); slashMark(p.x, p.y, p.face, .3, true); SFX.flesh(true); SFX.play('g_stab', { vol: 1 });
+    game.feedback(.8, 7, p.face, [T]); popup('FIRLATMA!', T.x, GROUND - 84, '#ffd34d'); game.excite = Math.min(1, game.excite + .4);
+    rumble(T, 1, .8, 260); rumble(p.owner, .2, .5, 140);
+    p.vx = -p.face * .6; p.vy = -1.5; p.fly = false;
+    if (T.hp <= 0) game.ko(p.owner, T, { x: p.x, y: p.y });
+    else if (Math.random() < .12 * TUNE.gore && LV.id !== 'alley') T.severArm(Math.random() < .5 ? 'w' : 's', p.face, p.owner);
+    return;
+  }
+  if (p.x < 4 || p.x > WW - 4) { p.vx *= -.3; p.fly = false; SFX.play('clash', { vol: .6 }); }
+  if (p.y >= p.floor) { p.fly = false; p.vy = 0; }
+}
+// her dövüşçü için kare başına: kapma, fırlatma, meydan okuma
+function playerExtras(F, i, opp) {
+  if (!i || F.dead) return;
+  if (F.noWeapon && F.weaponHand !== 'none' && !F.disarmed) {
+    const sw = props.find(p => p.kind === 'sword' && p.owner === F && !p.fly && Math.abs(p.x - F.x) < 12 && p.y > GROUND - 20);
+    if (sw && F.canAct()) { props.splice(props.indexOf(sw), 1); F.noWeapon = false; F.set('pickup'); F.t = 16; SFX.play('draw', { vol: .8 }); popup('SİLAHINI KAPTI', F.x, GROUND - 80, '#ffe4ad'); }
+  }
+  if (i.throw && F.canAct() && !F.noWeapon) F.set('throw');
+  if (i.taunt && F.canAct()) { F.set('taunt'); F.tauntPose = Math.random() < .5 ? 1 : 0; popup(pick(['GEL!', 'HADİ!', 'BU MU?', 'KORKTUN MU?']), F.x, GROUND - 82, '#ffcf73'); SFX.crowd(.7); game.excite = Math.min(1, game.excite + .25); if (F === player) game.favor = Math.min(100, (game.favor || 0) + 20); F.st = Math.min(100, F.st + 12); }
+}
+// AI: silahını fırlattıysa geri gider, bazen fırlatır, bazen meydan okur
+function aiExtras(inp, me, pl) {
+  if (!inp) return inp;
+  if (me.noWeapon && me.weaponHand !== 'none') { const sw = props.find(p => p.kind === 'sword' && p.owner === me && !p.fly); if (sw) { const d = sw.x - me.x; inp.left = d < -3; inp.right = d > 3; inp.light = inp.heavy = false; } }
+  else if (me.canAct() && Math.abs(me.x - pl.x) > 110 && Math.random() < .004 && !WEAPONS[me.weapon].free && me.weapon !== 'fist') inp.throw = true;
+  else if (me.canAct() && Math.abs(me.x - pl.x) > 140 && pl.state === 'down' && Math.random() < .02) inp.taunt = true;
+  return inp;
+}
+// DualSense tetikleri: L2 kalkan direnci (nefes azaldıkça sertleşir, kalkan kırılınca boşalır), R2 ağır vuruş tık hissi
+function updateTriggers() {
+  if (!trig.dev) return;
+  const F = player;
+  if (game.lock) { trig.set('l', [0x06, 40, 220, 1]); trig.flush(); return; }
+  if (F.guardBroken > 0 || F.tired) trig.set('l', [0]);
+  else trig.set('l', [0x01, 0x28, R(80 + (1 - F.st / 100) * 170)]);
+  if (F.tired || F.cool > 0 && F.state === 'windup') trig.set('r', [0x01, 0x10, 0xff]);
+  else if (F.state === 'hit' || F.state === 'stagger') trig.set('r', [0x06, 25, 160, 1]);
+  else trig.set('r', [0x02, 0x50, 0xa0, 0xe0]);
+  trig.flush();
+}
+// ============================================================
 //  Menüler: yön tuşları + fare (ui.js), satır tabanlı
 // ============================================================
 const MENU_STATES = ['title', 'create', 'camp', 'skills', 'shop', 'record'];
@@ -3554,16 +3694,20 @@ function drawTitle() {
   text('LAST GRAIN', W / 2, 26, 8, '#f0c060', '#4a1a12', 'c');
   text('SON TANE DÜŞENE KADAR', W / 2, 76, 2, '#f3e2b0', OUT, 'c');
   const c = game.career || CAR.loadCareer();
-  panel(110, 98, 260, 140);
+  panel(100, 90, 280, 166);
   menu('title', [
     c ? { label: 'KARİYER: ' + c.name + '  SV ' + c.level, color: '#ffcf73', act: () => { game.career = c; enterCamp(); } }
       : { label: 'KARİYER: KENDİ SAVAŞÇINI YARAT', color: '#ffcf73', act: () => startCreate() },
     { label: 'HIZLI MAÇ', act: () => { SFX.gate(); game.mode = 'quick'; game.state = 'select'; } },
+    { label: 'İKİ KİŞİLİK', color: '#97dfd1', act: () => { SFX.gate(); game.mode = 'versus'; game.state = 'select'; } },
     { label: 'ANTRENMAN', act: () => { game.mode = 'practice'; game.state = 'select'; } },
+    { label: 'BUSHIDO: TEK VURUŞ', value: () => game.bushido ? 'AÇIK' : 'KAPALI', vcolor: game.bushido ? '#ff7a6a' : '#8a7a68', change: () => { game.bushido = !game.bushido; SFX.blip(); } },
+    { label: 'PS5 TETİKLERİ', value: () => trig.dev ? 'BAĞLI' : trig.supported ? 'BAĞLA' : 'YOK', vcolor: trig.dev ? '#89ebbf' : '#ffd477', act: () => { trig.connect().then(ok => popup(ok ? 'TETİKLER BAĞLANDI' : 'KOL BULUNAMADI', player.x, GROUND - 90, ok ? '#89ebbf' : '#ff7a6a')); } },
+    { label: 'TİTREŞİM', value: () => inp.rumbleOn ? 'AÇIK' : 'KAPALI', change: () => { inp.rumbleOn = !inp.rumbleOn; SFX.blip(); inp.rumble(0, .6, .6, 200); } },
     { label: 'ZORLUK', value: () => LT(game.difficulty.name), vcolor: game.difficulty.color, change: d => stepDifficulty(d) },
     { label: lang() === 'en' ? 'LANGUAGE' : 'DİL', value: () => lang() === 'en' ? 'ENGLISH' : 'TÜRKÇE', change: () => { setLang(lang() === 'en' ? 'tr' : 'en'); updateHelp(); SFX.blip(); } },
-  ], 122, 106, 236, 20, { big: true });
-  center('YÖN TUŞLARI VEYA FARE   -   ENTER SEÇ', 244, 1, '#97dfd1');
+  ], 110, 96, 260, 16);
+  center((inp.pads.length ? inp.pads.length + ' KOL BAĞLI   -   ' : '') + 'YÖN TUŞLARI, FARE VEYA KOL   -   ENTER SEÇ', 260, 1, '#97dfd1');
 }
 
 // ============================================================
@@ -3909,6 +4053,7 @@ const REALM_WX = {
   egypt: ['default', 'default', 'sand', 'clear'], north: ['default', 'blizzard', 'fog', 'clear'], japan: ['default', 'rain', 'fog', 'leaves'],
   steppe: ['default', 'rain', 'storm', 'leaves', 'sand'], ottoman: ['default', 'rain', 'snow', 'leaves'], teuton: ['default', 'storm', 'fog', 'snow'],
   tilt: ['default', 'rain', 'fog', 'leaves'], olympus: ['default', 'storm', 'fog'], boxing: ['default'],
+  plasma: ['default'], cyber: ['rain', 'rain', 'storm', 'fog'], ninja: ['default', 'fog', 'rain', 'leaves'], pirate: ['default', 'storm', 'rain', 'fog'],
 };
 const WXFX = { rain: FX.rain, fog: FX.fog, snow: FX.snow, blizzard: FX.blizzard, leaves: FX.leaves };
 function setWeather(id, announce) {
@@ -4059,5 +4204,5 @@ window.__omGame = {
     return r;
   }
 };
-window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, ROAD_ORDER, FINISHERS, useLevel, LEVELS, road, POOLS, beginRoad, afterRoad, setWeather, LEVEL_ORDER, CAR, beginCareerFight, enterCamp, get LV() { return LV; } };
+window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, ROAD_ORDER, FINISHERS, useLevel, LEVELS, road, POOLS, beginRoad, afterRoad, setWeather, startLock, LEVEL_ORDER, CAR, beginCareerFight, enterCamp, get LV() { return LV; } };
 

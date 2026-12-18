@@ -113,7 +113,7 @@ export const MENTOR = 'USTA VARRO';
 export const RIVAL = 'SEVERUS';
 // sıradaki diyarlar: sokak, köken diyarı, sonra güce göre diğerleri, en son Olimpos oyunları
 export function careerPath(origin, order) {
-  const rest = order.filter(id => !['alley', 'olympus', origin].includes(id));
+  const rest = order.filter(id => !['alley', 'olympus', origin].includes(id) && CH_TEXT.chapters[id]);
   return ['alley', origin, ...rest, 'olympus'];
 }
 export const CH_TEXT = {
