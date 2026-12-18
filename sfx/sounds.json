@@ -2603,6 +2603,92 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "lyre",
+   "event": "tambourine/hit",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.881,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "lyre.mp3",
+     "sha256": "1cce7cb06cc46498d879294d56f17d20d193d009b92f09c3fa71d1dfa23eef48",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "tambourine/hit",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "shore",
+   "event": "waves/sand",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "shore.mp3",
+     "sha256": "f96219ba06bac78a870531354c1ff018aa23a97bf7d09ed5044ef92de153b50e",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "waves/sand",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "trim",
+       "value": null,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "fade",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

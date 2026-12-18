@@ -2,6 +2,7 @@
 // tuning.json ve window.__omGame test kancası sözleşmesi) ile.
 import { readRoad, writeRoad, encounter, record, score, testRoad } from './campaign.js';
 import { landscape } from './realms.js';
+import { hellas } from './hellas.js';
 import { alley } from './alley.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -1254,6 +1255,7 @@ class Fighter {
     else if (a.reverse) { const d = { x: J.mid.x - J.wh.x, y: J.mid.y - J.wh.y }, n = Math.hypot(d.x, d.y) || 1; for (let i = 0; i < 4; i++) pts.push({ x: J.wh.x - d.x / n * i * 2, y: J.wh.y - d.y / n * i * 2 }); }
     else for (let i = 0; i <= 6; i++) { const p0 = i <= 3 ? J.wh : J.mid, p1 = i <= 3 ? J.mid : J.tip, t = i <= 3 ? i / 3 : (i - 3) / 3; pts.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t }); }
     if (opp.state === 'down' && a.kind !== 'ground') return;
+    if (WEAPONS[this.weapon].shaft && a.kind !== 'bash' && a.kind !== 'ground' && Math.abs(this.x-opp.x)<34) return;
     const hitPt = a.kind === 'ground' && Math.abs(this.x - opp.x) <= this.reach + 8 ? oJ.hip : pts.slice().reverse().find(p => p.x >= x0 && p.x <= x1 && p.y >= top && p.y <= GROUND);
     if (!hitPt) return;
     this.hitDone = true;
@@ -1281,7 +1283,7 @@ class Fighter {
       if (a.kind === 'hook') { opp.guardBroken = 90; opp.vx -= f * 2.5; opp.set('stagger'); opp.t = 24; popup('KALKAN ACILDI', opp.x, oJ.head.y - 14, '#ffd34d'); SFX.play('axewood', { vol: 0.9 }); return; }
       if (a.kind === 'bash' || a.kind === 'mordhau') opp.st = 0;
       else if (a.kind === 'pierce') { opp.hp = Math.max(0.5, opp.hp - a.dmg * mul * 0.5); opp.flash = 2; bloodSpray(hitPt.x, hitPt.y, sdx, sdy, false); popup('DELDI', opp.x, oJ.head.y - 14, '#9fd3ff'); }
-      else spend(opp, a.dmg * a.gdmg * this.factor);
+      else spend(opp, a.dmg * a.gdmg * this.factor * (opp.kind === 'hoplite' ? .48 : 1));
       opp.vx += f * a.kb * 0.7; this.vx -= f * 1.2;
       if (opp.st <= 0) { opp.st = 0; opp.tired = true; opp.vx += f * 2; opp.set('stagger'); SFX.crack(); game.feedback(0.8, msF(TUNE.hitstopHeavyMs), f, [this, opp]); game.flash = 0.35; popup('KALKAN KIRILDI', opp.x, oJ.head.y - 14, '#ffd34d'); game.excite = Math.min(1, game.excite + 0.3); }
       return;
@@ -1752,6 +1754,7 @@ class AI {
     if (this.cooldown > 0) this.cooldown--;
     const exposed = pl.state === 'recover' || pl.state === 'stagger' || pl.tired;
     if (me.canAct() && !me.tired && !this.hold) {
+      if (WEAPONS[me.weapon].shaft && dist < 35) return me.cool ? {[away]:true} : {special:true};
       if (uses('guard') && pl.state === 'windup' && dist < reach+20 && pl.t >= this.react/2 && Math.random() < .44) {
         this.plan = 'block'; this.hold = Math.max(9,pl.atk.wind-pl.t+7);
       } else if (uses('counter') && exposed && dist < reach+6) {
@@ -2934,7 +2937,7 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas]) registerRealm(realm(realmKit));
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -2942,6 +2945,7 @@ function beginRoad() {
   const hero = road.heroes[road.last] ||= {step:0,medals:[]};
   if (hero.step > ROAD_ORDER.length*4) { game.state = 'complete'; return; }
   const match = game.match = encounter(hero.step,ROAD_ORDER,LEVELS);
+  if (LEVELS[match.id].bossClass && match.boss) match.rival = LEVELS[match.id].bossClass;
   game.sel = LEVEL_ORDER.indexOf(match.id); useLevel(match.id);
   player.configure(FIGHTERS[road.last]); enemy.configure(FIGHTERS[match.rival]);
   game.saved = writeRoad(road); game.newMatch();
@@ -3048,6 +3052,7 @@ window.__omGame = {
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
     r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
+    r.spear = {pass:WEAPONS.dory.reach > WEAPONS.xiphos.reach,detail:'Mızrak ve kısa kılıç'};
     r.alley = {pass:!!(WEAPONS.bottle && WEAPONS.club && MOVES.brawler.special.knock),detail:'Tutuş, silah ve aparkat'};
     r.realms = {pass: LEVEL_ORDER.every(id=>{
       const d=LEVELS[id];return d.build.length===7 && d.fin.length>=3 && d.fin.every(k=>FINISHERS[k]) && d.teaches && d.unlock && d.hazards && d.aiProfile && !!d.intro;

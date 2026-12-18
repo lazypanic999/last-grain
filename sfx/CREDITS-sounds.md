@@ -63,3 +63,7 @@ None recorded.
 - tavern.mp3 — earshot laugh/crowd · sfxwright
 
 - goblet.mp3 — earshot glass/cheers · sfxwright
+
+- lyre.mp3 — earshot tambourine/hit · sfxwright
+
+- shore.mp3 — earshot waves/sand · sfxwright
