@@ -1,0 +1,42 @@
+# AGENTS.md: Arena: Dört Diyar Düellosu
+
+2D pixel-art, tarayıcıda çalışan 1v1 silah düellosu (oyuncu vs AI). Vanilla JS + canvas, build adımı yok.
+Kullanıcı Türkçe konuşur; cevaplar ve oyundaki metinler Türkçe.
+
+## Çalıştırma
+```bash
+python3 -m http.server 8765     # sonra http://localhost:8765
+```
+ES modülleri yüzünden `file://` ile açılmaz, sunucu şart.
+
+## Kural: bu repolar her işte kullanılacak
+Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: `bash tools/setup.sh` (repoları `tools/` altına klonlar, earshot'u pip ile kurar).
+
+| Repo | Ne için | Nasıl |
+|---|---|---|
+| patch-gg/pixelfx | Görsel efektler (ateş, darbe, hava, kuş, durum) | Gereken dosyayı `tools/pixelfx/` içinden `vendor/pixelfx/` altına **aynı yolla** kopyala (`_lib.js` ve `core/` bağımlılıkları dahil), `js/fx.js` içinde FX haritasına ekle. LICENSE/NOTICE korunur. |
+| Leonxlnx/earshot | Tüm sesler | `earshot make --sound <id> --n 3 --mono -o sfx/<ad>.mp3`; ses listesi: `earshot sounds` |
+| m4bwav/sfxwright | Sesleri işleme ve onay | `python3 tools/sfxwright/skills/sfxwright/scripts/sfx.py` → `vary`, `layer --align peak`, `scene`, `edit`, `loop`, `check`, `register`, `ship` (`sfx/sounds.json` CLEAR olmalı) |
+| nexu-io/opengame | Oyun hissi ve test sözleşmesi | `tools/opengame/skills-v2/game/references/game-feel-craft.md` (trauma²'li shake, hitstop, input buffer), `tuning.json`, `window.__omGame` (`runSelfTests()` hepsi pass olmalı) |
+| WordPress/openverse | Açık lisanslı ses/görsel arama | `api.openverse.org`. Ortamda engelliyse atla; kullanılan her dosya `sfx/CREDITS-sounds.md`'ye yazılır |
+
+## Kod haritası
+- `js/main.js`: her şey: yardımcılar, bölüm arka planları (`rome*/north*/japan*/teuton*` Sky/Far/Stand/Arena/Awn/Fore/Detail), `POSES`, `MOVES` (sınıfa özel kombo/ağır/özel hareket, `MA/MH/MS` yardımcıları), `Fighter` (iskelet rig, `severArm`, `checkHit`), `AI`, parçacıklar, gore, `FINISHERS` (adım listesi `[t, pose, k, ev, hold]`, `need()` filtresi), hazard modülü, `game` durum makinesi (title/select/intro/fight/ko/finish/end), `LEVELS`, `WEAPONS`, `PALS`, `FIGHTERS`.
+- `js/audio.js`: SFX yükleyici, döngüler, bölüme özel müzik deseni.
+- `js/fx.js`: pixelfx köprüsü (`FxLayer`).
+- `fx/`: pixelfx'ten uyarlanmış ışın ve aurora.
+- Çözünürlük 480×270, dünya genişliği 720, zemin y=242; poz açıları: 0 aşağı, 90 ileri, 180 yukarı.
+
+## Kontrol listesi (her değişiklikten sonra)
+1. `node --check js/main.js js/audio.js js/fx.js`
+2. Tarayıcıda konsol hatası yok; `__omGame.runSelfTests()` 4 bölümde de pass.
+3. Yeni ses varsa `sfx.py check` + `ship` CLEAR.
+4. Commit yazarı: **Doğukan Sağlık**. Co-author satırı, "Generated with ..." gibi araç imzaları ekleme.
+
+## Kontroller
+A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–4.
+
+## Sıradaki işler
+- Atlı mızraklı şövalyeler bölümü
+- Haydut çetesi yumruk savaşı bölümü
+- Karakter seçimi
