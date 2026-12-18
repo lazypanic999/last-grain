@@ -174,13 +174,13 @@ export function legendKit({ dot, seg, limb, poly, polyOut }) {
       V('KALKAN KIZI', 'viking', 'vsword', { shield: 'round', look: 'braids', pal: { hair: '#e0b050', cloth: '#6a3a7a', shield: '#2a4a7a' }, stats: { speed: 1.14, armor: 0.06 } }),
       V('JARL', 'viking', 'vsword', { boss: true, shield: 'round', helm: 'viking', cape: true, fur: true, pal: { metal: '#e0c060', cloth: '#7a1a1a', shield: '#1a1a1a' }, stats: { armor: 0.2, dmg: 1.1 } }),
     ] },
-    boxing: { names: ['JACK', 'EDDIE', 'TOMMY', 'FRANKIE', 'JOE', 'SAMMY', 'MICKEY', 'BENNY', 'RAY', 'LOU', 'CHARLIE', 'HARRY'], list: [
-      V('AĞIR SIKLET', 'slugger', 'glove', { pal: { glove: '#b01e1e', cloth: '#1a1a1a' } }),
-      V('KAÇAK BOKSÖR', 'outboxer', 'glove', { pal: { glove: '#1e4ab0', cloth: '#e8e0d0' } }),
-      V('SOLAK', 'outboxer', 'glove', { pal: { glove: '#e0e0e0', cloth: '#2a6a3a', skin: '#8a5a3a' }, stats: { speed: 1.22 } }),
-      V('RIHTIM İŞÇİSİ', 'slugger', 'glove', { pal: { glove: '#5a3a22', cloth: '#4a3a5a', skin: '#c89070' }, stats: { speed: 0.9, dmg: 1.18, armor: 0.12 } }),
-      V('BAHİSÇİNİN ADAMI', 'slugger', 'glove', { pal: { glove: '#2a2a2a', cloth: '#7a1a2a', hair: '#c86a2a' }, stats: { speed: 1.05 } }),
-      V('DÜNYA ŞAMPİYONU', 'slugger', 'glove', { boss: true, pal: { glove: '#e8c050', cloth: '#7a1a1a', gold: '#ffd060' }, stats: { armor: 0.14, dmg: 1.12, speed: 1.06 } }),
+    boxing: { names: ['DWAYNE', 'RİCKY', 'VİNNİE', 'TERRELL', 'ANDRE', 'JOEY', 'CARLOS', 'DONNİE', 'LAMAR', 'TONY', 'EARL', 'CURTİS'], list: [
+      V('AĞIR SIKLET', 'slugger', 'glove', { look: 'boxer', pal: { glove: '#b01e1e', cloth: '#1a1a1a', hair: '#1a1210', skin: '#7a4a30' } }),
+      V('KAÇAK BOKSÖR', 'outboxer', 'glove', { look: 'boxer', pal: { glove: '#e8e0d0', cloth: '#1ea8c8', hair: '#3a2414' } }),
+      V('SOLAK', 'outboxer', 'glove', { look: 'boxer', pal: { glove: '#e0e0e0', cloth: '#e83a8a', skin: '#8a5a3a', hair: '#0c0808' }, stats: { speed: 1.22 } }),
+      V('DETROİTLİ İŞÇİ', 'slugger', 'glove', { look: 'boxer', pal: { glove: '#5a3a22', cloth: '#e8c050', skin: '#c89070', hair: '#5a3a1e' }, stats: { speed: 0.9, dmg: 1.18, armor: 0.12 } }),
+      V('KUMARHANE BOKSÖRÜ', 'slugger', 'glove', { look: 'boxer', pal: { glove: '#2a2a2a', cloth: '#6a2aa8', hair: '#c86a2a' }, stats: { speed: 1.05 } }),
+      V('DÜNYA ŞAMPİYONU', 'slugger', 'glove', { boss: true, look: 'boxer', pal: { glove: '#b01e1e', cloth: '#f4f0e6', gold: '#ffd060', skin: '#5a3220', hair: '#0c0808' }, stats: { armor: 0.14, dmg: 1.12, speed: 1.06 } }),
     ] },
     japan: { names: ['KENJİ', 'HİRO', 'TAKESHİ', 'RYU', 'SABURO', 'JİRO', 'MASAO', 'KAZUO', 'SHİRO', 'TOMOE', 'İSAMU', 'GORO'], list: [
       V('SAMURAY', 'samurai', 'katana', { helm: 'kabuto' }),
@@ -296,9 +296,9 @@ export const STORY = {
     north: { era: 'FİYORT - MS 870', text: ['Kar diz boyu. Bir jarl, geçidi tutan adamlarının başında baltasını biliyor.', 'Kalkanlar burada kırılmak için var. Buzda dengeni kaybetme.'],
       rivals: ['Geçidin bekçisi. Ateşin başından zor kalktı.', 'Mızrağıyla ünlü bir avcı. Seni uzakta tutmaya çalışacak.', 'Ozanların şarkılarını söylediği bir savaşçı.', 'Jarl. Valhalla\'ya bugün gitmeye niyeti yok.'],
       outro: 'Kuzey ışıkları dalgalanıyor. Skaldlar bu düelloyu anlatacak ama seni değil, bedenini anacaklar.' },
-    boxing: { era: 'NEW YORK - 1925', text: ['Kum saati seni bu kez geleceğe fırlatıyor. Puro dumanı, flaş patlamaları, ipler ve bir zil.', 'Silah yok, kalkan yok. Ama yanlış anda atılan bir yumruk çeneni yere indirir.'],
-      rivals: ['Ön maçın çaylağı. Bahisçiler seni küçümsüyor.', 'Hızlı ayaklı bir boksör. Seni iplere yaslamaya çalışacak.', 'Rıhtım işçisi bir ağır sıklet. Yumruğu çekiç gibi.', 'Dünya şampiyonu. Kemerini kimseye kaptırmadı.'],
-      outro: 'Hakem saymaya başlarken flaşlar patlıyor. Yarın gazetede bir isim çıkacak ama o isim senin değil.' },
+    boxing: { era: 'LAS VEGAS - 1985', text: ['Kum saati seni bu kez geleceğe fırlatıyor. Neon tabelalar, televizyon kameraları, ipler ve bir zil.', 'Silah yok, kalkan yok. Ama yanlış anda atılan bir yumruk çeneni bütün Amerika\'nın önünde yere indirir.'],
+      rivals: ['Ön maçın çaylağı. Bahisçiler seni küçümsüyor.', 'Hızlı ayaklı bir boksör. Seni iplere yaslamaya çalışacak.', 'Detroitli bir fabrika işçisi. Yumruğu pres makinesi gibi.', 'Dünya şampiyonu. Kemerini canlı yayında kimseye kaptırmadı.'],
+      outro: 'Hakem saymaya başlarken kameralar sana dönüyor. Yarın bütün Amerika bir ismi konuşacak ama o isim senin değil.' },
     japan: { era: 'KYOTO - 1600', text: ['Sakura yaprakları avluya düşüyor. Burada kimse bağırmaz, tek bir kesik yeterlidir.', 'Saldırmak için acele eden ölür. Rakibin açılmasını bekle ve savuştur.'],
       rivals: ['Dojonun en genç öğrencisi. Kılıcını çekerken eli titriyor.', 'Bir keşiş. Naginatası sessiz bir rüzgâr gibi.', 'Efendisini kaybetmiş bir ronin. Kaybedecek hiçbir şeyi yok.', 'Daimyonun kılıcı. Onu yenen kaleye girer.'],
       outro: 'Kınına girmeyen bir kılıç yerde parlıyor. Sakura yaprağı kum tanesine dönüşüp kayboluyor.' },
@@ -342,8 +342,8 @@ const ERAS = {
     causes: ['Kadeş savaşında bir Hitit mızrağıyla', 'Nil\'de bir timsah saldırısında', 'Bir mezar soygununu durdururken', 'Bir akrep sokmasından', 'Firavuna kurulan bir suikastte', 'Çölde susuzluktan'] },
   north: { from: 850, to: 1000, places: ['TRONDHEİM', 'HEDEBY', 'UPPSALA', 'BİRKA', 'İZLANDA', 'ORKNEY'],
     causes: ['Bir manastır baskınında', 'Fırtınada batan bir drakkarda', 'Bir kan davasında', 'Kırılan göl buzunda', 'Kralın kalkan duvarında', 'Bir ayıyla boğuşurken'] },
-  boxing: { from: 1925, to: 1958, places: ['BROOKLYN', 'HARLEM', 'BOSTON', 'CHİCAGO', 'DUBLİN', 'NAPOLİ', 'PHİLADELPHİA'],
-    causes: ['Ringde aldığı ağır bir yumruktan', 'Bir içki kaçakçısının kurşunuyla', 'Buhran yıllarında bir fabrika kazasında', 'Şikeye hayır dediği için', 'Bir rıhtım kavgasında', 'Yoksulluk içinde unutularak'] },
+  boxing: { born: [1950, 1966], age: [36, 62], until: 2024, places: ['DETROİT', 'PHİLADELPHİA', 'BRONX', 'LOS ANGELES', 'HOUSTON', 'ATLANTİC CİTY', 'CHİCAGO', 'MİAMİ'],
+    causes: ['Ringde aldığı ağır bir yumruktan', 'Kumarhane borçları yüzünden', 'Gece yarısı bir otoyol kazasında', 'Şikeye hayır dediği için', 'Yıllarca süren bir beyin hasarıyla', 'Bütün parasını kaybedip unutularak'] },
   japan: { from: 1570, to: 1615, places: ['KYOTO', 'EDO', 'OSAKA', 'SATSUMA', 'OWARİ', 'ECHİGO'],
     causes: ['Sekigahara savaşında', 'Efendisinin emriyle seppuku yaparak', 'Tek kesikle biten bir düelloda', 'Kuşatılmış bir kalede', 'Gece gelen bir suikastte', 'Bir salgında'] },
   steppe: { from: 1200, to: 1260, places: ['KARAKURUM', 'ONON NEHRİ', 'KERULEN', 'ALTAY', 'GOBİ', 'HARİZM'],
@@ -369,9 +369,9 @@ export function bioFor(realm, v, rand = Math.random) {
   }
   const e = ERAS[realm]; if (!e) return null;
   const pick = a => a[Math.floor(rand() * a.length)];
-  const death = Math.round(e.from + rand() * (e.to - e.from));
-  const age = 17 + Math.floor(rand() * (v.boss ? 26 : 20));
-  const birth = e.bc ? death + age : death - age;
-  const tag = y => (e.bc ? 'MÖ ' : e.from < 1000 ? 'MS ' : '') + y;
+  let death, age, birth;
+  if (e.born) { birth = e.born[0] + Math.floor(rand() * (e.born[1] - e.born[0])); age = e.age[0] + Math.floor(rand() * (e.age[1] - e.age[0])); death = Math.min(e.until, birth + age); age = death - birth; }
+  else { death = Math.round(e.from + rand() * (e.to - e.from)); age = 17 + Math.floor(rand() * (v.boss ? 26 : 20)); birth = e.bc ? death + age : death - age; }
+  const tag = y => (e.bc ? 'MÖ ' : (e.from || 2000) < 1000 ? 'MS ' : '') + y;
   return { born: tag(birth) + ' - ' + pick(e.places), died: tag(death) + ' - ' + age + ' YAŞINDA', cause: pick(e.causes) };
 }

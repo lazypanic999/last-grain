@@ -713,7 +713,7 @@ const CROWD_STYLE = {
   steppe: { hats: ['fur', 'fur', 'cap', null], cloth: ['#7a2a2a', '#2a5a6a', '#6a5a2a', '#4a3a2a', '#3a6a3a'], skins: ['#d8a878', '#c89868', '#e0b088'] },
   ottoman:{ hats: ['turban', 'turban', 'bork', null, 'fez'], cloth: ['#b02a22', '#2a5a3a', '#e8dcc0', '#2a3a7a', '#6a2a5a'] },
   tilt:   { hats: ['hood', 'hennin', 'hood', null, 'hennin'], cloth: ['#2a4a8a', '#8a2a3a', '#e8c050', '#3a6a3a', '#6a3a7a'] },
-  boxing: { hats: ['fedora', 'fedora', 'cap', 'bowler', null, 'fedora'], cloth: ['#2a2a30', '#3a3226', '#4a4038', '#1a1a20', '#5a4a3a', '#6a5a4a'], cigar: .18 },
+  boxing: { hats: ['cap', 'afro', null, 'shades', 'afro', 'visor', null], cloth: ['#e83a8a', '#1ea8c8', '#f4f0e6', '#ffe03a', '#2a2a30', '#6a2aa8', '#e85a2a', '#2ae86a'], skins: ['#f0c8a0', '#c8946a', '#8a5a3a', '#5a3220', '#3a2014'] },
   olympus:{ hats: ['laurel', 'laurel', 'halo', null], cloth: ['#f4f0e6', '#e8c050', '#c8d8f0', '#e8b8c8', '#ffffff'], skins: ['#f0d0b0', '#e0b898', '#c89070'] },
 };
 const SKINS = ['#f0c8a0', '#e0b088', '#c8946a', '#a87050', '#7a4a30'], HAIRS = ['#1a120e', '#3a2414', '#5a3a1e', '#8a5a2a', '#c8a050', '#d8d0c8', '#2a1a12'];
@@ -744,6 +744,9 @@ function paintPerson(p, f, px) {
   if (hat === 'bork') for (let y = hy - (S ? 3 : 5); y < hy; y++) for (let x = hx; x < hx + hw; x++) px(x, y, x === hx ? '#ffffff' : '#e8e0cc');
   if (hat === 'fez') { for (let y = hy - (S ? 1 : 2); y < hy; y++) for (let x = hx; x < hx + hw; x++) px(x, y, '#b01e1e'); }
   if (hat === 'hennin') { for (let i = 0; i < (S ? 4 : 7); i++) px(hx + Math.floor(hw / 2) + (i > 3 ? 1 : 0), hy - 1 - i, hc); px(hx, hy - 1, hc); }
+  if (hat === 'afro') { for (let y = hy - (S ? 1 : 2); y <= hy + (S ? 0 : 1); y++) for (let x = hx - 1; x <= hx + hw; x++) if (y < hy || x === hx - 1 || x === hx + hw) px(x, y, p.hair); }
+  if (hat === 'visor') { for (let x = hx - 1; x <= hx + hw; x++) px(x, hy, hc); }
+  if (hat === 'shades' && !S) for (let x = hx; x < hx + hw; x++) px(x, hy + 1, '#0a0a10');
   if (hat === 'halo') for (let x = hx; x < hx + hw; x++) px(x, hy - 2, '#ffe070');
   // kollar
   const shY = top + 1, L = b0 - 1, Rr = b1 + 1, hand = (x, y) => px(x, y, sk);

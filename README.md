@@ -103,7 +103,7 @@ Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` se
 
 
 ## Ares'in Kum Saati (hikâye modu)
-Savaş tanrısı Ares, ölüm anında yakalanmış savaşçı ruhlarını kanlı bir kum saatine hapsetti. Sen adı olmayan bir tanesin: her düelloda başka bir çağın, başka bir savaşçının bedenine girersin. On iki diyarı (haydut sokağı, Kolezyum, Attika, Nil, fiyort, New York boks ringi, Kyoto, bozkır, Edirne, Marienburg, turnuva, Olimpos) geçersen Zeus'la son düelloya çıkarsın.
+Savaş tanrısı Ares, ölüm anında yakalanmış savaşçı ruhlarını kanlı bir kum saatine hapsetti. Sen adı olmayan bir tanesin: her düelloda başka bir çağın, başka bir savaşçının bedenine girersin. On iki diyarı (haydut sokağı, Kolezyum, Attika, Nil, fiyort, 1985 Las Vegas boks ringi, Kyoto, bozkır, Edirne, Marienburg, turnuva, Olimpos) geçersen Zeus'la son düelloya çıkarsın.
 - Her diyarda 6 kültüre özgü savaşçı, kendi silahları (trident, hasta, dane baltası, naginata, yari, nodachi, gürz, teber, kılıç, hopeş, keraunos...). Her el başka beden, başka silah.
 - Her düello öncesi iki savaşçının hayat kartı: doğum yılı ve yeri, ölüm yılı, yaşı ve ölüm sebebi.
 - Canlı seyirciler: dövüşü başlarıyla takip eder, sohbet eder, alkışlar, vuruşlara gecikmeli tepki verip ayağa fırlar; çağa göre şapka ve kıyafet.

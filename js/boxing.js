@@ -1,35 +1,38 @@
-// New York, 1925: yeraltı boks gecesi. Eldiven, ipler, zil ve flaşlar. Kol kopmaz, kan burundan akar.
+// Las Vegas, 1985: canlı yayınlanan şampiyonluk gecesi. Neon, TV ışık rigi, eldiven, ipler, zil ve flaşlar. Kol kopmaz.
 export function boxing({ Q, MS, FX, SFX, game, player, enemy, ctx, seg, dot, dust, popup, sparks }) {
   const RING = [52, 668];
   const scene = {
-    colors: ['#07070d', '#2a2230', '#d8d0bc', '#8e8472'], sun: [240, 18, 26, '#fff4d0'],
+    colors: ['#0c0618', '#3a0e3a', '#e0dcd4', '#9a94a0'], sun: [240, 14, 24, '#fffbe8'],
     grade: ['#e8dcc8', '#fff4e2', '#d8c8b8'], loops: { crowd: .55, wind: .04 },
-    lights: [['candle', 120, 214], ['candle', 600, 214]], rows: 3, crowd: ['#2a2a30', '#3a3226', '#4a4038', '#5a2a22', '#e8e0d0', '#2a3a4a'],
+    lights: [['candle', 120, 214], ['candle', 600, 214]], rows: 3, crowd: ['#e83a8a', '#1ea8c8', '#f4f0e6', '#ffe03a', '#2a2a30', '#6a2aa8'],
     gap: x => x % 180 > 168,
-    sky({ box, repeat, rnd, mix }) {
-      // sigara dumanı katmanları
-      for (let i = 0; i < 26; i++) { const y = rnd(30, 120); box(rnd(-40, 480), y, rnd(60, 160), 2, mix('#2a2230', '#8a7a70', rnd(.1, .35))); }
-      repeat(120, x => { box(x, 0, 4, 70, '#141018'); box(x + 1, 0, 2, 70, '#2a2430'); }, 30);
+    sky({ box, repeat, rnd, mix, point }) {
+      // kumarhane gecesi: mor gök, uzak neon parıltısı
+      for (let y = 0; y < 120; y += 3) box(0, y, 520, 3, mix('#0c0618', '#3a0e3a', y / 120));
+      for (let i = 0; i < 60; i++) point(rnd(0, 500), rnd(0, 60), 1, '#e8d8ff');
+      repeat(46, x => { const h = rnd(30, 90); box(x, 120 - h, 30, h, '#140c22'); for (let k = 0; k < 6; k++) box(x + 4 + (k % 3) * 8, 126 - h + Math.floor(k / 3) * 10, 4, 3, pick2(rnd)); }, 0);
+      function pick2(r) { return ['#ff3aa8', '#3ae8ff', '#ffe03a', '#2a1a3a'][Math.floor(r(0, 4))]; }
     },
-    far({ box, line, repeat, point }) {
-      // çelik çatı kafesi ve asılı projektörler
-      box(0, 0, 720, 18, '#16121c');
-      repeat(64, x => { line(x, 18, x + 32, 58, 2, '#2a2634'); line(x + 32, 58, x + 64, 18, 2, '#2a2634'); }, 0);
-      box(0, 56, 720, 3, '#2e2a38');
-      repeat(150, x => { line(x, 58, x, 74, 1, '#3a3442'); box(x - 6, 74, 13, 7, '#22202a'); point(x, 82, 8, '#fff0c0'); point(x, 82, 4, '#ffffff'); }, 40);
-      // üst balkon
-      box(0, 96, 720, 30, '#1c1820'); repeat(14, x => box(x, 98, 2, 26, '#2c2630')); box(0, 94, 720, 3, '#8a6a3a');
+    far({ box, line, repeat, point, rnd }) {
+      // arena çatısı, dev neon tabelalar ve skor ekranı
+      box(0, 0, 720, 20, '#0e0818');
+      repeat(64, x => { line(x, 20, x + 32, 50, 2, '#2a2236'); line(x + 32, 50, x + 64, 20, 2, '#2a2236'); });
+      box(0, 48, 720, 3, '#3a3048');
+      const neon = (x, y, w, c) => { box(x - 2, y - 2, w + 4, 16, '#1a0e24'); box(x, y, w, 2, c); box(x, y + 10, w, 2, c); box(x, y, 2, 12, c); box(x + w - 2, y, 2, 12, c); for (let i = 6; i < w - 6; i += 7) box(i + x, y + 4, 4, 4, c); };
+      neon(60, 62, 110, '#ff3aa8'); neon(300, 58, 120, '#3ae8ff'); neon(550, 62, 110, '#ffe03a');
+      box(330, 80, 60, 22, '#0a0a10'); box(332, 82, 56, 18, '#1a2a1a'); for (let i = 0; i < 6; i++) box(336 + i * 9, 87, 6, 8, '#6aff6a');
+      box(0, 104, 720, 22, '#1c1424'); repeat(12, x => box(x, 106, 2, 18, '#2c2034')); box(0, 102, 720, 3, '#c83a8a');
     },
     stand({ box, repeat, line, point, shape }) {
-      // basamaklı tribünler, koridorlar ve basın locası
-      for (let i = 0; i < 6; i++) box(0, 128 + i * 12, 720, 12, i % 2 ? '#2a2026' : '#241c22');
-      repeat(180, x => { box(x + 168, 128, 12, 72, '#3a2e2a'); for (let y = 132; y < 198; y += 6) box(x + 170, y, 8, 1, '#5a4a3a'); });
-      box(0, 198, 720, 4, '#6a4a2a'); repeat(9, x => box(x, 190, 2, 9, '#a88a5a')); line(0, 190, 720, 190, 1, '#c8a86a');
-      repeat(240, x => { shape([[x + 20, 128], [x + 60, 110], [x + 100, 128]], '#30262c'); point(x + 60, 120, 6, '#e8c050'); }, 60);
+      // basamaklı koltuklar, koridorlar, TV kamera platformları
+      for (let i = 0; i < 6; i++) box(0, 128 + i * 12, 720, 12, i % 2 ? '#2a1a2a' : '#241626');
+      repeat(180, x => { box(x + 168, 128, 12, 72, '#3a2a3a'); for (let y = 132; y < 198; y += 6) box(x + 170, y, 8, 1, '#5a4a5a'); });
+      box(0, 198, 720, 4, '#4a2a4a'); repeat(9, x => box(x, 190, 2, 9, '#a8a8b8')); line(0, 190, 720, 190, 1, '#d8d8e8');
+      for (const x of [120, 600]) { box(x - 14, 150, 28, 40, '#1a1a22'); box(x - 10, 140, 20, 12, '#2a2a34'); box(x + 8, 143, 10, 6, '#0a0a10'); point(x + 13, 146, 4, '#3a5aff'); point(x - 6, 144, 2, '#ff3a3a'); }
     },
     arena({ box, repeat, line, point, w }) {
       // ring örtüsü, apron ve arka ipler
-      box(0, 197, w, 12, '#14284a'); repeat(24, x => box(x, 201, 14, 2, '#e8e0d0'), 4);
+      box(0, 197, w, 12, '#b01e3a'); repeat(24, x => box(x, 201, 14, 2, '#f4f0e6'), 4);
       for (const [x, c] of [[RING[0] - 8, '#b02a22'], [RING[1] + 2, '#1e4ab0']]) { box(x, 150, 6, 50, '#d8d0c0'); box(x - 1, 150, 8, 4, c); box(x - 1, 168, 8, 4, c); box(x - 1, 186, 8, 4, c); }
       for (const y of [160, 174, 188]) { line(RING[0] - 4, y, RING[1] + 4, y, 2, '#8a1e1a'); line(RING[0] - 4, y - 1, RING[1] + 4, y - 1, 1, '#e8e0d0'); }
       repeat(60, x => point(x + 30, 232, 10, '#c8beaa'), 0);
@@ -42,12 +45,16 @@ export function boxing({ Q, MS, FX, SFX, game, player, enemy, ctx, seg, dot, dus
         box(x - 4, 214, 8, 9, '#8a8a92'); box(x - 4, 214, 8, 2, '#c8c8d0'); line(x + 6, 222, x + 10, 238, 3, '#f4ece0'); point(x, 226, 4, c);
       }
     },
-    awn({ repeat, line, shape, point }) {
-      repeat(160, x => { line(x, 0, x, 16, 1, '#100c14'); shape([[x - 14, 28], [x, 14], [x + 14, 28]], '#1e3a2a'); line(x - 14, 28, x + 14, 28, 1, '#3a6a4a'); point(x, 29, 5, '#fff4c8'); }, 20);
+    awn({ repeat, box, point, line }) {
+      // TV ışık rigi: kare kafes ve sıra sıra projektörler
+      box(0, 0, 720, 6, '#0e0a14'); box(0, 18, 720, 3, '#2a2436');
+      repeat(24, x => { line(x, 6, x + 12, 18, 1, '#2a2436'); line(x + 12, 18, x + 24, 6, 1, '#2a2436'); });
+      repeat(30, x => { box(x + 9, 21, 10, 7, '#1a1620'); point(x + 14, 29, 6, '#fffbe8'); point(x + 14, 29, 3, '#ffffff'); }, 4);
     },
     fore({ repeat, point, box, rnd }) {
-      // ön sıra: şapkalı kafa siluetleri
-      repeat(26, x => { const y = 262 + rnd(-2, 3); point(x, y, 13, '#0e0a10'); box(x - 8, y - 7, 16, 2, '#0e0a10'); box(x - 5, y - 11, 10, 5, '#0e0a10'); box(x - 5, y - 8, 10, 1, '#3a2a22'); });
+      // ön sıra: 80'ler saçları ve kasketleri
+      repeat(26, x => { const y = 262 + rnd(-2, 3), k = Math.floor(rnd(0, 3)); point(x, y, k === 1 ? 17 : 13, '#0e0a10');
+        if (k === 0) { box(x - 6, y - 8, 12, 4, '#0e0a10'); box(x + 4, y - 6, 6, 2, '#0e0a10'); } });
     },
   };
   const punch = (w, a) => ({ w, a, f: a, sever: 0 });
@@ -90,7 +97,7 @@ export function boxing({ Q, MS, FX, SFX, game, player, enemy, ctx, seg, dot, dus
       ctx.fillStyle = c; for (const y of [214, 228]) ctx.fillRect(x - 1, y, 9, 8);
     }
   }
-  return { id: 'boxing', name: 'BOKS', sub: 'NEW YORK - 1925', teaches: 'Ritim ve ipler', intro: 'İplere sıkıştırma. Jab ile mesafe aç, açık görünce aparkat.',
+  return { id: 'boxing', name: 'BOKS', sub: 'LAS VEGAS - 1985', teaches: 'Ritim ve ipler', intro: 'İplere sıkıştırma. Jab ile mesafe aç, açık görünce aparkat.',
     aiProfile: { power: 5.5, style: 'tempo', mix: 'counter', pattern: ['light', 'light', 'special'] }, unlock: ['JKI', 'Bir iki', 'bash', 15],
     scene, roster, gear: {}, ambient: 'ringwhistle', beat: [104, [0, 6, 8, 14], [4, 12], [2, 10], .9, 1.3, 'goblet'],
     swing: 'fist', clash: 'fist', flesh: 'fist', step: 'foot', noSever: true,

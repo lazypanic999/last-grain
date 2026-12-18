@@ -52,5 +52,5 @@ A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Spac
 - Hızlı maçta her el (`newRound` → `rollQuick`) iki yeni savaşçı gelir; kampanyada rakip basamağa göre sabit (`rivalFor`), oyuncunun bedeni her denemede değişir (`bodyFor`).
 - `bioFor`: bedenin doğum yılı ve yeri, ölüm yılı, yaşı ve sebebi (`ERAS`). Intro'da `drawBio` kartları gösterilir.
 - Yeni silahlar ve kafa görünümleri (`LOOKS`) legends.js içinde; `Fighter.configure` `pal`, `moves`, `look`, `title`, `bio` alanlarını okur.
-- Yeni diyarlar: `js/boxing.js` (New York 1925, eldiven, ipler, flaşlar, `noSever`), `js/olympus.js` (tanrılar, yıldırım). Realm modülleri `drawFront` (dövüşçülerin önünde çizim) ve `flesh` (vuruş sesi) alanlarını kullanabilir.
+- Yeni diyarlar: `js/boxing.js` (Las Vegas 1985, eldiven, ipler, neon, TV ışık rigi, `noSever`), `js/olympus.js` (tanrılar, yıldırım). Realm modülleri `drawFront` (dövüşçülerin önünde çizim) ve `flesh` (vuruş sesi) alanlarını kullanabilir.
 - Seyirciler `reviveCrowd` ile yeniden çizilir (6 kare: otur, sola/sağa bak, alkış, tek kol, ayağa fırla). Çağa göre şapka/kıyafet `CROWD_STYLE` içinde.
