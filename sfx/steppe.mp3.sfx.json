@@ -1,0 +1,24 @@
+{
+ "file": "steppe.mp3",
+ "sha256": "b0d2a4af06b0aa99689d4459b5b126826c83eafa171ab56dabc0c846a82d4290",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "whip/crack",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "peak",
+   "value": -4.0,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  null
+ ]
+}

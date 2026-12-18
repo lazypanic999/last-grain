@@ -71,3 +71,9 @@ None recorded.
 - dune.mp3 — earshot snake/rattle · sfxwright
 
 - temple.mp3 — earshot frame_drum/deep · sfxwright
+
+- bow.mp3 — earshot bow/shot · sfxwright
+
+- herd.mp3 — earshot horse/neigh · sfxwright
+
+- steppe.mp3 — earshot whip/crack · sfxwright

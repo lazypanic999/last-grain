@@ -4,6 +4,9 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
+  steppe: ['steppe'],
+  herd: ['herd'],
+  bow: ['bow'],
   temple: ['temple'],
   dune: ['dune'],
   lyre: ['lyre'],

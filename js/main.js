@@ -4,6 +4,7 @@ import { readRoad, writeRoad, encounter, record, score, testRoad } from './campa
 import { landscape } from './realms.js';
 import { hellas } from './hellas.js';
 import { egypt } from './egypt.js';
+import { steppe } from './steppe.js';
 import { alley } from './alley.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -985,7 +986,7 @@ class Fighter {
       p.su += s * 4 * a; p.wu -= s * 5 * a;
     }
     if (this.weaponHand === 's') { p.su = p.wu; p.sf = p.wf; }
-    if (this.shieldType === 'none' && !WEAPONS[this.weapon].free && !this.noWeapon && this.state !== 'fin' && this.state !== 'dead' && this.state !== 'dying') { p.su = p.wu - 6; p.sf = p.wf + 4; }
+    if (this.state !== 'aim' && this.shieldType === 'none' && !WEAPONS[this.weapon].free && !this.noWeapon && this.state !== 'fin' && this.state !== 'dead' && this.state !== 'dying') { p.su = p.wu - 6; p.sf = p.wf + 4; }
     if (this.canAct()) {
       const breath = Math.sin(game.tick * (this.tired ? .18 : .065) + this.face);
       p.hy += breath * (this.tired ? 1.6 : .65);
@@ -1133,6 +1134,7 @@ class Fighter {
         if (remain < 1 && this.t >= a.rec * (this.rage > 0 ? 0.7 : 1) + this.penalty) this.set('idle');
         break;
       }
+      case 'aim': target=Q(4,84,95,12,164,90,'wide');k=.42;break;
       case 'pickup': target = Q(40, 60, 40, 60, 20, 20, 'low', 12); k = 0.3; if (this.t === 16) { const w = props.find(p => p.kind === 'arm' && p.owner === this && p.weapon); if (w) w.weapon = false; this.weaponHand = 's'; this.noWeapon = false; SFX.play('draw', { vol: 0.7 }); } if (this.t >= 26) this.set('idle'); break;
       case 'fin': target = this.finPose || M.idle; k = this.finK; break;
       case 'dying': target = FP.kneel; k = 0.16; if (this.t >= 24) this.set('dead'); break;
@@ -1632,7 +1634,14 @@ class Fighter {
       this.drawShield(g, c0, sf, su, C, this.shieldType, hh, hw);
     }
     if (!this.lost.w) this.drawArm(g, J.sh, J.we, J.wh, false, C, J); else this.drawStump(g, at(J.sh, 1, 0));
-    if (!this.noWeapon) this.drawWeapon(g, J.wh, J.mid, J.tip, C);
+    if (this.state === 'aim') {
+      const bow = (x,y)=>({x:J.sh.x+x*f,y:J.sh.y+y});
+      for (const sign of [-1,1]) {
+        limb(g,bow(20,0),bow(14,sign*18),1,'#b7884b');
+        seg(g,bow(14,sign*18),bow(1,0),1,'#fff4bf');
+      }
+      seg(g,bow(1,0),bow(25,0),1,C.blade);
+    } else if (!this.noWeapon) this.drawWeapon(g, J.wh, J.mid, J.tip, C);
     if (!this.lost.w || this.weaponHand === 's') dot(g, J.wh.x, J.wh.y, 5, OUT); if (!this.lost.w || this.weaponHand === 's') dot(g, J.wh.x, J.wh.y, 3, this.body === 'armor' ? '#2a2026' : this.body === 'mail' ? C.mail : C.skin); P(J.wh.x - 1, J.wh.y - 1, C.skinL);
     if (this.shieldType === 'none' && !this.noWeapon && !this.lost.s && !this.lost.w && this.weaponHand === 'w') { dot(g, J.sha.x, J.sha.y, 5, OUT); dot(g, J.sha.x, J.sha.y, 3, this.body === 'armor' ? '#2a2026' : C.skin); } // iki elle tutuş
   }
@@ -1760,6 +1769,7 @@ class AI {
     if (this.cooldown > 0) this.cooldown--;
     const exposed = pl.state === 'recover' || pl.state === 'stagger' || pl.tired;
     if (me.canAct() && !me.tired && !this.hold) {
+      if (LV.id==='steppe' && me.ammo && dist<76 && dist>44 && !exposed) return {[away]:true};
       if (WEAPONS[me.weapon].shaft && dist < 35) return me.cool ? {[away]:true} : {special:true};
       if (uses('guard') && pl.state === 'windup' && dist < reach+20 && pl.t >= this.react/2 && Math.random() < .44) {
         this.plan = 'block'; this.hold = Math.max(9,pl.atk.wind-pl.t+7);
@@ -2562,7 +2572,7 @@ const game = {
       light: tap('KeyJ', 'KeyZ'), heavy: tap('KeyK', 'KeyX'), special: tap('KeyI', 'KeyB'), dodge: tap('Space', 'KeyV')
     };
     // aktöre özel donma: sadece çarpışan dövüşçüler durur, parçacıklar/kalabalık/efektler akmaya devam eder
-    if (!this.frozen && this.state === 'fight') LV.def.update?.(pin);
+    if (!this.frozen && this.state === 'fight') { LV.def.update?.(pin); if (this.state !== 'fight') return; }
     const ein = this.frozen || this.mode === 'practice' ? {} : ai.input(enemy, player);
     if (this.frozen > 0) {
       this.frozen--;
@@ -2943,7 +2953,7 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas,egypt]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas,egypt,steppe]) registerRealm(realm(realmKit));
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -3058,6 +3068,7 @@ window.__omGame = {
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
     r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
+    r.archery = {pass:LV.id!=='steppe' || [player,enemy].every(F=>F.ammo==null || (F.ammo>=0 && F.ammo<=6)),detail:'Ok sınırı'};
     r.egypt = {pass:MOVES.medjay.special.kind==='hook' && LEVELS.egypt.hazards[0].type==='sand',detail:'Hopeş ve kayan kum'};
     r.spear = {pass:WEAPONS.dory.reach > WEAPONS.xiphos.reach,detail:'Mızrak ve kısa kılıç'};
     r.alley = {pass:!!(WEAPONS.bottle && WEAPONS.club && MOVES.brawler.special.knock),detail:'Tutuş, silah ve aparkat'};
