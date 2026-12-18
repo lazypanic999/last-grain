@@ -4,6 +4,8 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
+  zil: ['zil'],
+  davul: ['davul'],
   steppe: ['steppe'],
   herd: ['herd'],
   bow: ['bow'],
@@ -99,7 +101,7 @@ export const SFX = (() => {
     if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
     while (nextBeat < ac.currentTime + 0.2) {
       const i = beat % 16, dt = nextBeat - ac.currentTime;
-      if (K[i]) play1('timpani', 0.55, kr, dt);
+      if (K[i]) play1(cfg.music === 'ottoman' && buf.davul ? 'davul' : 'timpani', 0.55, kr, dt);
       if (T[i] && intensity > 0.3) play1('timpani', 0.3, tr, dt);
       if (A[i] && intensity > (cfg.music === 'north' || !['rome','japan','teuton'].includes(cfg.music) ? 0.2 : 0.72) && buf[FILES[acc][0]]) play1(FILES[acc][0], cfg.music === 'north' ? 0.5 : 0.35, cfg.music === 'north' ? 0.9 : 0.5, dt);
       nextBeat += spb; beat++;
@@ -112,6 +114,11 @@ export const SFX = (() => {
   }
   return {
     init, play, setLoop,
+    pulse() {
+      const quarter = 60 / STYLES.ottoman[0];
+      const offset = ac && musicOn && !muted && nextBeat ? ac.currentTime-nextBeat+beat*quarter/4 : performance.now()/1000;
+      return Math.abs(offset - Math.round(offset/quarter)*quarter);
+    },
     style(id,[bpm,k,t,a,kr,tr,acc]) {
       const bar = hits => Array.from({length:16},(_,i)=>hits.includes(i));
       STYLES[id]=[bpm,bar(k),bar(t),bar(a),kr,tr,acc];

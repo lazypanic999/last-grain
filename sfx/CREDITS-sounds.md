@@ -77,3 +77,7 @@ None recorded.
 - herd.mp3 — earshot horse/neigh · sfxwright
 
 - steppe.mp3 — earshot whip/crack · sfxwright
+
+- davul.mp3 — earshot bass_drum/orchestral · sfxwright
+
+- zil.mp3 — earshot tambourine/shake · sfxwright

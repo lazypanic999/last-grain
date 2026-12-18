@@ -5,6 +5,7 @@ import { landscape } from './realms.js';
 import { hellas } from './hellas.js';
 import { egypt } from './egypt.js';
 import { steppe } from './steppe.js';
+import { ottoman } from './ottoman.js';
 import { alley } from './alley.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -1026,7 +1027,7 @@ class Fighter {
         if (this === player) { popup(this.verdict, this.x, GROUND - 74, '#ff8959'); SFX.play('dropcombo'); }
         return;
       }
-      b.link = link;
+      b.link = link; b.beat = LV.id === 'ottoman' && SFX.pulse()<.095;
     }
     this.buffer = b;
   }
@@ -1063,7 +1064,11 @@ class Fighter {
     if (this.disarmed && --this.disarmed === 0) { this.noWeapon = this.weaponHand === 'none'; SFX.play('draw'); }
     if (this.buffer && game.tick - this.buffer.tick > msF(TUNE.bufferMs)) this.buffer = null;
     this.queue(inp);
-    if (this.buffer?.link && ['active','recover'].includes(this.state)) this.startAtk(this.buffer.link.move, this.combo + 1, this.buffer.link.input);
+    if (this.buffer?.link && ['active','recover'].includes(this.state)) {
+      const {link,beat}=this.buffer;
+      this.startAtk(link.move, this.combo + 1, link.input);
+      if (beat) { this.factor *= 1.12; if(this === player) game.favor += 18; popup('RİTİM',this.x,GROUND-87,'#ffca67'); }
+    }
     const tryDodge = () => {
       if (this.buffer?.k !== 'dodge' || this.st < 16 || this.tired || this.penalty) return false;
       spend(this, 16); this.set('dodge'); this.vx = -this.face * 3.4; this.buffer = null;
@@ -2953,7 +2958,7 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas,egypt,steppe]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas,egypt,steppe,ottoman]) registerRealm(realm(realmKit));
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -3068,6 +3073,7 @@ window.__omGame = {
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
     r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
+    r.rhythm = {pass:SFX.pulse()<=.301,detail:'100 BPM davul'};
     r.archery = {pass:LV.id!=='steppe' || [player,enemy].every(F=>F.ammo==null || (F.ammo>=0 && F.ammo<=6)),detail:'Ok sınırı'};
     r.egypt = {pass:MOVES.medjay.special.kind==='hook' && LEVELS.egypt.hazards[0].type==='sand',detail:'Hopeş ve kayan kum'};
     r.spear = {pass:WEAPONS.dory.reach > WEAPONS.xiphos.reach,detail:'Mızrak ve kısa kılıç'};
