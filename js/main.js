@@ -6,6 +6,7 @@ import { hellas } from './hellas.js';
 import { egypt } from './egypt.js';
 import { steppe } from './steppe.js';
 import { ottoman } from './ottoman.js';
+import { tilt } from './tilt.js';
 import { alley } from './alley.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -931,7 +932,7 @@ class Fighter {
   }
   constructor(name, kind, weapon, shieldType) { this.name = name; this.kind = kind; this.weapon = weapon; this.shieldType = shieldType; this.pal = PALS[kind]; }
   reset(x, face) {
-    Object.assign(this, { x, face, vx: 0, hp: 100, dhp: 100, st: 100, state: 'idle', t: 0, pose: { ...POSES.idle }, rot: 0, rotV: 0,
+    Object.assign(this, { x, face, mountY:0, vx: 0, hp: 100, dhp: 100, st: 100, state: 'idle', t: 0, pose: { ...POSES.idle }, rot: 0, rotV: 0,
       flash: 0, wounds: [], atk: null, hitDone: false, trail: [], walkPh: 0, walkAmp: 0, invuln: false, buffer: null, dead: false,
       landed: false, stun: 0, swordBlood: 0, dripT: 0, guardFlash: 0, stepAcc: 0, spose: null, stepT: 0, lastState: '', headless: false, helmetless: false, noWeapon: false, noShield: false, fallDir: -1, finPose: null, finK: 0.2, hitPose: null, sway: 0, swayV: 0, walkTo: null, noFace: false,
       disarmed:0, sequence: '', evaded: 0, history: [], tired: false, repeat: 0, lastMove: null, factor: 1, broken: false, contact: null, penalty: 0,
@@ -969,7 +970,7 @@ class Fighter {
     if (this.weaponHand === 's') J.wh = J.sha;
     const WG = WEAPONS[this.weapon];
     J.mid = dir(p.sw, WG.mid, J.wh); J.tip = WG.curve ? dir(p.sw + WG.curve, WG.tip, J.mid) : dir(p.sw, WG.tip, J.wh);
-    const c = Math.cos(this.rot), s = Math.sin(this.rot), ox = this.x, oy = GROUND;
+    const c = Math.cos(this.rot), s = Math.sin(this.rot), ox = this.x, oy = GROUND + (this.mountY || 0);
     for (const k in J) { const q = J[k]; J[k] = { x: ox + q.x * c - q.y * s, y: oy + q.x * s + q.y * c }; }
     // gövde eksenleri (kask detayları için)
     const ux = J.neck.x - J.hip.x, uy = J.neck.y - J.hip.y, ul = Math.hypot(ux, uy) || 1;
@@ -1310,7 +1311,7 @@ class Fighter {
     let dmg = a.dmg * mul, label = null;
     if (opp.state === 'stagger') { dmg *= 1.5; label = 'KRİTİK'; }
     else if (opp.state === 'windup') { dmg *= 1.25; label = 'KARŞI'; }
-    if (LV.id === 'teuton' && opp === enemy && !['pierce','mordhau'].includes(a.kind) && opp.state !== 'stagger') dmg *= .44;
+    if ((LV.id === 'teuton' || game.match?.rank>=2 && LV.def.aiProfile.mix==='armor') && opp === enemy && !['pierce','mordhau'].includes(a.kind) && opp.state !== 'stagger') dmg *= .44;
     if (LV.id === 'japan' && (this.sequence === 'P-K' || a.kind === 'dash' || opp.state === 'recover')) dmg *= 1.35;
     dmg *= 1 - opp.stats.armor * (a.kind === 'pierce' ? 0.3 : 1);
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.vx += f * a.kb;
@@ -1646,7 +1647,7 @@ class Fighter {
         seg(g,bow(14,sign*18),bow(1,0),1,'#fff4bf');
       }
       seg(g,bow(1,0),bow(25,0),1,C.blade);
-    } else if (!this.noWeapon) this.drawWeapon(g, J.wh, J.mid, J.tip, C);
+    } else if (!this.noWeapon && game.state !== 'tilt') this.drawWeapon(g, J.wh, J.mid, J.tip, C);
     if (!this.lost.w || this.weaponHand === 's') dot(g, J.wh.x, J.wh.y, 5, OUT); if (!this.lost.w || this.weaponHand === 's') dot(g, J.wh.x, J.wh.y, 3, this.body === 'armor' ? '#2a2026' : this.body === 'mail' ? C.mail : C.skin); P(J.wh.x - 1, J.wh.y - 1, C.skinL);
     if (this.shieldType === 'none' && !this.noWeapon && !this.lost.s && !this.lost.w && this.weaponHand === 'w') { dot(g, J.sha.x, J.sha.y, 5, OUT); dot(g, J.sha.x, J.sha.y, 3, this.body === 'armor' ? '#2a2026' : C.skin); } // iki elle tutuş
   }
@@ -2515,7 +2516,7 @@ const game = {
       return;
     }
     if (tap('Escape','KeyP')) {
-      if (['fight','intro'].includes(this.state)) this.paused = true;
+      if (['fight','intro','tilt'].includes(this.state)) this.paused = true;
       else if (!['ko','finish'].includes(this.state)) goHome();
       return;
     }
@@ -2558,7 +2559,12 @@ const game = {
     this.timer++;
     if (this.slowT > 0) this.slowT--; else if (this.state !== 'ko' && this.timeScale < 1) this.timeScale = Math.min(1, this.timeScale + 0.03);
     if (this.state === 'finish') { updateFinisher(); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.tickEvents(); this.excite = Math.max(0.6, this.excite - 0.002); return; }
-    if (this.state === 'intro' && this.timer > (this.mode === 'road' ? 235 : 150)) { this.state = 'fight'; SFX.fight(); SFX.crowd(0.25); }
+    if (this.state === 'intro' && this.timer > (this.mode === 'road' ? 235 : 150)) {
+      if (LV.def.ride && this.mode !== 'practice') {this.state='tilt';this.timer=1;}
+      else this.state='fight';
+      SFX.fight(); SFX.crowd(.25);
+    }
+    if (this.state === 'tilt') { LV.def.ride(this.timer,tap);updateParts();this.tickEvents();return; }
     if (this.state === 'ko') {
       if (this.timer > 60) this.timeScale = Math.min(1, this.timeScale + 0.02);
       if (this.timer === 70) petals(this.cam, 70);
@@ -2603,7 +2609,7 @@ const game = {
     const k = this.state === 'intro' && this.timer < 110 ? 0.025 : (this.state === 'title' || this.state === 'select') ? 1 : 0.08;
     this.cam += (target - this.cam) * k;
     const zT = this.state === 'finish' ? 1.7 + this.zoomPunch : 1; this.zoom += (zT - this.zoom) * (this.state === 'finish' ? 0.05 : 0.1); this.zoomPunch *= 0.9;
-    const lbT = this.state === 'fight' || this.state === 'title' || this.state === 'select' ? 0 : 22;
+    const lbT = this.state === 'fight' || this.state === 'tilt' || this.state === 'title' || this.state === 'select' ? 0 : 22;
     this.lb += (lbT - this.lb) * 0.08;
   },
   tickEvents() { updateHazards(); this.lightning *= 0.86; for (const e of this.events) if (--e.t <= 0) { e.fn(); e.t = R(rnd(e.every[0], e.every[1])); } },
@@ -2782,7 +2788,8 @@ function render() {
   if (game.state === 'finish') { const fn = game.fin; if (fn.phase === 'kneel' && fn.t > 20 && fn.t < 120) { text(LV.def.chant[0], W / 2, 60, 5, '#e23a2a', '#2a0808', 'c'); text(LV.def.chant[1], W / 2, 98, 1, '#f3e2b0', OUT, 'c'); } return; }
   if (game.state !== 'intro' || game.timer > 110) drawHUD();
   if (game.state === 'intro') {
-    if (game.timer < 110) { text('TUR ' + game.round, W / 2, 96, 4, '#f3e2b0', '#4a1a12', 'c'); text(LV.def.rounds[game.round - 1] || '', W / 2, 126, 1, '#e0b04e', OUT, 'c'); }
+    if (LV.def.ride && game.mode !== 'practice' && game.timer < 110) { panel(70,79,340,70);center('MIZRAK GEÇİŞİ',94,2);center('1 KALKAN    2 GÖĞÜS    3 KASK',118);center('AÇIK HEDEFİ SEÇ    YEŞİLDE J',133); }
+    else if (game.timer < 110) { text('TUR ' + game.round, W / 2, 96, 4, '#f3e2b0', '#4a1a12', 'c'); text(LV.def.rounds[game.round - 1] || '', W / 2, 126, 1, '#e0b04e', OUT, 'c'); }
     else text('DÖVÜŞ!', W / 2, 100, 5, '#ffd34d', '#7a1a12', 'c');
   }
   if (game.state === 'ko' && game.timer < 160) {
@@ -2958,7 +2965,7 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas,egypt,steppe,ottoman]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas,egypt,steppe,ottoman,tilt]) registerRealm(realm(realmKit));
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -3052,7 +3059,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // ---------- opengame test sözleşmesi: window.__omGame (getState / runSelfTests / sendAction / tuning) ----------
-const PHASE = { title: 'menu', select: 'menu', class:'menu', complete:'over', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
+const PHASE = { title: 'menu', select: 'menu', class:'menu', complete:'over', tilt:'playing', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
 const finite = o => Object.values(o).every(v => typeof v !== 'number' || Number.isFinite(v));
 window.__omGame = {
   get phase() { return PHASE[game.state]; },
@@ -3073,6 +3080,7 @@ window.__omGame = {
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
     r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
+    r.tilt = {pass:typeof LEVELS.tilt.ride==='function' && !!WEAPONS.arming && (game.state !== 'tilt' || [player,enemy].every(f=>Number.isFinite(f.mountY))),detail:'Atlı ve yaya evreleri'};
     r.rhythm = {pass:SFX.pulse()<=.301,detail:'100 BPM davul'};
     r.archery = {pass:LV.id!=='steppe' || [player,enemy].every(F=>F.ammo==null || (F.ammo>=0 && F.ammo<=6)),detail:'Ok sınırı'};
     r.egypt = {pass:MOVES.medjay.special.kind==='hook' && LEVELS.egypt.hazards[0].type==='sand',detail:'Hopeş ve kayan kum'};

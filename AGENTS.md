@@ -29,15 +29,17 @@ Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: 
 
 ## Kontrol listesi (her değişiklikten sonra)
 1. `node --check js/main.js js/audio.js js/fx.js`
-2. Tarayıcıda konsol hatası yok; `__omGame.runSelfTests()` 4 bölümde de pass.
+2. Tarayıcıda konsol hatası yok; `__omGame.runSelfTests()` 10 bölümde de pass.
 3. Yeni ses varsa `sfx.py check` + `ship` CLEAR.
 4. Commit yazarı: **Doğukan Sağlık**. Co-author satırı, "Generated with ..." gibi araç imzaları ekleme.
 
 ## Kontroller
-A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–4.
+A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–9 ve 0. U diyar eylemi.
 
 ## Kampanya ve antrenman
 - Y ile kampanya, T ile antrenman, Esc ile duraklat, H ile liste, Q ile çık.
 - js/campaign.js kayıt (arena.yol.v1), madalya ve rakip seçimini yönetir. LEVELS içinde teaches, aiProfile, intro, hazards, unlock zorunlu. ROAD_ORDER kampanya sırasıdır.
 - makeCombos sınıfa özel MOVES.combos dizilerini kurar. Temas süresi game.tick üzerinden donma dahil ölçülür. Ayarlar tuning.json ve TUNE içinde eşleşmeli.
 - Yeni bölümde runSelfTests ve kayıt döngüsünü, boss geçişi ve son vuruşu da kontrol et.
+- js/realms.js katmanları oluşturur. js/alley.js, hellas.js, egypt.js, steppe.js, ottoman.js ve tilt.js registerRealm ile bağlanır. aiProfile.power kampanya sırasını ve final rakibini belirler.
+- Durumlara class, tilt ve complete eklendi. Turnuva öncesi 1–3 hedef, J mızrak. Antrenmanda atlı faz atlanır.

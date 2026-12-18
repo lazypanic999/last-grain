@@ -81,3 +81,7 @@ None recorded.
 - davul.mp3 — earshot bass_drum/orchestral · sfxwright
 
 - zil.mp3 — earshot tambourine/shake · sfxwright
+
+- hooves.mp3 — earshot horse/trot · sfxwright
+
+- bugle.mp3 — earshot snare/fat · sfxwright

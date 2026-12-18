@@ -4,6 +4,8 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
+  bugle: ['bugle'],
+  hooves: ['hooves'],
   zil: ['zil'],
   davul: ['davul'],
   steppe: ['steppe'],

@@ -2975,6 +2975,82 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "hooves",
+   "event": "horse/trot",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.443,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "hooves.mp3",
+     "sha256": "1e64a8af728334f6cfb79664e8800b45ba9877fcf996c769c38a8c15b992874b",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "horse/trot",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "bugle",
+   "event": "snare/fat",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.942,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "bugle.mp3",
+     "sha256": "8a9c0784a7266ae32ec93c6475233da2bd1c5c498fbfd73d28938646e43f9fb5",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "snare/fat",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

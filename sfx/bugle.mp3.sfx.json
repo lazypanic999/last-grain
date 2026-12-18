@@ -1,0 +1,24 @@
+{
+ "file": "bugle.mp3",
+ "sha256": "8a9c0784a7266ae32ec93c6475233da2bd1c5c498fbfd73d28938646e43f9fb5",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "snare/fat",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "peak",
+   "value": -4.0,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  null
+ ]
+}

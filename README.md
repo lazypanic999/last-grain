@@ -1,6 +1,6 @@
 # Arena — 2D pixel art 1v1 düello
 
-Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. Dört bölüm, bölüm seçim ekranından seçilir:
+Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. On diyar ve yirmi sınıf var. Hızlı Maç ve Antrenman seçim ekranında 1–9 ve 0 tuşları şu sırayı izler.
 
 | # | Bölüm | Savaşçılar | Atmosfer | pixelfx | Ortam sesi (earshot) |
 |---|---|---|---|---|---|
@@ -8,6 +8,12 @@ Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. Dört böl�
 | 2 | Kuzey | Ulfr (balta, yuvarlak kalkan) vs Bjorn (kurt postlu berserker) | fiyort, gece, kuzey ışıkları, kar | aurora, snow, campfire, ay huzmeleri | dağ rüzgârı, büyük ateş, kurt uluması, buz çatlaması |
 | 3 | Samuray | Kenji (kabuto, lake zırh, katana) vs Ronin | Kyoto, sakura alacakaranlığı, Fuji | cherry-blossoms, candle, pembe huzmeler | ağaçlarda rüzgâr, cırcır böcekleri, gong |
 | 4 | Töton | Konrad (Cermen şövalyesi, varil miğfer) vs Jan (Polonyalı şövalye, bascinet) | Marienburg, fırtına, yıldırım | rain, torch | yağmur, gök gürültüsü, karga, at |
+| 5 | Haydutlar | Külhan ve Çakal | Gece, meyhane arkası | torch, fireflies | meyhane ve kadehler |
+| 6 | Yunan | Hoplit ve Spartalı | Akropolis kıyısı | brazier, bird | kıyı ve tef |
+| 7 | Mısır | Medjay ve Muhafız | Nil tapınağı | torch, rays | çıngırak ve çerçeve davul |
+| 8 | Moğol | Keşik ve Mergen | Yurtlar, bozkır | campfire, bird | at sürüsü ve kamçı |
+| 9 | Yeniçeri | Yeniçeri ve Akıncı | Talim meydanı | torch, ground-slam | davul ve zil |
+| 0 | Turnuva | Alp ve Mareşal | Çadırlar, tribün | torch, heavy-landing | nal ve trampet |
 
 Her bölümün kendi infaz isimleri ve davul deseni var (Kuzey: kalkan duvarı ritmi, Samuray: taiko, Töton: yürüyüş marşı). Samuray bölümüne özel infaz: **IAI-GIRI** (tek çekişte rakibin içinden geçer, sessizlik, sonra kan).
 
@@ -42,6 +48,18 @@ Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!
 A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
 
 ## Dört Diyar Yolu
+
+41 düellonun sırası Haydutlar → Roma → Yunan → Mısır → Kuzey → Japonya → Moğol → Yeniçeri → Cermen → Turnuva → final. Her basamak tek düello, Hızlı Maç iki tur kazananın.
+
+- Haydutlar’da silahlar bırakılır. U yakın rakibi tutar, tutulduğunda kurtarır. Uzakta şişe veya sopa üstünde U ile al. Fıçı ve sandığa çarpma ek hasar verir.
+- Roma’da hareketlerini değiştir. Dolu coşku 3,5 saniye boyunca %18 ek hasar verir.
+- Mızrak ucunu geçmek için 34 birimden yakına gir. Hoplit olarak L ile duvar kur, I ile geri it.
+- Mısır’da U ile çengel at. Blokta kalkan açılır, açık isabette silah geçici olarak düşer.
+- Kuzey’de kaymayı hesaba kat, ileri K ile bloğu kır. Japonya’da L zamanlaması daha dardır.
+- Moğol’da 76 birimden uzakta U ile yay ger. Mergen 6, diğerleri 4 ok taşır. J ile savuştur veya L ile karşıla.
+- Yeniçeri’de mehterin ana vuruşlarına denk gelen bağlantılar %12 ek hasar verir. Topun işaretlediği alandan çık.
+- Cermen’de geri K veya K J ile zırh aralığını hedefle. Yıldırımın aydınlattığı noktadan uzaklaş.
+- Turnuva’da 1 kalkan, 2 göğüs, 3 kask seçer. Gösterge yeşile geldiğinde J ile tek hamle yap. En az 4 puanlık fark rakibi düşürür. Ardından iki savaşçı da kılıçla yaya devam eder. Antrenman doğrudan yaya başlar.
 
 Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diyar Efendisi ile birer düello yap. Efendi yarı canda ikinci faza geçer. Kazandığın teknikler tüm sınıflara açılır. Finalde güç puanı en yüksek efendi geri döner. Kayıt tarayıcıda sınıf başına tutulur. Depolama kapalıysa sekmeyi kapatana kadar oynayabilirsin.
 
