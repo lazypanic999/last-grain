@@ -77,6 +77,97 @@
       "min": 0,
       "max": 3,
       "label": "Kol kopma olas\u0131l\u0131\u011f\u0131 \u00e7arpan\u0131"
+    },
+    {
+      "id": "linkStartMs",
+      "value": 80,
+      "min": 30,
+      "max": 150,
+      "label": "Temastan sonra zincir ba\u015flang\u0131c\u0131 (ms)"
+    },
+    {
+      "id": "linkEndMs",
+      "value": 200,
+      "min": 160,
+      "max": 320,
+      "label": "Zincir sonu (ms)"
+    },
+    {
+      "id": "bufferMs",
+      "value": 50,
+      "min": 16,
+      "max": 80,
+      "label": "Girdi tamponu (ms)"
+    },
+    {
+      "id": "lightCost",
+      "value": 12,
+      "min": 5,
+      "max": 25,
+      "label": "Hafif maliyet"
+    },
+    {
+      "id": "heavyCost",
+      "value": 26,
+      "min": 10,
+      "max": 40,
+      "label": "A\u011f\u0131r maliyet"
+    },
+    {
+      "id": "specialCost",
+      "value": 30,
+      "min": 10,
+      "max": 50,
+      "label": "\u00d6zel maliyet"
+    },
+    {
+      "id": "missCost",
+      "value": 10,
+      "min": 0,
+      "max": 25,
+      "label": "Iska maliyeti"
+    },
+    {
+      "id": "missMs",
+      "value": 270,
+      "min": 80,
+      "max": 500,
+      "label": "Iska toparlanmas\u0131 (ms)"
+    },
+    {
+      "id": "earlyMs",
+      "value": 180,
+      "min": 50,
+      "max": 350,
+      "label": "Erken bas\u0131\u015f cezas\u0131 (ms)"
+    },
+    {
+      "id": "repeat2",
+      "value": 0.7,
+      "min": 0,
+      "max": 1,
+      "label": "\u0130kinci tekrar"
+    },
+    {
+      "id": "repeat3",
+      "value": 0.4,
+      "min": 0,
+      "max": 1,
+      "label": "\u00dc\u00e7\u00fcnc\u00fc tekrar"
+    },
+    {
+      "id": "refund",
+      "value": 5,
+      "min": 0,
+      "max": 10,
+      "label": "Kusursuz iadesi"
+    },
+    {
+      "id": "parryMs",
+      "value": 75,
+      "min": 30,
+      "max": 120,
+      "label": "Savma s\u00fcresi (ms)"
     }
   ]
 }
