@@ -6,14 +6,23 @@ export function hellas({Q,MS,FX,PAL,SFX,player,enemy,game,limb,seg,dot,polyOut,s
     sky({repeat,box,rnd}){ repeat(68,x=>box(x,rnd(36,89),49,2,'#ffedbc'),24); },
     far({box,shape,repeat,line,rnd,w}) {
       shape([[0,140],[71,88],[115,110],[192,74],[344,145],[450,90],[w,124],[w,175],[0,170]],'#798495');
-      box(0,137,w,79,'#528a98');
+      for(let x=0;x<w;x+=2){const y=98+Math.sin(x*.017)*10+Math.sin(x*.05)*4;box(x,y,2,40,'#8e98aa');}
+      shape([[0,140],[71,88],[115,110],[192,74],[344,145],[450,90],[w,124],[w,175],[0,170]],'#798495');
+      shape([[71,88],[115,110],[140,145],[90,145]],'#646e82');shape([[192,74],[344,145],[260,145]],'#646e82');shape([[450,90],[w,124],[w,145],[480,145]],'#646e82');
+      for(const [x,y] of [[176,80],[456,94]])for(let k=0;k<6;k++)box(x+k*3,y+k*2,4,1,'#c8cede');
+      box(0,137,w,79,'#4e8696');
+      for(let y=137;y<200;y+=3)box(0,y,w,1,y%2?'#5a94a0':'#47808e');
       for(let i=0;i<420;i++)box(rnd(0,w),rnd(137,190),rnd(1,14),1,'#92b9b4');
+      for(let i=0;i<120;i++)box(rnd(300,460),rnd(138,170),rnd(2,8),1,'#fff2c8');
+      for(const x of [120,520,640]){const y=150+(x%5)*3;shape([[x-10,y],[x+12,y],[x+8,y+3],[x-7,y+3]],'#5a3424');line(x,y,x,y-16,1,'#3a2418');shape([[x-6,y-15],[x+7,y-15],[x+7,y-3],[x-6,y-3]],'#f4e8d0');box(x-6,y-10,13,2,'#b0302a');}
       repeat(244,x=>{line(x,128,x,157,1,'#735146');shape([[x,130],[x,151],[x+20,151]],'#fff2cf');box(x-6,154,29,4,'#773e35');},64);
     },
     stand({post,shape,box,line,repeat,point}) {
       repeat(315,x=>{
         box(x,182,177,10,'#b78361');
-        for(let i=0;i<8;i++)post(x+4+i*23,111,11,72,'#eec78b');
+        box(x,111,177,72,'#8a6a5a');
+        for(let i=0;i<8;i++){post(x+4+i*23,111,11,72,'#eec78b');for(let y=116;y<180;y+=4)box(x+7+i*23,y,1,2,'#c89a68');}
+        for(let i=0;i<7;i++)box(x+18+i*23,112,9,70,'#4a3632');
         box(x-3,102,184,11,'#edcc96');
         shape([[x-10,102],[x+88,65],[x+189,102]],'#c68354');
         shape([[x+4,98],[x+88,70],[x+172,98]],'#8b4741');

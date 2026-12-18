@@ -4,9 +4,15 @@ export function ottoman({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,seg,limb,dot,poly
     grade:['#ffe6bf','#ffecd9','#f3c6a5'],loops:{crowd:.33,wind:.14,fire:.1},
     lights:[['torch',189,152],['torch',531,152]],rows:2,crowd:['#b3352e','#932728','#e3c789','#276154'],
     sky({box,repeat,rnd}){repeat(99,x=>{const y=rnd(53,94);box(x,y,45,2,'#f9d9ac');box(x+8,y+4,64,1,'#fceacb');});},
-    far({point,box,shape,repeat}){
-      repeat(154,x=>{point(x,146,89,'#545970');box(x-44,146,88,51,'#545970');box(x-1,94,2,16,'#52485a');
-        box(x+60,84,9,103,'#766674');box(x+57,90,15,5,'#494052');shape([[x+59,84],[x+65,48],[x+70,84]],'#413953');});
+    far({point,box,shape,repeat,w,rnd}){
+      // uzak şehir siluet katmanı
+      for(let x=0;x<w;x+=6){const h=rnd(8,22);box(x,170-h,6,h+30,'#6a6a80');if(x%24===0)box(x+2,166-h,2,3,'#ffd890');}
+      repeat(154,x=>{point(x,146,89,'#545970');point(x-12,140,60,'#5e6480');point(x+16,138,30,'#6a7090');box(x-44,146,88,51,'#545970');
+        box(x-1,94,2,16,'#52485a');shape([[x-2,94],[x+3,90],[x+1,95]],'#e8c060');
+        for(let i=0;i<7;i++)box(x-36+i*12,160,5,9,i%2?'#2e3044':'#ffd890');
+        for(let y=150;y<197;y+=6)box(x-44,y,88,1,'#4a4e64');
+        point(x-40,150,18,'#545970');point(x+40,150,18,'#545970');
+        box(x+60,84,9,103,'#766674');box(x+66,84,3,103,'#5e5060');box(x+57,90,15,5,'#494052');box(x+57,118,15,3,'#494052');shape([[x+59,84],[x+65,48],[x+70,84]],'#413953');box(x+64,44,2,5,'#e8c060');});
     },
     stand({box,shape,repeat,flag,point,line}){
       repeat(210,x=>{
@@ -16,6 +22,8 @@ export function ottoman({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,seg,limb,dot,poly
         shape([[x-6,93],[x+27,57],[x+58,93]],'#44535b');
         for(let i=0;i<4;i++)box(x+6+i*12,112,4,13,'#3d2936');
         for(let y=135;y<177;y+=7)line(x,y,x+51,y,1,'#75504a');
+        for(let y=145;y<200;y+=6)for(let k=0;k<210;k+=12)box(x+k+((y/6)%2)*6,y,1,6,'#8a6050');
+        for(let k=60;k<210;k+=30){box(x+k,150,10,16,'#3d2936');point(x+k+5,150,10,'#3d2936');box(x+k+2,152,6,1,'#c8946b');}
         flag(x+81,69,'#ac201f');point(x+89,78,7,'#fde3b3');point(x+91,77,6,'#ac201f');
       },-27);
     },

@@ -3,10 +3,21 @@ export function egypt({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,dot,polyOut,limb,se
     colors:['#7a3651','#ffbe5b','#e3b365','#be7441'],sun:[298,103,71,'#fff097'],
     grade:['#ffca9d','#fff0c6','#ffdfb9'],loops:{wind:.24,crowd:.08},rows:1,crowd:['#ac6436','#c8965f','#93543d'],lights:[['torch',180,160],['torch',540,160]],
     sky({box,repeat,rnd}) {repeat(60,x=>box(x,rnd(82,128),rnd(47,96),1,'#f7a364'));},
-    far({w,box,shape,repeat,rnd}) {
-      repeat(153,x=>{shape([[x-14,151],[x+47,88],[x+121,151]],'#b86740');shape([[x+47,88],[x+67,151],[x+121,151]],'#844242');});
-      box(0,149,w,57,'#568386');
+    far({w,box,shape,repeat,rnd,line}) {
+      // uzak kum tepeleri
+      for(let x=0;x<w;x+=2){const y=132+Math.sin(x*.021)*6+Math.sin(x*.057)*3;box(x,y,2,20,'#c98a58');box(x,y,2,1,'#f0b878');}
+      repeat(153,x=>{
+        shape([[x-14,151],[x+47,88],[x+121,151]],'#c27447');shape([[x+47,88],[x+67,151],[x+121,151]],'#844242');
+        // taş sıraları ve aydınlık kenar
+        for(let y=94;y<151;y+=5){const k=(y-88)/63;box(x+47-61*k,y,61*k+20*k,1,'#a45e3c');box(x+47+20*k,y,(121-67)*k,1,'#6e3434');}
+        line(x+47,88,x-14,151,1,'#f6c486');box(x+44,86,6,4,'#ffe7a0');
+      });
+      box(0,149,w,57,'#4f7c80');
+      for(let y=149;y<206;y+=3) box(0,y,w,1,y%2?'#5a8a8b':'#46727a');
       for(let i=0;i<310;i++) box(rnd(0,w),rnd(149,192),rnd(4,32),1,i%4?'#75a397':'#ffd586');
+      // nil yelkenlileri ve kamışlar
+      for(let x=60;x<w;x+=170){const y=168+(x%3)*6;shape([[x-12,y],[x+14,y],[x+10,y+4],[x-8,y+4]],'#5a3424');line(x,y,x,y-24,1,'#3a2418');shape([[x+1,y-23],[x+15,y-4],[x+1,y-3]],'#f4e2c0');shape([[x+1,y-23],[x+6,y-4],[x+1,y-3]],'#d8c098');box(x-14,y+5,30,1,'#8ab8b0');}
+      for(let i=0;i<90;i++){const x=rnd(0,w);for(let k=0;k<3;k++)line(x+k*2,201,x+k*2+rnd(-2,2),201-rnd(6,14),1,k%2?'#3e5a30':'#5e7a3a');}
     },
     stand({repeat,post,box,shape,line}) {
       repeat(330,x=>{
@@ -20,10 +31,16 @@ export function egypt({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,dot,polyOut,limb,se
         shape([[a,198],[a+7,61],[a+17,36],[a+26,61],[a+34,198]],'#c07840');
         shape([[a+17,36],[a+26,61],[a+34,198],[a+19,198]],'#874134');
         for(let y=80;y<180;y+=14)line(a+8,y,a+14,y+6,2,'#874134');
+        for(let y=70;y<190;y+=9){box(a+12,y,3,2,'#5a2a22');box(a+18,y+3,2,3,'#5a2a22');}
+        for(const dx of [0,56,112]) for(let y=100;y<158;y+=10){box(x+dx+6,y,3,3,'#7a4128');box(x+dx+13,y+4,6,1,'#7a4128');box(x+dx+19,y,2,4,'#7a4128');}
       },-39);
     },
     arena({repeat,box}) {repeat(50,x=>{box(x,190,49,18,'#b7723f');box(x,190,49,2,'#ffe39a');box(x,198,49,3,'#376465');});},
-    detail({repeat,line,point,rnd}){repeat(170,x=>{for(let i=0;i<14;i++){const a=x+rnd(-21,22),y=rnd(167,211);line(x,218,a,y,2,'#526138');point(a,y,5,'#999034');}},92);},
+    detail({repeat,line,point,rnd,shape}){
+      for(const x of [30,330,690]){for(let i=0;i<10;i++)line(x+Math.sin(i*.3)*4,212-i*8,x+Math.sin((i+1)*.3)*4,204-i*8,4,i%2?'#6a4428':'#83553a');
+        const tx=x+Math.sin(3)*4,ty=132;for(const [dx,dy] of [[-26,10],[-18,-4],[20,-6],[28,10],[0,-10],[-10,16],[14,16]]){line(tx,ty,tx+dx,ty+dy,3,'#2e5a2a');line(tx,ty,tx+dx*.8,ty+dy*.8-1,1,'#6a9a3a');}
+        point(tx-2,ty+3,5,'#4a2a18');point(tx+3,ty+4,5,'#5a3420');}
+      repeat(170,x=>{for(let i=0;i<14;i++){const a=x+rnd(-21,22),y=rnd(167,211);line(x,218,a,y,2,'#526138');point(a,y,5,'#999034');}},92);},
     awn({repeat,shape,line}){repeat(145,x=>{shape([[x,0],[x+33,0],[x+12,30]],'#34545b');line(x,0,x+12,30,2,'#eebb56');});},
     fore({repeat,point,rnd}){repeat(6,x=>point(x,rnd(269,273),rnd(6,18),'#683b29'));},
   };

@@ -688,6 +688,13 @@ function teutonArena() {
   for (const [x, y, rx] of [[90, 238, 26], [300, 262, 34], [520, 230, 22], [660, 256, 30]]) for (let yy = -3; yy <= 3; yy++) { const ww = R(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / 11))); g.fillStyle = yy < 0 ? '#5a6274' : '#4a5264'; g.fillRect(x - ww, y + yy, ww * 2, 1); if (yy === -1) { g.fillStyle = '#8a92a4'; g.fillRect(x - ww + 4, y + yy, R(ww * 0.7), 1); } }
   for (let i = 0; i < 60; i++) { g.fillStyle = pick(['#4a3a2a', '#3a2e22', '#8a7a4a']); g.fillRect(R(rnd(0, w)), R(rnd(214, H)), R(rnd(1, 4)), 1); }
   seg(g, { x: 200, y: 254 }, { x: 236, y: 249 }, 1, '#4a3626'); seg(g, { x: 560, y: 262 }, { x: 586, y: 266 }, 1, '#4a3626');
+  // taşların ıslak parlaklığı, meşale ışığı ve yosun
+  for (let i = 0; i < 700; i++) { const x = R(rnd(0, w)), y = R(rnd(213, H)); g.fillStyle = pick(['#6a6e7a', '#5a5e6a', '#7a7e8a']); g.fillRect(x, y, R(rnd(1, 4)), 1); }
+  for (let i = 0; i < 120; i++) { const x = R(rnd(0, w)), y = R(rnd(212, H)); g.fillStyle = pick(['#3a4a2a', '#4a5a30']); g.fillRect(x, y, 2, 1); }
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const x of [120, 360, 600]) { g.translate(x, 226); g.scale(1, .3); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 80); gr.addColorStop(0, 'rgba(255,150,70,.28)'); gr.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 80, 0, 7); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0); }
+  g.restore();
+  { const gr = g.createLinearGradient(0, 212, 0, 226); gr.addColorStop(0, 'rgba(10,10,16,.5)'); gr.addColorStop(1, 'rgba(10,10,16,0)'); g.fillStyle = gr; g.fillRect(0, 212, w, 14); }
 }
 function teutonAwn() {
   const g = LAWN.g, w = LAWN.w;
@@ -3086,6 +3093,7 @@ function renderScene() {
     if (game.tick % 2 === 0 || !raysReady) { raysReady = true; raysFx.update(1 / 30); fxRays.renderTo(0); }
     ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = LV.def.rays.alpha; ctx.drawImage(fxRays.canvas, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
+  if (game.wxDef?.tint) { const [tc, ta] = game.wxDef.tint; ctx.fillStyle = tc; ctx.globalAlpha = ta * (0.85 + Math.sin(game.tick * .02) * .15); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (game.wxDef?.dark) { ctx.fillStyle = '#0a0c18'; ctx.globalAlpha = game.wxDef.dark; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   ctx.globalCompositeOperation = 'multiply';
   ctx.fillStyle = WARM; ctx.fillRect(0, 0, W, H);
@@ -3890,11 +3898,11 @@ const WX = {
   clear: { name: 'HAVA AÇTI', clear: true },
   rain: { name: 'YAĞMUR BAŞLADI', fx: 'rain', loops: { rain: .55 }, slip: true, dark: .08, tip: 'Zemin kaygan' },
   storm: { name: 'FIRTINA KOPTU', fx: 'rain', loops: { rain: .75, wind: .35 }, slip: true, lightning: true, dark: .22, tip: 'Yıldırım düşebilir' },
-  fog: { name: 'SİS ÇÖKTÜ', fx: 'fog', dark: .06 },
+  fog: { name: 'SİS ÇÖKTÜ', fx: 'fog', tint: ['#a8b0c0', .16] },
   snow: { name: 'KAR YAĞIYOR', fx: 'snow', loops: { wind: .2 }, cold: true, tip: 'Soğuk: nefes yavaş toparlanır' },
   blizzard: { name: 'TİPİ BAŞLADI', fx: 'blizzard', loops: { wind: .6 }, cold: true, dark: .14, tip: 'Soğuk: nefes yavaş toparlanır' },
   leaves: { name: 'RÜZGÂR ÇIKTI', fx: 'leaves', loops: { wind: .35 } },
-  sand: { name: 'KUM FIRTINASI', fx: 'fog', palette: ['#2a1a10', '#4a301c', '#6e4a2c', '#94683e', '#b88a54', '#d4ac70', '#ead092', '#fff0c8'], loops: { wind: .6 }, dark: .1, tip: 'Görüş azaldı' },
+  sand: { name: 'KUM FIRTINASI', fx: 'fog', palette: ['#2a1a10', '#4a301c', '#6e4a2c', '#94683e', '#b88a54', '#d4ac70', '#ead092', '#fff0c8'], loops: { wind: .6 }, tint: ['#d0904a', .26], tip: 'Görüş azaldı' },
 };
 const REALM_WX = {
   rome: ['default', 'default', 'rain', 'storm', 'fog'], alley: ['default', 'rain', 'fog', 'storm'], hellas: ['default', 'leaves', 'rain', 'storm'],
