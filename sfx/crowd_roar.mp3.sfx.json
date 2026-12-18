@@ -1,0 +1,16 @@
+{
+ "file": "crowd_roar.mp3",
+ "sha256": "2d090ea7bc032fca36dad8cae077a0875f1e9655677e71ee1f03ac5f8b91ce11",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright scene",
+  "title": "",
+  "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+  "url": "https://github.com/m4bwav/sfxwright",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

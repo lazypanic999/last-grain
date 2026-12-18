@@ -7,9 +7,10 @@ const FILES = {
   swing: ['swing_1', 'swing_2', 'swing_3'], whoosh: ['whoosh_1', 'whoosh_2'], clash: ['clash_1', 'clash_2', 'clash_3'],
   block: ['block_1', 'block_2'], cut: ['cut_1', 'cut_2', 'cut_3'], crit: ['crit_1', 'crit_2'], fall: ['fall'], bodyfall: ['bodyfall'],
   cheer: ['cheer_1', 'cheer_2'], boo: ['boo'], applause: ['applause'], horn: ['horn'], timpani: ['timpani'], boom: ['boom'],
-  roll: ['roll'], gong: ['gong'], step: ['step'], gate: ['gate']
+  roll: ['roll'], gong: ['gong'], step: ['step'], gate: ['gate'],
+  crowdRoar: ['crowd_roar'], crowdCheer: ['crowd_cheer'], crowdBoo: ['crowd_boo']
 };
-const LOOPS = { crowd: 'amb_crowd', fire: 'amb_fire', wind: 'amb_wind' };
+const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind' };
 
 export const SFX = (() => {
   let ac = null, master, sfx, mus, verb, muted = false, buf = {}, loops = {}, loaded = false;
@@ -40,7 +41,7 @@ export const SFX = (() => {
       const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(master); s.start();
       loops[k] = g;
     }
-    setLoop('crowd', 0.35); setLoop('wind', 0.12);
+    setLoop('crowd', 0.5); setLoop('wind', 0.1); setLoop('fire', 0.08);
   }
   function setLoop(k, v, tc = 0.4) { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, tc); }
   // tek atım: varyantlardan rastgele, hafif pitch/ses farkı (tekrar hissini kırar)
@@ -87,15 +88,17 @@ export const SFX = (() => {
     get ready() { return loaded; },
     toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
-    setIntensity(v) { intensity = v; setLoop('crowd', 0.28 + v * 0.45, 0.8); },
+    setIntensity(v) { intensity = v; setLoop('crowd', 0.45 + v * 0.55, 0.8); },
     swish(h) { play(h ? 'whoosh' : 'swing', { vol: h ? 0.9 : 0.75, rate: h ? 0.9 : 1.05 }) || nz(h ? 0.28 : 0.16, 'bandpass', h ? 500 : 900, h ? 2600 : 4200, 1.4, 0.3); },
     clang(h) { play('clash', { vol: h ? 1 : 0.8, rate: h ? 0.85 : 1 }) || nz(0.3, 'highpass', 3000, 5000, 0.7, 0.4); if (h) play('block', { vol: 0.8, rate: 0.9 }); },
     flesh(h) { play('cut', { vol: h ? 0.9 : 0.8, rate: h ? 0.85 : 1.05 }) || nz(0.2, 'lowpass', 1800, 300, 0.8, 0.6); if (h) play('crit', { vol: 0.9 }); },
     crack() { play('crit', { vol: 1, rate: 1.25 }); play('clash', { vol: 0.7, rate: 0.7 }); },
     thud() { play('bodyfall', { vol: 0.9 }); play('fall', { vol: 1, rate: 0.85 }); play('boom', { vol: 0.7, delay: 0.05 }); },
     step() { play('step', { vol: 0.35, rate: 1.1, jitter: 0.15 }); },
-    crowd(i) { if (i > 0.6) { play('cheer', { vol: 0.9 }); play('applause', { vol: 0.6, delay: 0.4 }); } else play('cheer', { vol: 0.25 + i * 0.6, rate: 1 + rnd(-0.05, 0.05) }); },
-    boo() { play('boo', { vol: 0.8 }); },
+    // stadyum kalabalığı: sfxwright scene ile 30 kaynaktan katmanlanmış earshot kayıtları
+    crowd(i) { if (i > 0.6) { play('crowdRoar', { vol: 1 }); play('applause', { vol: 0.35, delay: 0.6 }); } else play('crowdCheer', { vol: 0.35 + i * 0.6, rate: 1 + rnd(-0.04, 0.04) }); },
+    crowdBig() { play('crowdRoar', { vol: 1, jitter: 0.03 }); play('crowdCheer', { vol: 0.7, delay: 0.35 }); },
+    boo() { play('crowdBoo', { vol: 0.9 }); },
     horn() { play('horn', { vol: 0.8, jitter: 0 }); play('roll', { vol: 0.6, delay: 0.3 }); },
     fight() { play('timpani', { vol: 1, rate: 0.8, jitter: 0 }); play('clash', { vol: 0.6, rate: 0.6 }); },
     gong() { play('gong', { vol: 0.9, jitter: 0 }); },

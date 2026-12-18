@@ -838,6 +838,134 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "crowd_roar",
+   "event": "stadium crowd (layered scene)",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 6.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "crowd_roar.mp3",
+     "sha256": "2d090ea7bc032fca36dad8cae077a0875f1e9655677e71ee1f03ac5f8b91ce11",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright scene",
+      "title": "",
+      "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+      "url": "https://github.com/m4bwav/sfxwright",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "crowd_cheer",
+   "event": "stadium crowd (layered scene)",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 6.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "crowd_cheer.mp3",
+     "sha256": "5dc5b7a639f67bece3b9feeb0a5b93b239a2f9d78b308878378f0e963a710654",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright scene",
+      "title": "",
+      "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+      "url": "https://github.com/m4bwav/sfxwright",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "crowd_boo",
+   "event": "stadium crowd (layered scene)",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 6.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "crowd_boo.mp3",
+     "sha256": "bf713e996b2479f258fe096ca7419946bf96bed8ccab59eb2ae94433cf2bc531",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright scene",
+      "title": "",
+      "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+      "url": "https://github.com/m4bwav/sfxwright",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "amb_stadium",
+   "event": "stadium crowd bed",
+   "kind": "ambience",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 10.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "amb_stadium.wav",
+     "sha256": "0806fe7eafaa8542f888455a671a2a346d73d8660f954eb35a077d7156d25fec",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright scene",
+      "title": "",
+      "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+      "url": "https://github.com/m4bwav/sfxwright",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
   }
  ]
 }

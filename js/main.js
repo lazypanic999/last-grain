@@ -249,6 +249,7 @@ function buildStands() {
     }
     p.ax = ax; p.ay = ay;
   });
+  LSTAND.emp = { x: cx - 12, y: bottom - 15 };
   LSTAND.atlas = atlas; LSTAND.CW = CW; LSTAND.CH = CH;
   crowd.push(...people);
 }
@@ -365,6 +366,11 @@ function drawCrowd(cam) {
     if (wave && Math.sin(t * 0.09 - (c.x - ox * 0) * 0.035) > 0.75) f = 2;
     ctx.drawImage(A, c.ax + f * CW, c.ay, CW, CH, x - 1, c.y - CH + 1, CW, CH);
   }
+  if (game.state === 'finish' && game.fin.phase !== 'done') { // imparator: başparmak aşağı (pollice verso)
+    const e = LSTAND.emp, ex = e.x + ox;
+    ctx.fillStyle = '#d9a77c'; ctx.fillRect(ex + 2, e.y, 5, 1); ctx.fillRect(ex + 6, e.y + 1, 1, 2 + ((t >> 4) & 1));
+    ctx.fillStyle = '#7d3784'; ctx.fillRect(ex + 1, e.y, 2, 2);
+  }
 }
 function drawArenaDyn() {
   const t = game.tick;
@@ -385,20 +391,25 @@ function drawArenaDyn() {
 const P = (lean, su, sf, wu, wf, sw, bt, bs, ft, fs, hy = 0) => ({ lean, su, sf, wu, wf, sw, bt, bs, ft, fs, hy });
 const POSES = {
   idle:    P(6, 30, 75, 12, 70, 105, -20, -6, 22, 6, 1),
-  lightW:  P(-6, 40, 85, -55, -25, 200, -24, -10, 16, 4, 1),
+  lightW:  P(-8, 40, 85, -58, -28, 205, -26, -10, 18, 6, 3),
   lightA:  P(18, 15, 35, 85, 92, 93, -38, -16, 36, 12, 2),
-  heavyW:  P(-12, 25, 55, 165, 192, 222, -14, -4, 26, 6, 0),
+  heavyW:  P(-16, 25, 55, 168, 196, 228, -16, -6, 30, 8, 4),
   heavyA:  P(30, 5, 15, 62, 42, 32, -42, -22, 42, 22, 4),
   block:   P(2, 78, 98, 0, 45, 125, -26, -10, 26, 12, 3),
   hit:     P(-24, 10, 35, -20, 25, 80, -10, 0, 16, 6, 1),
+  hitHigh: P(-38, -10, 20, -40, 10, 70, -6, 2, 20, 8, 0),       // kafaya: geriye savrulur
+  hitLow:  P(30, 40, 20, 30, 10, 40, -18, -4, 26, 14, 4),       // karna: iki büklüm
+  lightF:  P(24, 10, 30, 105, 130, 140, -40, -18, 38, 14, 3),   // savuruşun devamı
+  heavyF:  P(38, 5, 15, 40, 16, 6, -46, -26, 46, 24, 7),
   stagger: P(-30, -30, -10, -35, 5, 60, -4, 0, 26, 8, 1),
   dodge:   P(-20, 45, 70, -10, 45, 120, -42, -10, 30, 34, 5),
   win:     P(-4, 25, 60, 165, 175, 178, -18, -6, 20, 6, 0)
 };
 const ATK = {
-  light: { k: 'light', wind: 9, act: 5, rec: 13, dmg: 8, cost: 14, kb: 2.2, stun: 15, lunge: 2.2, gdmg: 1.4, w: POSES.lightW, a: POSES.lightA },
-  heavy: { k: 'heavy', wind: 21, act: 6, rec: 24, dmg: 19, cost: 28, kb: 4.5, stun: 26, lunge: 3.4, gdmg: 2.4, w: POSES.heavyW, a: POSES.heavyA }
+  light: { f: null, k: 'light', wind: 9, act: 5, rec: 13, dmg: 8, cost: 14, kb: 2.2, stun: 15, lunge: 2.2, gdmg: 1.4, w: POSES.lightW, a: POSES.lightA },
+  heavy: { f: null, k: 'heavy', wind: 21, act: 6, rec: 24, dmg: 19, cost: 28, kb: 4.5, stun: 26, lunge: 3.4, gdmg: 2.4, w: POSES.heavyW, a: POSES.heavyA }
 };
+ATK.light.f = POSES.lightF; ATK.heavy.f = POSES.heavyF;
 const L = { thigh: 11, shin: 11, torso: 17, upper: 9, fore: 9, blade: 16 };
 
 // ============================================================
@@ -441,7 +452,7 @@ class Fighter {
   reset(x, face) {
     Object.assign(this, { x, face, vx: 0, hp: 100, dhp: 100, st: 100, state: 'idle', t: 0, pose: { ...POSES.idle }, rot: 0, rotV: 0,
       flash: 0, wounds: [], atk: null, hitDone: false, trail: [], walkPh: 0, walkAmp: 0, invuln: false, buffer: null, dead: false,
-      landed: false, stun: 0, swordBlood: 0, dripT: 0, guardFlash: 0, stepAcc: 0, spose: null, stepT: 0, lastState: '' });
+      landed: false, stun: 0, swordBlood: 0, dripT: 0, guardFlash: 0, stepAcc: 0, spose: null, stepT: 0, lastState: '', headless: false, helmetless: false, noWeapon: false, noShield: false, fallDir: -1, finPose: null, finK: 0.2, hitPose: null, sway: 0, swayV: 0, walkTo: null });
   }
   set(s) { this.state = s; this.t = 0; }
   canAct() { return this.state === 'idle' || this.state === 'walk' || this.state === 'block'; }
@@ -530,17 +541,19 @@ class Fighter {
         if (this.t >= this.atk.act) this.set('recover');
         break;
       case 'recover':
-        target = POSES.idle; k = 0.12;
+        target = this.t < 8 ? this.atk.f : POSES.idle; k = this.t < 8 ? 0.3 : 0.12;
         if (this.t >= this.atk.rec) this.set('idle');
         break;
-      case 'hit': target = POSES.hit; k = 0.45; if (this.t >= this.stun) this.set('idle'); break;
+      case 'fin': target = this.finPose || POSES.idle; k = this.finK; break;
+      case 'dying': target = FP.kneel; k = 0.16; if (this.t >= 24) this.set('dead'); break;
+      case 'hit': target = this.hitPose || POSES.hit; k = 0.45; if (this.t >= this.stun) this.set('idle'); break;
       case 'stagger': target = POSES.stagger; k = 0.2; if (this.t >= 46) this.set('idle'); break;
       case 'dodge': target = POSES.dodge; k = 0.4; this.invuln = this.t > 1 && this.t < 12; if (this.t >= 17) { this.invuln = false; this.set('idle'); } break;
       case 'win': target = POSES.win; k = 0.08; break;
       case 'dead':
         target = POSES.hit; k = 0.2;
         if (!this.landed) {
-          const goal = -this.face * 86 * DEG;
+          const goal = this.face * this.fallDir * 86 * DEG;
           this.rotV += 0.0045 * Math.sign(goal); this.rot += this.rotV;
           if (Math.abs(this.rot) >= Math.abs(goal)) {
             this.rot = goal; this.landed = true; SFX.thud(); game.feedback(0.7, 0, -this.face); fxWorld.spawn(FX.bluntHit, { x: this.x - this.face * 22, y: GROUND + 2, palette: PAL.sand, height: 2, seed: R(rnd(1, 99)) });
@@ -550,7 +563,10 @@ class Fighter {
         }
         break;
     }
-    this.walkAmp += ((moving ? 1 : 0) - this.walkAmp) * 0.25;
+    if (this.state !== 'fin') this.walkAmp += ((moving ? 1 : 0) - this.walkAmp) * 0.25; else this.walkAmp *= 0.9;
+    // ikincil hareket: sorguç ve peştamal hıza gecikmeli yay gibi eşlik eder
+    this.swayV += (-this.vx * this.face * 1.8 - this.sway) * 0.12 + (this.state === 'active' ? -this.face * this.face * 0.6 : 0); this.swayV *= 0.8;
+    this.sway = clamp(this.sway + this.swayV, -4, 4);
 
     // trail
     if (this.state === 'active' || (this.state === 'recover' && this.t < 4)) { const J = this.joints(); this.trail.push({ x: J.tip.x, y: J.tip.y, m: J.mid }); if (this.trail.length > 6) this.trail.shift(); }
@@ -563,7 +579,7 @@ class Fighter {
     if (!this.dead) this.x = clamp(this.x, 16, WW - 16);
     for (const key in target) this.pose[key] += (target[key] - this.pose[key]) * k;
     // pozu sprite karesi gibi tut: animFps adımlarıyla güncelle (vuruş anında iki kat sık)
-    const stepN = Math.max(1, Math.round(60 / TUNE.animFps / (this.state === 'active' ? 2 : 1)));
+    const stepN = Math.max(1, Math.round(60 / TUNE.animFps / (this.state === 'active' || this.state === 'fin' ? 2 : 1)));
     if (!this.spose || this.state !== this.lastState || ++this.stepT >= stepN) { this.spose = { ...this.pose }; this.swalk = this.walkPh; this.stepT = 0; }
     this.lastState = this.state;
     this.dhp += (this.hp - this.dhp) * (this.dhp > this.hp + 0.5 ? 0.04 : 1);
@@ -586,6 +602,10 @@ class Fighter {
     if (!hitPt) return;
     this.hitDone = true;
     const a = this.atk, heavy = a.k === 'heavy', f = this.face;
+    // kesik yönü: kılıç ucunun son karedeki hareketi
+    const tr = this.trail; let sdx = f, sdy = heavy ? 0.9 : -0.25;
+    if (tr.length >= 2) { const p1 = tr[tr.length - 1], p0 = tr[tr.length - 2]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1) { sdx = p1.x - p0.x; sdy = p1.y - p0.y; } }
+    const sn = Math.hypot(sdx, sdy) || 1; sdx /= sn; sdy /= sn;
     const blocked = opp.state === 'block' && opp.face === -f;
     if (blocked) {
       opp.st -= a.dmg * a.gdmg; opp.guardFlash = 4;
@@ -603,16 +623,52 @@ class Fighter {
     if (opp.state === 'stagger') { dmg *= 1.5; label = 'CRITICAL'; }
     else if (opp.state === 'windup') { dmg *= 1.25; label = 'COUNTER'; }
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.set('hit'); opp.stun = a.stun; opp.vx += f * a.kb;
-    opp.wounds.push({ t: rnd(0.25, 0.9), s: rnd(-1.5, 1.5) }); if (opp.wounds.length > 7) opp.wounds.shift();
+    const rel = (hitPt.y - oJ.head.y) / Math.max(1, GROUND - oJ.head.y);
+    opp.hitPose = rel < 0.22 ? POSES.hitHigh : rel > 0.5 ? POSES.hitLow : POSES.hit;
+    opp.wounds.push({ t: clamp(1 - (hitPt.y - oJ.neck.y) / Math.max(1, oJ.hip.y - oJ.neck.y), 0.15, 0.95), s: rnd(-1.5, 1.5), dx: sdx, dy: sdy, f: opp.face, len: heavy ? R(rnd(6, 8)) : R(rnd(3, 5)), drip: R(rnd(0, 3)) });
+    if (opp.wounds.length > 7) opp.wounds.shift();
     this.swordBlood = Math.min(5, this.swordBlood + (heavy ? 2 : 1));
-    blood(hitPt.x, hitPt.y, heavy ? 46 : 24, f, heavy ? 4 : 3, 1);
+    slashMark(hitPt.x, hitPt.y, sdx, sdy, heavy); bloodSpray(hitPt.x, hitPt.y, sdx, sdy, heavy);
     SFX.flesh(heavy); game.feedback(heavy || label ? 0.78 : 0.42, msF(heavy ? TUNE.hitstopHeavyMs : TUNE.hitstopLightMs), f, [this, opp]);
     if (heavy || label === 'CRITICAL') { fxWorld.spawn(FX.critHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, flip: f < 0, seed: R(rnd(1, 99)) }); game.flash = 0.22; }
-    else fxWorld.spawn(FX.hitSpark, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.bloodSpark, flip: f < 0, seed: R(rnd(1, 99)) });
+    else fxWorld.spawn(FX.hitSpark, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: pick([PAL.bloodSpark, PAL.blood]), angle: Math.atan2(sdy, sdx), seed: R(rnd(1, 99)) });
     game.excite = Math.min(1, game.excite + (heavy ? 0.35 : 0.18));
     if (heavy || label) SFX.crowd(0.3);
     if (label) popup(label, opp.x, oJ.head.y - 14, label === 'CRITICAL' ? '#ff5a3c' : '#9fd3ff');
     if (opp.hp <= 0) game.ko(this, opp, hitPt);
+  }
+
+  // kask (ya da çıplak kafa): gövdeden bağımsız da çizilebilsin diye ayrı (kopan kafa da bunu kullanır)
+  drawHelmet(g, hd, fw, u, C, sway = 0, bare = false) {
+    const at = (o, a, b) => ({ x: o.x + fw.x * a + u.x * b, y: o.y + fw.y * a + u.y * b });
+    const P = (x, y, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), 1, 1); };
+    const fl = this.flash > 0;
+    if (bare) {
+      dot(g, hd.x, hd.y, 11, OUT); dot(g, hd.x, hd.y, 9, C.skin);
+      dot(g, hd.x - fw.x * 1.5 + u.x * 1.5, hd.y - fw.y * 1.5 + u.y * 1.5, 7, '#2a1a12');          // saç
+      { const e = at(hd, 2, 0); P(e.x, e.y, '#140c08'); const m = at(hd, 3, -2); P(m.x, m.y, C.skinD); }
+      for (let i = 0; i < 4; i++) { const q = at(hd, 1 - i * 0.5, 3 - i * 1.6); P(q.x, q.y, i % 2 ? '#7a0f0f' : '#b3201c'); } // kan çizgisi
+      return;
+    }
+    dot(g, hd.x, hd.y, 13, OUT); dot(g, hd.x, hd.y, 11, C.metal);
+    dot(g, hd.x + fw.x * 1.5 - u.x, hd.y + fw.y * 1.5 - u.y, 7, C.metalD);
+    dot(g, hd.x, hd.y, 9, C.metal);
+    { const q = at(hd, -2, 3); dot(g, q.x, q.y, 4, C.metalL); const s = at(hd, -2, 4); P(s.x, s.y, fl ? C.metal : '#fffbe8'); }
+    seg(g, at(hd, -6, -4), at(hd, 7, -4), 2, C.metalD); seg(g, at(hd, -5, -5), at(hd, 7, -5), 1, C.metalDD);
+    seg(g, at(hd, -6, -3), at(hd, -4, 2), 1, C.metalD);
+    const vis = at(hd, 2, 1);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const q = at(vis, i, j - 1); P(q.x, q.y, (i + j) % 2 ? C.metalD : '#140c08'); }
+    if (this.kind === 'murmillo') {
+      // sorguç: harekete gecikmeyle eşlik eder (sway)
+      const pts = [];
+      for (let a = -75; a <= 85; a += 12) { const r = 8, k = (a + 75) / 160; pts.push([at(hd, Math.sin(a * DEG) * r * 0.9 - 1 + sway * k * 1.5, Math.cos(a * DEG) * r), at(hd, Math.sin(a * DEG) * (r + 1) * 0.9 - 1 + sway * k * 1.8, Math.cos(a * DEG) * (r + 1)), a]); }
+      for (const [q] of pts) dot(g, q.x, q.y, 5, OUT);
+      for (const [q, q2, a] of pts) { dot(g, q.x, q.y, 3, (a / 12 | 0) % 2 ? C.crest : C.crestD); P(q2.x, q2.y, C.crestL); }
+    } else {
+      const p0 = at(hd, -2, 5), p1 = at(hd, 2 + sway * 0.6, 11), p2 = at(hd, 7 + sway, 10), p3 = at(hd, 8 + sway, 7);
+      limb(g, p0, p1, 3, C.crest); limb(g, p1, p2, 2, C.crest); limb(g, p2, p3, 1, C.crest); seg(g, at(hd, -1, 6), p1, 1, C.crestL);
+      P(p2.x, p2.y, C.crestD);
+    }
   }
 
   draw(g = ctx) {
@@ -620,6 +676,7 @@ class Fighter {
     const at = (o, a, b) => ({ x: o.x + J.fw.x * a + J.u.x * b, y: o.y + J.fw.y * a + J.u.y * b });
     const P = (x, y, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), 1, 1); };
     const mid = (a, b, t = 0.5) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    const sw = this.sway;
     // ---- arka bacak (gölgede)
     sLimb(g, J.hip, J.bk, 5, C.skinD, C.skinDD, C.skin);
     sLimb(g, J.bk, J.bf, 4, C.metalD, C.metalDD, C.metal);
@@ -627,56 +684,60 @@ class Fighter {
     // ---- kalkan kolu (arka)
     sLimb(g, J.sh, J.se, 4, C.skinD, C.skinDD, C.skin);
     sLimb(g, J.se, J.sha, 4, C.skinD, C.skinDD, C.skin);
-    // ---- gövde: kaslar, gölge, kenar ışığı
+    // ---- gövde
     sLimb(g, J.hip, J.neck, 9, C.skin, C.skinD, C.skinL);
     const ch = mid(J.hip, J.neck, 0.78), ab = mid(J.hip, J.neck, 0.42);
-    seg(g, at(ch, -3, -1), at(ch, 3, -2), 1, C.skinD);                 // göğüs alt çizgisi
-    seg(g, at(ch, 0, 2), at(ch, 0, -3), 1, C.skinD);                  // göğüs kemiği
-    for (let i = 0; i < 3; i++) { const q = at(ab, 1, -2 + i * 3); P(q.x, q.y, C.skinD); const q2 = at(ab, -1, -2 + i * 3); P(q2.x, q2.y, C.skinD); } // karın
+    seg(g, at(ch, -3, -1), at(ch, 3, -2), 1, C.skinD);
+    seg(g, at(ch, 0, 2), at(ch, 0, -3), 1, C.skinD);
+    for (let i = 0; i < 3; i++) { const q = at(ab, 1, -2 + i * 3); P(q.x, q.y, C.skinD); const q2 = at(ab, -1, -2 + i * 3); P(q2.x, q2.y, C.skinD); }
     { const q = at(ch, -2, 1); P(q.x, q.y, C.skinL); const q2 = at(ch, 2, 0); P(q2.x, q2.y, C.skinL); }
-    dot(g, J.sh.x, J.sh.y, 5, C.skin); { const q = at(J.sh, -1, 1); P(q.x, q.y, C.skinL); } // omuz
-    // yaralar
+    dot(g, J.sh.x, J.sh.y, 5, C.skin); { const q = at(J.sh, -1, 1); P(q.x, q.y, C.skinL); }
+    // yaralar: kesiğin yönünde açılmış çizgi + sızan kan
     for (const w of this.wounds) {
       const p = { x: J.hip.x + (J.neck.x - J.hip.x) * w.t + J.fw.x * w.s, y: J.hip.y + (J.neck.y - J.hip.y) * w.t + J.fw.y * w.s };
-      g.fillStyle = '#5e0a0a'; g.fillRect(R(p.x) - 1, R(p.y), 3, 1); g.fillStyle = '#c42a22'; g.fillRect(R(p.x), R(p.y), 1, 1); g.fillStyle = '#9a1414'; g.fillRect(R(p.x), R(p.y) + 1, 1, 2);
+      const dx = w.dx * f * w.f, dy = w.dy, L2 = w.len / 2;
+      seg(g, { x: p.x - dx * L2, y: p.y - dy * L2 }, { x: p.x + dx * L2, y: p.y + dy * L2 }, 1, '#4a0608');
+      seg(g, { x: p.x - dx * (L2 - 1), y: p.y - dy * (L2 - 1) + 1 }, { x: p.x + dx * (L2 - 1), y: p.y + dy * (L2 - 1) + 1 }, 1, '#b3201c');
+      for (let i = 0; i < w.drip; i++) P(p.x + (i - 1) * dx * 2, p.y + 2 + i, '#8f1414');
     }
-    // ---- peştamal (subligaculum) + kemer (balteus)
-    polyOut(g, [at(J.hip, -5, 2), at(J.hip, 5, 2), at(J.hip, 4, -7), at(J.hip, 0, -10), at(J.hip, -5, -4)], C.cloth);
+    // ---- peştamal: alt ucu harekete gecikmeli savrulur
+    polyOut(g, [at(J.hip, -5, 2), at(J.hip, 5, 2), at(J.hip, 4 + sw * 0.5, -7), at(J.hip, sw, -10), at(J.hip, -5 + sw * 0.3, -4)], C.cloth);
     seg(g, at(J.hip, -4, 1), at(J.hip, -4, -3), 1, C.clothL);
-    seg(g, at(J.hip, -2, -1), at(J.hip, 1, -8), 1, C.clothD); seg(g, at(J.hip, 2, 0), at(J.hip, 3, -6), 1, C.clothD);
+    seg(g, at(J.hip, -2, -1), at(J.hip, 1 + sw * 0.6, -8), 1, C.clothD); seg(g, at(J.hip, 2, 0), at(J.hip, 3 + sw * 0.4, -6), 1, C.clothD);
     seg(g, at(J.hip, -6, 2), at(J.hip, 6, 2), 5, OUT); seg(g, at(J.hip, -5, 2), at(J.hip, 5, 2), 3, C.belt);
     seg(g, at(J.hip, -5, 3), at(J.hip, 5, 3), 1, C.beltL);
     for (let i = -4; i <= 4; i += 2) { const q = at(J.hip, i, 2); P(q.x, q.y, C.beltD); }
-    // ---- ön bacak: uyluk + bronz tozluk (ocrea) + sandalet
+    // ---- ön bacak
     sLimb(g, J.hip, J.fk, 5, C.skin, C.skinD, C.skinL);
     sLimb(g, J.fk, J.ff, 4, C.metal, C.metalD, C.metalL);
-    dot(g, J.fk.x, J.fk.y, 4, C.metal); P(J.fk.x - 1, J.fk.y - 1, C.metalL);        // diz kapağı
+    dot(g, J.fk.x, J.fk.y, 4, C.metal); P(J.fk.x - 1, J.fk.y - 1, C.metalL);
     for (let t = 0.3; t < 0.9; t += 0.3) { const q = mid(J.fk, J.ff, t); P(q.x, q.y, C.metalD); }
     sandal(g, J.ff, at(J.ff, 4, 0), C, false);
-    // ---- kask
-    const hd = J.head;
-    dot(g, hd.x, hd.y, 13, OUT); dot(g, hd.x, hd.y, 11, C.metal);
-    dot(g, hd.x + J.fw.x * 1.5 - J.u.x, hd.y + J.fw.y * 1.5 - J.u.y, 7, C.metalD);   // alt-arka gölge
-    dot(g, hd.x, hd.y, 9, C.metal);
-    { const q = at(hd, -2, 3); dot(g, q.x, q.y, 4, C.metalL); const s = at(hd, -2, 4); P(s.x, s.y, fl ? C.metal : '#fffbe8'); } // parlama
-    seg(g, at(hd, -6, -4), at(hd, 7, -4), 2, C.metalD); seg(g, at(hd, -5, -5), at(hd, 7, -5), 1, C.metalDD); // siper
-    seg(g, at(hd, -6, -3), at(hd, -4, 2), 1, C.metalD);
-    const vis = at(hd, 2, 1);                                              // kafes vizör
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const q = at(vis, i, j - 1); P(q.x, q.y, (i + j) % 2 ? C.metalD : '#140c08'); }
-    if (this.kind === 'murmillo') {
-      for (let a = -75; a <= 85; a += 12) { const r = 8, q = at(hd, Math.sin(a * DEG) * r * 0.9 - 1, Math.cos(a * DEG) * r); dot(g, q.x, q.y, 5, OUT); }
-      for (let a = -75; a <= 85; a += 12) { const r = 8, q = at(hd, Math.sin(a * DEG) * r * 0.9 - 1, Math.cos(a * DEG) * r); dot(g, q.x, q.y, 3, (a / 12 | 0) % 2 ? C.crest : C.crestD); const q2 = at(hd, Math.sin(a * DEG) * (r + 1) * 0.9 - 1, Math.cos(a * DEG) * (r + 1)); P(q2.x, q2.y, C.crestL); }
-    } else {
-      const p0 = at(hd, -2, 5), p1 = at(hd, 2, 11), p2 = at(hd, 7, 10), p3 = at(hd, 8, 7);
-      limb(g, p0, p1, 3, C.crest); limb(g, p1, p2, 2, C.crest); limb(g, p2, p3, 1, C.crest); seg(g, at(hd, -1, 6), at(hd, 2, 10), 1, C.crestL);
-      P(p2.x, p2.y, C.crestD); // grifon başı
-    }
+    // ---- kafa
+    if (this.headless) {
+      const n = at(J.neck, 0, 1); dot(g, n.x, n.y, 6, OUT); dot(g, n.x, n.y, 4, '#7a0f0f'); dot(g, n.x, n.y - 1, 2, '#d22a24'); P(n.x, n.y - 1, '#f0d0c0');
+    } else this.drawHelmet(g, J.head, J.fw, J.u, C, sw, this.helmetless);
     // ---- kalkan
-    const tilt = this.state === 'block' ? 0 : (this.pose.sf - 75) * 0.25;
-    const cs = Math.cos(tilt * DEG), sn = Math.sin(tilt * DEG);
-    const su = { x: J.u.x * cs - J.fw.x * sn, y: J.u.y * cs - J.fw.y * sn }, sf = { x: J.fw.x * cs + J.u.x * sn, y: J.fw.y * cs + J.u.y * sn };
-    const scut = this.shieldType === 'scutum', [hh, hw] = scut ? [13, 3.5] : [8, 3];
-    const c0 = { x: J.sha.x + sf.x * 2.5, y: J.sha.y + sf.y * 2.5 - (scut ? 1 : 0) };
+    if (!this.noShield) {
+      const tilt = this.state === 'block' ? 0 : (this.pose.sf - 75) * 0.25;
+      const cs = Math.cos(tilt * DEG), sn = Math.sin(tilt * DEG);
+      const su = { x: J.u.x * cs - J.fw.x * sn, y: J.u.y * cs - J.fw.y * sn }, sf = { x: J.fw.x * cs + J.u.x * sn, y: J.fw.y * cs + J.u.y * sn };
+      const scut = this.shieldType === 'scutum', [hh, hw] = scut ? [13, 3.5] : [8, 3];
+      const c0 = { x: J.sha.x + sf.x * 2.5, y: J.sha.y + sf.y * 2.5 - (scut ? 1 : 0) };
+      this.drawShield(g, c0, sf, su, C, scut, hh, hw);
+    }
+    // ---- kılıç kolu
+    sLimb(g, J.sh, J.we, 4, C.skin, C.skinD, C.skinL);
+    { const q = mid(J.sh, J.we, 0.45); dot(g, q.x, q.y, 3, C.skin); P(q.x - 1, q.y - 1, C.skinL); }
+    sLimb(g, J.we, J.wh, 4, C.manica, C.manicaD, C.manicaL);
+    for (let t = 0.2; t < 1; t += 0.25) { const q = mid(J.we, J.wh, t); dot(g, q.x, q.y, 2, C.manicaD); }
+    // ---- silah
+    if (!this.noWeapon) this.drawWeapon(g, J.wh, J.mid, J.tip, C);
+    dot(g, J.wh.x, J.wh.y, 5, OUT); dot(g, J.wh.x, J.wh.y, 3, C.skin); P(J.wh.x - 1, J.wh.y - 1, C.skinL);
+  }
+
+  drawShield(g, c0, sf, su, C, scut, hh, hw) {
+    const P = (x, y, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), 1, 1); };
     const S = (a, b) => ({ x: c0.x + sf.x * a + su.x * b, y: c0.y + sf.y * a + su.y * b });
     const rimC = this.guardFlash ? '#fff6c0' : C.rim;
     polyOut(g, [S(-hw, hh), S(hw, hh + 1), S(hw, -hh - 1), S(-hw, -hh)], rimC);
@@ -685,49 +746,50 @@ class Fighter {
     seg(g, S(hw - 1, hh - 1), S(hw - 1, -hh + 1), 1, C.shieldL);
     seg(g, S(-hw, -hh), S(hw, -hh - 1), 1, C.rimL);
     if (scut) {
-      // kanatlı yıldırım amblemi + umbo
       seg(g, S(0, 9), S(0, -9), 1, C.rim);
       for (const k of [-6, -3, 3, 6]) { const q = S(1, k); P(q.x, q.y, C.rim); }
       const b = S(0.5, 0); dot(g, b.x, b.y, 5, C.metalD); dot(g, b.x, b.y, 3, C.metal); P(b.x - 1, b.y - 1, C.metalL);
-      { const q = S(-1, 5); P(q.x, q.y, C.shieldD); const q2 = S(1, -7); P(q2.x, q2.y, C.shieldD); } // çizikler
+      { const q = S(-1, 5); P(q.x, q.y, C.shieldD); const q2 = S(1, -7); P(q2.x, q2.y, C.shieldD); }
     } else { const b = S(0.5, 0); dot(g, b.x, b.y, 4, C.metalD); dot(g, b.x, b.y, 2, C.metalL); }
-    // ---- kılıç kolu: kas + manica (bantlı kol zırhı)
-    sLimb(g, J.sh, J.we, 4, C.skin, C.skinD, C.skinL);
-    { const q = mid(J.sh, J.we, 0.45); dot(g, q.x, q.y, 3, C.skin); P(q.x - 1, q.y - 1, C.skinL); }
-    sLimb(g, J.we, J.wh, 4, C.manica, C.manicaD, C.manicaL);
-    for (let t = 0.2; t < 1; t += 0.25) { const q = mid(J.we, J.wh, t); dot(g, q.x, q.y, 2, C.manicaD); }
-    // ---- silah
-    const d = { x: J.mid.x - J.wh.x, y: J.mid.y - J.wh.y }, dl = Math.hypot(d.x, d.y) || 1; d.x /= dl; d.y /= dl;
-    const n = { x: -d.y, y: d.x };
-    limb(g, { x: J.wh.x - d.x * 3, y: J.wh.y - d.y * 3 }, J.wh, 2, C.hilt);
-    dot(g, J.wh.x - d.x * 4, J.wh.y - d.y * 4, 3, C.belt);                                    // topuz
-    seg(g, { x: J.wh.x + d.x + n.x * 2.5, y: J.wh.y + d.y + n.y * 2.5 }, { x: J.wh.x + d.x - n.x * 2.5, y: J.wh.y + d.y - n.y * 2.5 }, 2, OUT);
-    seg(g, { x: J.wh.x + d.x + n.x * 2, y: J.wh.y + d.y + n.y * 2 }, { x: J.wh.x + d.x - n.x * 2, y: J.wh.y + d.y - n.y * 2 }, 1, C.belt);
-    const b0 = { x: J.wh.x + d.x * 2, y: J.wh.y + d.y * 2 };
-    if (this.weapon === 'sica') {
-      limb(g, b0, J.mid, 2, C.blade); limb(g, J.mid, J.tip, 2, C.blade); seg(g, J.mid, J.tip, 1, C.blade);
-      seg(g, b0, J.mid, 1, '#ffffff'); seg(g, { x: b0.x + n.x, y: b0.y + n.y }, { x: J.mid.x + n.x, y: J.mid.y + n.y }, 1, C.bladeD);
-    } else {
-      limb(g, b0, J.tip, 3, C.blade);
-      seg(g, { x: b0.x + n.x, y: b0.y + n.y }, { x: J.tip.x + n.x * 0.5, y: J.tip.y + n.y * 0.5 }, 1, C.bladeD);   // sırt
-      seg(g, { x: b0.x + d.x * 2, y: b0.y + d.y * 2 }, { x: J.tip.x - d.x * 2, y: J.tip.y - d.y * 2 }, 1, '#ffffff'); // ağız parlaması
-      P(J.tip.x, J.tip.y, '#ffffff');
-    }
-    for (let i = 0; i < this.swordBlood; i++) { const t = 0.5 + i * 0.1, q = { x: J.wh.x + (J.tip.x - J.wh.x) * t, y: J.wh.y + (J.tip.y - J.wh.y) * t }; P(q.x, q.y, i % 2 ? '#7a0f0f' : '#b3201c'); if (i > 1) P(q.x + n.x, q.y + n.y, '#5e0a0a'); }
-    // ---- el (yumruk)
-    dot(g, J.wh.x, J.wh.y, 5, OUT); dot(g, J.wh.x, J.wh.y, 3, C.skin); P(J.wh.x - 1, J.wh.y - 1, C.skinL);
   }
 
+  drawWeapon(g, wh, md, tip, C) {
+    const P = (x, y, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), 1, 1); };
+    const d = { x: md.x - wh.x, y: md.y - wh.y }, dl = Math.hypot(d.x, d.y) || 1; d.x /= dl; d.y /= dl;
+    const n = { x: -d.y, y: d.x };
+    limb(g, { x: wh.x - d.x * 3, y: wh.y - d.y * 3 }, wh, 2, C.hilt);
+    dot(g, wh.x - d.x * 4, wh.y - d.y * 4, 3, C.belt);
+    seg(g, { x: wh.x + d.x + n.x * 2.5, y: wh.y + d.y + n.y * 2.5 }, { x: wh.x + d.x - n.x * 2.5, y: wh.y + d.y - n.y * 2.5 }, 2, OUT);
+    seg(g, { x: wh.x + d.x + n.x * 2, y: wh.y + d.y + n.y * 2 }, { x: wh.x + d.x - n.x * 2, y: wh.y + d.y - n.y * 2 }, 1, C.belt);
+    const b0 = { x: wh.x + d.x * 2, y: wh.y + d.y * 2 };
+    if (this.weapon === 'sica') {
+      limb(g, b0, md, 2, C.blade); limb(g, md, tip, 2, C.blade); seg(g, md, tip, 1, C.blade);
+      seg(g, b0, md, 1, '#ffffff'); seg(g, { x: b0.x + n.x, y: b0.y + n.y }, { x: md.x + n.x, y: md.y + n.y }, 1, C.bladeD);
+    } else {
+      limb(g, b0, tip, 3, C.blade);
+      seg(g, { x: b0.x + n.x, y: b0.y + n.y }, { x: tip.x + n.x * 0.5, y: tip.y + n.y * 0.5 }, 1, C.bladeD);
+      seg(g, { x: b0.x + d.x * 2, y: b0.y + d.y * 2 }, { x: tip.x - d.x * 2, y: tip.y - d.y * 2 }, 1, '#ffffff');
+      P(tip.x, tip.y, '#ffffff');
+    }
+    for (let i = 0; i < this.swordBlood; i++) { const t = 0.45 + i * 0.09, q = { x: wh.x + (tip.x - wh.x) * t, y: wh.y + (tip.y - wh.y) * t }; P(q.x, q.y, i % 2 ? '#7a0f0f' : '#b3201c'); if (i > 1) P(q.x + n.x, q.y + n.y, '#5e0a0a'); }
+  }
+
+  // savurma izi: kılıcın taradığı alan dolu bir yay (smear kareleri)
   drawTrail() {
     const tr = this.trail; if (tr.length < 2) return;
-    const cols = ['#8a96a0', '#b9c4cc', '#dfe6ea', '#ffffff', '#ffffff', '#ffffff'];
+    const heavy = this.atk && this.atk.k === 'heavy';
+    const cols = heavy ? ['#a8786a', '#d8b8a8', '#f4e4d8', '#ffffff'] : ['#8a9aa6', '#c4d0d8', '#e8f0f4', '#ffffff'];
     for (let i = 1; i < tr.length; i++) {
-      if (Math.hypot(tr[i].x - tr[i - 1].x, tr[i].y - tr[i - 1].y) > 24) continue;
-      const c = cols[Math.min(cols.length - 1, i + (6 - tr.length))];
-      seg(ctx, tr[i - 1], tr[i], i === tr.length - 1 ? 2 : 1, c);
-      seg(ctx, tr[i - 1].m, tr[i - 1], 1, i > tr.length - 3 ? '#e8eef2' : '#9aa6ae');
+      const a = tr[i - 1], b = tr[i];
+      if (Math.hypot(b.x - a.x, b.y - a.y) > 30) continue;
+      const age = tr.length - 1 - i, c = cols[Math.max(0, cols.length - 1 - age)];
+      ctx.globalAlpha = Math.max(0.25, 1 - age * 0.22);
+      poly(ctx, [a.m, a, b, b.m], c);
+      seg(ctx, a, b, i === tr.length - 1 ? 2 : 1, '#ffffff');
     }
+    ctx.globalAlpha = 1;
   }
+
   drawShadow() {
     let cx = this.x, w = 24;
     if (this.dead) { const J = this.joints(); cx = (J.hip.x + J.head.x) / 2; w = 24 + Math.abs(Math.sin(this.rot)) * 28; }
@@ -824,6 +886,7 @@ function updateParts() {
       p.ph += 0.08; p.x += p.vx + Math.sin(p.ph) * 0.5; p.y += p.vy;
       if (p.y >= p.floor) { stamp(p.x, p.floor, p.c, 2); parts.splice(i, 1); continue; }
     }
+    else if (p.t === 'm') { p.x += p.vx; p.y += p.vy; p.vx *= 0.86; p.vy = p.vy * 0.86 + 0.06; }
     else if (p.t === 'e') { p.x += p.vx; p.y += p.vy; p.vy *= 0.97; }
     else if (p.t === 'k') { p.x += p.vx; p.y += p.vy; }
     else if (p.t === 'w') { p.x += p.vx; p.y += Math.sin(p.x * 0.1) * 0.1; }
@@ -847,6 +910,7 @@ function drawParts(fire) {
     else if (p.t === 'd') { ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life / 20); ctx.fillRect(R(p.x), R(p.y), 1, 1); ctx.globalAlpha = 1; }
     else if (p.t === 'e') { const k = p.life / p.max; ctx.fillStyle = k > 0.7 ? '#fff2b0' : k > 0.45 ? '#ffc040' : k > 0.25 ? '#f06a20' : '#a8301a'; ctx.fillRect(R(p.x), R(p.y), k > 0.5 ? 2 : 1, k > 0.5 ? 2 : 1); }
     else if (p.t === 'k') { ctx.globalAlpha = 0.25 * p.life / 80; ctx.fillStyle = '#6a5a52'; ctx.fillRect(R(p.x), R(p.y), 2, 2); ctx.globalAlpha = 1; }
+    else if (p.t === 'm') { ctx.globalAlpha = Math.min(1, p.life / 8); ctx.fillStyle = p.c; ctx.fillRect(R(p.x), R(p.y), 1, 1); ctx.globalAlpha = 1; }
     else if (p.t === 'f') { ctx.fillStyle = p.c; ctx.fillRect(R(p.x), R(p.y), Math.sin(p.ph) > 0 ? 2 : 1, 1); }
     else if (p.t === 'w') { ctx.globalAlpha = 0.6; ctx.fillStyle = p.c; ctx.fillRect(R(p.x), R(p.y), 3, 1); ctx.globalAlpha = 1; }
     else { ctx.fillStyle = p.c; ctx.fillRect(R(p.x), R(p.y), p.sz, p.sz); if (Math.abs(p.vy) > 2) ctx.fillRect(R(p.x), R(p.y - Math.sign(p.vy)), 1, 1); }
@@ -856,6 +920,225 @@ function drawParts(fire) {
 // ============================================================
 //  Oyun akışı
 // ============================================================
+// ============================================================
+//  Kesme hissi: kesik çizgisi, yönlü kan türleri, fışkırma kaynakları, kopan parçalar
+// ============================================================
+const slashes = [], emitters = [], props = [];
+// kesik: vuruş noktasından kılıcın gittiği yöne bembeyaz bir çizgi çakar, sonra kırmızıya döner ve incelir
+function slashMark(x, y, dx, dy, heavy) {
+  const n = Math.hypot(dx, dy) || 1;
+  slashes.push({ x, y, dx: dx / n, dy: dy / n, len: heavy ? rnd(30, 40) : rnd(20, 28), life: heavy ? 14 : 10, max: heavy ? 14 : 10, heavy });
+}
+function drawSlashes() {
+  for (const s of slashes) {
+    const k = s.life / s.max, grow = Math.min(1, (1 - k) * 4 + 0.35), L = s.len * grow / 2;
+    const a = { x: s.x - s.dx * L, y: s.y - s.dy * L }, b = { x: s.x + s.dx * L, y: s.y + s.dy * L };
+    if (k > 0.55) { seg(ctx, a, b, s.heavy ? 4 : 3, '#ff4a3a'); seg(ctx, a, b, s.heavy ? 2 : 1, '#ffffff'); }
+    else if (k > 0.25) { seg(ctx, a, b, 2, '#c42a22'); seg(ctx, { x: (a.x + s.x) / 2, y: (a.y + s.y) / 2 }, { x: (b.x + s.x) / 2, y: (b.y + s.y) / 2 }, 1, '#ffd0c0'); }
+    else seg(ctx, { x: (a.x + s.x) / 2, y: (a.y + s.y) / 2 }, { x: (b.x + s.x) / 2, y: (b.y + s.y) / 2 }, 1, '#8f1414');
+  }
+}
+// kan: kılıcın hareket yönüne göre farklı biçimlerde sıçrar; her vuruşta rastgele bir karışım
+function drop(x, y, vx, vy, sz = 1, life = 240, c = pick(BLOODC)) { parts.push({ t: 'b', x, y, vx, vy, c, sz, floor: GROUND + rnd(-8, 16), life }); }
+function bloodSpray(x, y, dx, dy, heavy) {
+  const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+  const ang = Math.atan2(dy, dx), kinds = heavy ? ['arc', 'gush', 'chunks', 'mist', 'ribbon'] : ['arc', 'mist', 'ribbon', 'arc', 'chunks'];
+  const pickN = heavy ? 3 : 2, used = new Set();
+  while (used.size < pickN) used.add(pick(kinds));
+  for (const k of used) {
+    if (k === 'arc') for (let i = 0; i < (heavy ? 30 : 16); i++) { const a = ang + rnd(-0.6, 0.6), s = rnd(1.2, heavy ? 4.6 : 3.6); drop(x, y, Math.cos(a) * s, Math.sin(a) * s - rnd(0.5, 1.6), Math.random() < 0.3 ? 2 : 1); }
+    if (k === 'mist') for (let i = 0; i < (heavy ? 40 : 24); i++) { const a = ang + rnd(-1, 1), s = rnd(2, 5.5); parts.push({ t: 'm', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.5, life: R(rnd(8, 16)), c: pick(['#d22a24', '#f05a4a', '#b3201c']) }); }
+    if (k === 'chunks') for (let i = 0; i < (heavy ? 8 : 4); i++) { const a = ang + rnd(-0.4, 0.4), s = rnd(1, 2.6); drop(x, y, Math.cos(a) * s, Math.sin(a) * s - rnd(1, 2.5), 3, 260, pick(['#6e0c0c', '#8f1414'])); }
+    if (k === 'ribbon') { // ince, kesik yönünde uzun bir kan şeridi
+      for (let i = 0; i < 14; i++) { const s = 1 + i * 0.25; drop(x + dx * i * 0.6, y + dy * i * 0.6, dx * s + rnd(-0.2, 0.2), dy * s - 0.8 + rnd(-0.2, 0.2), 1); }
+    }
+    if (k === 'gush') emitters.push({ x, y, dx, dy, t: 0, max: 14, rate: 4, spd: 3.2, spread: 0.25 });
+  }
+  // geri sıçrama
+  for (let i = 0; i < (heavy ? 8 : 4); i++) { const a = ang + Math.PI + rnd(-0.5, 0.5), s = rnd(0.6, 1.8); drop(x, y, Math.cos(a) * s, Math.sin(a) * s - 1, 1); }
+}
+// fışkırma kaynağı (atardamar): bir eklemi takip eder, kalp atışıyla nabız gibi atar
+function fountain(owner, joint, dx, dy, frames, power) {
+  emitters.push({ owner, joint, dx, dy, t: 0, max: frames, rate: 3, spd: power, spread: 0.18, pulse: true });
+}
+function updateGore() {
+  for (let i = slashes.length - 1; i >= 0; i--) if (--slashes[i].life <= 0) slashes.splice(i, 1);
+  for (let i = emitters.length - 1; i >= 0; i--) {
+    const e = emitters[i]; e.t++;
+    let x = e.x, y = e.y;
+    if (e.owner) { const J = e.owner.joints(); const q = J[e.joint]; x = q.x; y = q.y; if (e.joint === 'neck') { x += J.u.x * 1; y += J.u.y * 1; } }
+    const beat = e.pulse ? Math.max(0, Math.sin(e.t * 0.32)) ** 3 : 1, fade = 1 - e.t / e.max;
+    const n = R(e.rate * (e.pulse ? beat * 1.6 : 1));
+    for (let j = 0; j < n; j++) {
+      const a = Math.atan2(e.dy, e.dx) + rnd(-e.spread, e.spread), s = e.spd * (0.6 + beat * 0.6) * (0.4 + fade * 0.6) * rnd(0.8, 1.1);
+      drop(x, y, Math.cos(a) * s, Math.sin(a) * s, Math.random() < 0.25 ? 2 : 1);
+    }
+    if (e.t >= e.max) emitters.splice(i, 1);
+  }
+  for (let i = props.length - 1; i >= 0; i--) {
+    const p = props[i];
+    if (!p.rest) {
+      p.vy += 0.2; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      if (p.kind === 'head' && Math.random() < 0.6) drop(p.x, p.y, rnd(-0.3, 0.3), rnd(-0.3, 0.6), 1);
+      if (p.y >= p.floor) {
+        p.y = p.floor;
+        if (Math.abs(p.vy) > 1.2) { p.vy *= -0.38; p.vx *= 0.6; p.va *= 0.5; dust(p.x, 4); SFX.play(p.kind === 'head' ? 'fall' : 'clash', { vol: 0.4, rate: p.kind === 'head' ? 1.5 : 0.7 }); if (p.kind === 'head') { for (let k = 0; k < 6; k++) stamp(p.x + rnd(-3, 3), p.floor + rnd(-1, 2), pick(BLOODC), 2); } }
+        else { p.rest = true; p.vx = 0; p.va = 0; if (p.kind !== 'head') p.a = Math.round(p.a / Math.PI) * Math.PI; }
+      }
+      if (p.rest === false && p.kind === 'head' && Math.abs(p.vy) < 1.2 && p.y >= p.floor - 0.5) { p.vx *= 0.9; p.x += p.vx; p.a += p.vx * 0.25; }
+    }
+  }
+}
+function drawProps() {
+  for (const p of props) {
+    const c = Math.cos(p.a), s = Math.sin(p.a);
+    if (p.kind === 'head') {
+      const fw = { x: c * p.face, y: s * p.face }, u = { x: s, y: -c };
+      p.owner.drawHelmet(ctx, { x: p.x, y: p.y }, fw, u, p.owner.pal, 0, false);
+      // boyun kesiti
+      const nk = { x: p.x - u.x * 6, y: p.y - u.y * 6 }; dot(ctx, nk.x, nk.y, 4, '#7a0f0f'); dot(ctx, nk.x, nk.y, 2, '#d22a24');
+    } else if (p.kind === 'helmet') {
+      const fw = { x: c * p.face, y: s * p.face }, u = { x: s, y: -c };
+      p.owner.drawHelmet(ctx, { x: p.x, y: p.y }, fw, u, p.owner.pal, 0, false);
+    } else if (p.kind === 'sword') {
+      const d = { x: c, y: s }, wh = { x: p.x - d.x * 6, y: p.y - d.y * 6 };
+      p.owner.drawWeapon(ctx, wh, { x: wh.x + d.x * 9, y: wh.y + d.y * 9 }, { x: wh.x + d.x * (p.owner.weapon === 'sica' ? 15 : 16), y: wh.y + d.y * (p.owner.weapon === 'sica' ? 12 : 16) }, p.owner.pal);
+    } else if (p.kind === 'shield') {
+      const sf = { x: s, y: -c }, su = { x: c, y: s }, scut = p.owner.shieldType === 'scutum';
+      p.owner.drawShield(ctx, { x: p.x, y: p.y }, sf, su, p.owner.pal, scut, scut ? 13 : 8, scut ? 3.5 : 3);
+    }
+  }
+}
+function dropGear(F) {
+  const J = F.joints();
+  if (!F.noWeapon) { F.noWeapon = true; props.push({ kind: 'sword', owner: F, x: J.wh.x, y: J.wh.y, vx: -F.face * rnd(0.6, 1.6), vy: -rnd(1.5, 3), a: rnd(0, 6), va: rnd(-0.3, 0.3), floor: GROUND + rnd(2, 8), face: F.face }); }
+  if (!F.noShield) { F.noShield = true; props.push({ kind: 'shield', owner: F, x: J.sha.x, y: J.sha.y, vx: -F.face * rnd(0.3, 1.2), vy: -rnd(1, 2), a: 0.2, va: rnd(-0.15, 0.15), floor: GROUND + rnd(-2, 4), face: F.face }); }
+}
+
+// ============================================================
+//  İnfazlar: maçı bitiren darbeden sonra rastgele bir bitiriş hareketi
+//  Her biri kare kare bir zaman çizelgesi: kazananın pozu, kaybedenin pozu, olaylar
+// ============================================================
+const FP = {
+  kneel:   P(28, 10, 8, 5, 0, 20, -12, -96, 88, 2, 0),
+  kneelUp: P(-10, 60, 120, 40, 90, 30, -12, -96, 88, 2, 0),     // yukarı bakar, eller açık
+  behW:    P(-10, 30, 70, -70, -100, -88, -30, -12, 26, 6, 3),  // kılıç geride, yatay
+  behA:    P(22, 10, 30, 95, 100, 94, -40, -18, 40, 14, 4),     // yatay savuruş boyun hizasında
+  behF:    P(26, 5, 20, 125, 150, 150, -42, -20, 42, 16, 4),    // savuruşun devamı
+  impW:    P(-10, 40, 80, -55, 55, 80, -30, -12, 28, 8, 3),
+  impA:    P(30, 15, 40, 70, 72, 72, -44, -22, 46, 18, 6),      // öne-aşağı saplama
+  impHold: P(26, 15, 40, 72, 74, 74, -44, -22, 46, 18, 6),
+  impPull: P(-6, 35, 70, -30, 60, 85, -30, -12, 30, 8, 3),
+  impaled: P(-8, 70, 55, 60, 50, 20, -12, -96, 88, 2, -1),       // bıçağa uzanan eller
+  cleaveW: P(-16, 25, 55, 170, 195, 225, -16, -6, 30, 8, 4),
+  cleaveA: P(34, 5, 15, 58, 35, 20, -46, -24, 46, 24, 7),
+  bash:    P(26, 95, 95, -20, 30, 110, -44, -20, 42, 14, 4),
+  pinW:    P(4, 30, 60, 165, 175, 2, -22, -8, 24, 8, 2),         // kılıç ucu aşağı, baş üstünde
+  pinA:    P(42, 20, 40, 75, 20, 0, -30, -40, 50, 30, 10),       // aşağı saplama
+  salute:  P(-6, 30, 70, 170, 178, 178, -18, -6, 22, 6, 0),
+};
+const FINISHERS = {
+  // KAFA KESME: yatay savuruş, kafa uçar, boyundan kan fışkırır
+  behead: { name: 'DECAPITATED!', dist: 34, steps: [
+    [0, 'behW', 0.14], [34, 'behA', 0.75, (w, l) => {
+      const J = l.joints();
+      l.headless = true; game.slow(0.22, 70); game.feedback(1, msF(150), w.face, [w]); game.flash = 0.55; game.zoomPunch = 0.25;
+      props.push({ kind: 'head', owner: l, x: J.head.x, y: J.head.y, vx: w.face * rnd(1.6, 2.6), vy: -rnd(2.8, 3.6), a: 0, va: w.face * rnd(0.12, 0.22), floor: GROUND - 3, face: l.face });
+      slashMark(J.neck.x, J.neck.y - 2, w.face, -0.1, true); bloodSpray(J.neck.x, J.neck.y, w.face, -0.4, true);
+      fountain(l, 'neck', w.face * 0.25, -1, 150, 3.4);
+      fxWorld.spawn(FX.critHit, { x: J.neck.x, y: GROUND, height: GROUND - J.neck.y, palette: PAL.blood, flip: w.face < 0, seed: 21 });
+      SFX.flesh(true); SFX.play('crit', { vol: 1, rate: 0.8 }); SFX.ko(); SFX.crowdBig();
+    }], [42, 'behF', 0.3], [96, null, 0, (w, l) => { l.fallDir = 1; l.set('dead'); l.dead = true; }], [150, 'salute', 0.1]
+  ] },
+  // SAPLAMA: dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
+  impale: { name: 'IMPALED!', dist: 24, steps: [
+    [0, 'impW', 0.15], [30, 'impA', 0.8, (w, l) => {
+      const J = w.joints(), lJ = l.joints();
+      game.slow(0.25, 60); game.feedback(0.95, msF(140), w.face, [w, l]); game.flash = 0.4; game.zoomPunch = 0.2;
+      l.finPose = FP.impaled; l.finK = 0.35; l.set('fin');
+      const ent = { x: lJ.neck.x * 0.6 + lJ.hip.x * 0.4, y: lJ.neck.y * 0.6 + lJ.hip.y * 0.4 };
+      slashMark(ent.x, ent.y, w.face, 0.3, true); bloodSpray(ent.x, ent.y, -w.face, -0.6, true);
+      bloodSpray(J.tip.x, J.tip.y, w.face, 0.2, true); fountain(w, 'tip', w.face * 0.3, 0.6, 60, 1.4);
+      w.swordBlood = 5; fxWorld.spawn(FX.critHit, { x: ent.x, y: GROUND, height: GROUND - ent.y, palette: PAL.blood, flip: w.face < 0, seed: 33 });
+      SFX.flesh(true); SFX.play('cut', { vol: 1, rate: 0.7 }); SFX.ko(); SFX.crowdBig();
+    }], [34, 'impHold', 0.2], [88, 'impPull', 0.22, (w, l) => {
+      const J = w.joints(); bloodSpray(J.tip.x, J.tip.y, -w.face, -0.5, false); SFX.play('cut', { vol: 0.8, rate: 1.2 });
+      fountain(l, 'neck', -w.face * 0.6, -0.5, 70, 2.2);
+    }], [100, null, 0, (w, l) => { l.fallDir = 1; l.set('dead'); l.dead = true; }], [160, 'salute', 0.1]
+  ] },
+  // KAFA YARMA: baş üstünden inen darbe, kask uçar
+  cleave: { name: 'SKULL SPLIT!', dist: 27, steps: [
+    [0, 'cleaveW', 0.12], [36, 'cleaveA', 0.8, (w, l) => {
+      const J = l.joints();
+      game.slow(0.25, 60); game.feedback(1, msF(160), w.face, [w]); game.flash = 0.6; game.zoomPunch = 0.3;
+      l.helmetless = true;
+      props.push({ kind: 'helmet', owner: l, x: J.head.x, y: J.head.y - 4, vx: -w.face * rnd(1.5, 2.5), vy: -rnd(3.5, 4.5), a: 0, va: -w.face * 0.3, floor: GROUND - 2, face: l.face });
+      slashMark(J.head.x, J.head.y, w.face * 0.3, 1, true); bloodSpray(J.head.x, J.head.y - 3, -w.face * 0.4, -1, true);
+      fountain(l, 'head', -w.face * 0.2, -1, 90, 2.6);
+      fxWorld.spawn(FX.critHit, { x: J.head.x, y: GROUND, height: GROUND - J.head.y, palette: PAL.blood, angle: w.face * 1.2, seed: 9 });
+      SFX.clang(true); SFX.flesh(true); SFX.ko(); SFX.crowdBig();
+      l.fallDir = -1; l.set('dead'); l.dead = true; l.rotV = -0.01;
+    }], [120, 'salute', 0.1]
+  ] },
+  // ÇİVİLEME: kalkanla sırt üstü yere serer, kılıcı yukarıdan göğsüne saplar
+  pin: { name: 'PINNED!', dist: 22, steps: [
+    [0, 'bash', 0.5], [8, 'bash', 0.5, (w, l) => {
+      game.feedback(0.7, msF(90), w.face, [w, l]); SFX.clang(true); SFX.play('block', { vol: 1, rate: 0.8 });
+      l.fallDir = -1; l.set('dead'); l.dead = true; l.vx = w.face * 2.5;
+      fxWorld.spawn(FX.parry, { x: l.x - w.face * 6, y: GROUND, height: 30, seed: 5, flip: w.face < 0 });
+    }], [60, 'idle', 0.2, (w, l) => { w.walkTo = () => { const J = l.joints(); return (J.hip.x + J.neck.x) / 2 - w.face * 12; }; }],
+    [100, 'pinW', 0.16, (w) => { w.walkTo = null; }], [128, 'pinA', 0.85, (w, l) => {
+      const J = l.joints(), c = { x: (J.hip.x + J.neck.x) / 2, y: (J.hip.y + J.neck.y) / 2 };
+      game.slow(0.25, 60); game.feedback(1, msF(150), 0, [w]); game.flash = 0.45; game.zoomPunch = 0.25;
+      slashMark(c.x, c.y - 4, 0.1, 1, true); bloodSpray(c.x, c.y - 2, 0, -1, true);
+      emitters.push({ x: c.x, y: c.y - 2, dx: 0, dy: -1, t: 0, max: 110, rate: 3, spd: 3, spread: 0.2, pulse: true });
+      w.swordBlood = 5; fxWorld.spawn(FX.critHit, { x: c.x, y: GROUND, height: 6, palette: PAL.blood, angle: -1.57, seed: 13 });
+      SFX.flesh(true); SFX.play('crit', { vol: 1, rate: 0.75 }); SFX.ko(); SFX.crowdBig();
+    }], [200, 'salute', 0.1]
+  ] }
+};
+function startFinisher(winner, loser) {
+  const type = game.forceFin || pick(Object.keys(FINISHERS)), F = FINISHERS[type];
+  game.fin = { type, F, w: winner, l: loser, t: 0, step: 0, phase: 'kneel' };
+  game.state = 'finish'; game.timer = 0; game.excite = 1;
+  loser.set('fin'); loser.finPose = FP.kneel; loser.finK = 0.1; loser.vx = winner.face * 1.5;
+  winner.set('fin'); winner.finPose = POSES.idle; winner.finK = 0.2;
+  dropGear(loser);
+  SFX.crowdBig(); SFX.music(false);
+  setTimeout(() => SFX.play('crowdCheer', { vol: 0.8, rate: 0.85 }), 900);
+}
+function updateFinisher() {
+  const fn = game.fin, w = fn.w, l = fn.l, F = fn.F;
+  fn.t++;
+  if (fn.phase === 'kneel') {
+    if (fn.t === 60) { l.finPose = FP.kneelUp; l.finK = 0.06; }
+    // kazanan infaz mesafesine yürür
+    const tx = l.x - w.face * F.dist;
+    if (fn.t > 50) {
+      const d = tx - w.x;
+      if (Math.abs(d) > 1) { w.x += Math.sign(d) * Math.min(Math.abs(d), 0.9); w.walkAmp = Math.min(1, w.walkAmp + 0.2); w.walkPh += 0.2 * Math.sign(d) * w.face; }
+      else if (fn.t > 110) { fn.phase = 'exec'; fn.t = 0; l.finPose = FP.kneel; l.finK = 0.15; }
+    }
+    return;
+  }
+  if (fn.phase === 'exec') {
+    while (fn.step < F.steps.length && fn.t >= F.steps[fn.step][0]) {
+      const [, pose, k, ev] = F.steps[fn.step];
+      if (pose) { w.finPose = pose === 'idle' ? POSES.idle : FP[pose]; w.finK = k; if (w.state !== 'fin') w.set('fin'); }
+      if (ev) ev(w, l);
+      fn.step++;
+    }
+    if (w.walkTo) { const tx = w.walkTo(), d = tx - w.x; if (Math.abs(d) > 1) { w.x += Math.sign(d) * 0.8; w.walkAmp = 1; w.walkPh += 0.2 * Math.sign(d) * w.face; } }
+    if (fn.step >= F.steps.length && fn.t > F.steps[F.steps.length - 1][0] + 30 && fn.phase !== 'done') { fn.phase = 'done'; fn.t = 0; popup(F.name, (w.x + l.x) / 2, GROUND - 78, '#ff5a3c'); }
+    return;
+  }
+  if (fn.phase === 'done' && fn.t === 60) { petals(game.cam, 90); SFX.crowdBig(); }
+  if (fn.phase === 'done' && fn.t > 170) {
+    game.wins[w === player ? 0 : 1]++; game.state = 'end'; game.timer = 0; game.wave = 1; SFX.gong();
+    if (w !== player) SFX.boo();
+  }
+}
+
 const keys = {}, pressed = {};
 addEventListener('keydown', e => {
   if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
@@ -871,23 +1154,31 @@ const ai = new AI();
 
 const game = {
   state: 'title', tick: 0, timer: 0, round: 1, wins: [0, 0], hitstop: 0, shake: 0, timeScale: 1, excite: 0, pools: [], winner: null,
-  cam: 0, camT: 0, lb: 22, music: false, trauma: 0, kick: 0, flash: 0, frozen: 0, frozenWho: [], wave: 0,
+  cam: 0, camT: 0, lb: 22, music: false, slowT: 0, zoom: 1, zoomPunch: 0, fin: null,
+  slow(s, n) { this.timeScale = s; this.slowT = n; }, trauma: 0, kick: 0, flash: 0, frozen: 0, frozenWho: [], wave: 0,
   // opengame game-feel: tek feedback(tier) noktası — kamera travması (sarsıntı = travma²), yönlü tepme, aktöre özel donma
   feedback(trauma, stopFrames = 0, dir = 0, who = null) {
     this.trauma = Math.min(1, this.trauma + trauma * TUNE.shakeScale * 0.8);
     this.kick += dir * TUNE.kick * trauma;
     if (stopFrames > 0) { this.frozen = Math.max(this.frozen, stopFrames); this.frozenWho = who || [player, enemy]; }
   },
-  newMatch() { this.round = 1; this.wins = [0, 0]; dcx.clearRect(0, 0, WW, H); this.pools = []; player.swordBlood = enemy.swordBlood = 0; this.newRound(); },
+  newMatch() { this.round = 1; this.wins = [0, 0]; dcx.clearRect(0, 0, WW, H); props.length = 0; this.pools = []; player.swordBlood = enemy.swordBlood = 0; this.newRound(); },
   newRound() {
-    player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0;
+    player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0; emitters.length = 0; slashes.length = 0; props.length = 0; this.fin = null; SFX.music(true);
     this.state = 'intro'; this.timer = 0; this.timeScale = 1; this.wave = 0; SFX.horn(); fxWorld.list = fxWorld.list.filter(fx => fx.meta.loop);
     this.cam = this.round % 2 ? 0 : WW - W; // kamera arenayı tarayarak gelir
     if (!this.music) { this.music = true; SFX.music(true); }
   },
   ko(winner, loser, pt) {
-    loser.dead = true; loser.set('dead'); loser.vx = winner.face * 2.4;
-    blood(pt.x, pt.y, 80, winner.face, 4.5, 1.2);
+    const final = this.wins[winner === player ? 0 : 1] + 1 >= 2;
+    bloodSpray(pt.x, pt.y, winner.face, -0.3, true); bloodSpray(pt.x, pt.y, winner.face, 0.4, true);
+    if (final) {
+      // maçı bitiren darbe: diz çöktür ve infaz
+      this.feedback(1, msF(TUNE.hitstopKoMs), winner.face, [winner, loser]); this.flash = 0.5; this.excite = 1; this.slow(0.35, 50);
+      fxWorld.spawn(FX.critHit, { x: pt.x, y: GROUND, height: GROUND - pt.y, palette: PAL.blood, flip: winner.face < 0, seed: 7 });
+      SFX.ko(); startFinisher(winner, loser); return;
+    }
+    loser.dead = true; loser.set('dying'); loser.fallDir = pick([-1, 1]); loser.vx = winner.face * 2.4;
     this.state = 'ko'; this.timer = 0; this.timeScale = 0.35; this.winner = winner; this.excite = 1; this.wave = 1;
     this.feedback(1, msF(TUNE.hitstopKoMs), winner.face, [winner, loser]); this.flash = 0.5;
     fxWorld.spawn(FX.critHit, { x: pt.x, y: GROUND, height: GROUND - pt.y, palette: PAL.blood, flip: winner.face < 0, seed: 7 });
@@ -899,6 +1190,8 @@ const game = {
     if (this.state === 'title') { if (tap('Enter', 'Space', 'KeyJ')) { SFX.gate(); this.newMatch(); } this.idleAnim(); return; }
     if (tap('KeyR')) { this.newMatch(); return; }
     this.timer++;
+    if (this.slowT > 0) this.slowT--; else if (this.state !== 'ko' && this.timeScale < 1) this.timeScale = Math.min(1, this.timeScale + 0.03);
+    if (this.state === 'finish') { updateFinisher(); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.excite = Math.max(0.6, this.excite - 0.002); return; }
     if (this.state === 'intro' && this.timer > 150) { this.state = 'fight'; SFX.fight(); SFX.crowd(0.25); }
     if (this.state === 'ko') {
       if (this.timer > 60) this.timeScale = Math.min(1, this.timeScale + 0.02);
@@ -927,7 +1220,7 @@ const game = {
       const d = enemy.x - player.x, min = 19;
       if (Math.abs(d) < min) { const push = (min - Math.abs(d)) / 2 * (d >= 0 ? 1 : -1); player.x -= push; enemy.x += push; }
     }
-    updateParts();
+    updateParts(); updateGore();
     const danger = Math.min(player.hp, enemy.hp) < 35 ? 0.3 : 0;
     this.excite = Math.max(0, this.excite - 0.004);
     SFX.setIntensity(this.state === 'fight' ? Math.min(1, 0.35 + this.excite * 0.6 + danger) : this.excite);
@@ -938,10 +1231,11 @@ const game = {
     if (this.state === 'title') target = (WW - W) / 2 + Math.sin(this.tick * 0.004) * (WW - W) / 2;
     const k = this.state === 'intro' && this.timer < 110 ? 0.025 : this.state === 'title' ? 1 : 0.08;
     this.cam += (target - this.cam) * k;
+    const zT = this.state === 'finish' ? 1.7 + this.zoomPunch : 1; this.zoom += (zT - this.zoom) * (this.state === 'finish' ? 0.05 : 0.1); this.zoomPunch *= 0.9;
     const lbT = this.state === 'fight' ? 0 : this.state === 'title' ? 0 : 22;
     this.lb += (lbT - this.lb) * 0.08;
   },
-  idleAnim() { player.update({}, enemy); enemy.update({}, player); updateParts(); }
+  idleAnim() { player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); }
 };
 
 // ============================================================
@@ -998,8 +1292,10 @@ function render() {
   ctx.save(); ctx.translate(-R(cam), 0);
   player.drawShadow(); enemy.drawShadow();
   const order = player.dead ? [player, enemy] : enemy.dead ? [enemy, player] : (player.state === 'active' ? [enemy, player] : [player, enemy]);
-  for (const f of order) f.draw();
-  player.drawTrail(); enemy.drawTrail();
+  drawProps();
+  const fo = game.fin && game.fin.type === 'impale' ? [game.fin.l, game.fin.w] : order;
+  for (const f of fo) f.draw();
+  player.drawTrail(); enemy.drawTrail(); drawSlashes();
   drawParts(false);
   ctx.restore(); fxWorld.render(ctx, R(cam), 'front'); ctx.save(); ctx.translate(-R(cam), 0);
   for (const p of popups) text(p.s, p.x, p.y, 1, p.c, OUT, 'c');
@@ -1018,6 +1314,12 @@ function render() {
   ctx.restore();
   if (game.flash > 0.01) { ctx.fillStyle = '#fff6e0'; ctx.globalAlpha = game.flash; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; game.flash *= 0.6; }
 
+  // infaz yakın çekimi: tam sayı olmayan ölçekte de en yakın komşu (pixel bozulmasın)
+  if (game.zoom > 1.01) {
+    zg.drawImage(cv, 0, 0); const z = game.zoom, vw = W / z, vh = H / z;
+    const fx = (game.fin ? (game.fin.w.x + game.fin.l.x) / 2 : (player.x + enemy.x) / 2) - game.cam, fy = GROUND - 34;
+    ctx.drawImage(zc, clamp(fx - vw / 2, 0, W - vw), clamp(fy - vh * 0.55, 0, H - vh), vw, vh, 0, 0, W, H);
+  }
   // sinematik bantlar
   const lb = R(game.lb);
   if (lb > 0) { ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, W, lb); ctx.fillRect(0, H - lb, W, lb); }
@@ -1029,6 +1331,7 @@ function render() {
     if ((game.tick >> 5) % 2) text('ENTER ILE BASLA', W / 2, 180, 2, '#ffffff', OUT, 'c');
     return;
   }
+  if (game.state === 'finish') { const fn = game.fin; if (fn.phase === 'kneel' && fn.t > 20 && fn.t < 120) { text('IUGULA!', W / 2, 60, 5, '#e23a2a', '#2a0808', 'c'); text('IMPARATOR BASPARMAGINI ASAGI INDIRDI', W / 2, 98, 1, '#f3e2b0', OUT, 'c'); } return; }
   if (game.state !== 'intro' || game.timer > 110) drawHUD();
   if (game.state === 'intro') {
     if (game.timer < 110) { text('ROUND ' + game.round, W / 2, 96, 4, '#f3e2b0', '#4a1a12', 'c'); text(['ILK KAN', 'IKINCI TUR', 'SON TUR'][game.round - 1] || '', W / 2, 126, 1, '#e0b04e', OUT, 'c'); }
@@ -1046,6 +1349,7 @@ function render() {
   }
 }
 let WARM;
+const [zc, zg] = mkCanvas(W, H);
 
 // ============================================================
 //  Döngü (sabit 60 adım/sn)
@@ -1088,5 +1392,5 @@ window.__omGame = {
     return r;
   }
 };
-window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE };
+window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, FINISHERS };
 

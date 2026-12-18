@@ -1,0 +1,16 @@
+{
+ "file": "amb_stadium.wav",
+ "sha256": "0806fe7eafaa8542f888455a671a2a346d73d8660f954eb35a077d7156d25fec",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright scene",
+  "title": "",
+  "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+  "url": "https://github.com/m4bwav/sfxwright",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

@@ -1,0 +1,16 @@
+{
+ "file": "crowd_boo.mp3",
+ "sha256": "bf713e996b2479f258fe096ca7419946bf96bed8ccab59eb2ae94433cf2bc531",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright scene",
+  "title": "",
+  "author": "earshot (Leonxlnx) renders, layered with sfxwright scene",
+  "url": "https://github.com/m4bwav/sfxwright",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

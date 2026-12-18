@@ -18,6 +18,17 @@ python3 -m http.server 8000   # sonra http://localhost:8000
 | [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Oyun hissi kuralları `skills-v2/game/references/game-feel-craft.md`'den: travma tabanlı kamera sarsıntısı, aktöre özel vuruş donması (45–120 ms), donmada girdi tamponu, `tuning.json` ile canlı ayar. `window.__omGame` (getState / runSelfTests / sendAction / tuning) opengame playtest sözleşmesi. |
 | [WordPress/openverse](https://github.com/WordPress/openverse) | Henüz kullanılmadı: api.openverse.org bu geliştirme ortamının ağ izinlerinde kapalı. |
 
+## İnfazlar (maçı bitiren darbede rastgele)
+- **DECAPITATED!** — yatay savuruş, kafa uçar, boyundan nabız gibi kan fışkırır
+- **IMPALED!** — dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
+- **SKULL SPLIT!** — baş üstünden inen darbe, kask uçar
+- **PINNED!** — kalkanla yere serer, kılıcı yukarıdan göğsüne saplar
+
+Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!), kamera yakın çekime girer.
+
+## Kalabalık sesi
+`sfx/crowd_*.mp3` ve `sfx/amb_stadium.wav`: earshot kayıtlarının sfxwright `vary` ile 6'şar perde/ses varyantı, `scene` ile 30 kaynaklık stereo bir stadyum sahnesine (yankı süresi 2,4 s) yerleştirilip `level`/`loop`/`finish` ile hazırlandı.
+
 ## Kontroller
 A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
 
