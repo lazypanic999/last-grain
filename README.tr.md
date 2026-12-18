@@ -57,7 +57,7 @@ Ana menüde veya **Esc** ile duraklatınca **A/D** ya da **←/→** ile değiş
 Kolay'da ünlem rakibin saldırıya hazırlandığını gösterir. Rakip daha seyrek savunur, ıskaları daha az cezalandırır ve kolunu koparamaz. Çevre tehlikeleri tüm seviyelerde aynı hasarı verir.
 
 ## Kontroller
-A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
+A/D hareket · W zıpla · S eğil · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses. Bütün menüler yön tuşları ya da fareyle kullanılır.
 
 ## Dört Diyar Yolu
 
@@ -102,8 +102,14 @@ Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlend
 Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` seçili diyarı ve kampanya verisini sınar. Python Playwright ve Chrome kuruluysa `py tests/browser.py` geçici bir profilde on diyarı dolaşır, yirmi sınıfın J K zincirini, yeni bitirişleri ve atlı geçişi dener. Kampanya kontrolü her basamağın son darbesini doğrudan uygular ve sayfayı yenileyerek kaydı doğrular. Oynamak için bu test bağımlılıkları gerekmez.
 
 
-## Ares'in Kum Saati (hikâye modu)
-Savaş tanrısı Ares, ölüm anında yakalanmış savaşçı ruhlarını kanlı bir kum saatine hapsetti. Sen adı olmayan bir tanesin: her düelloda başka bir çağın, başka bir savaşçının bedenine girersin. On iki diyarı (haydut sokağı, Kolezyum, Attika, Nil, fiyort, 1985 Las Vegas boks ringi, Kyoto, bozkır, Edirne, Marienburg, turnuva, Olimpos) geçersen Zeus'la son düelloya çıkarsın.
+## Kariyer modu
+Kendi savaşçını yaratırsın: isim, köken (Roma, Yunan, Mısır, Kuzey, Japonya, Bozkır, Osmanlı, Germen), dövüş stili, ten, saç, sakal, renkler ve neden dövüştüğün (borç, intikam, şan, özgürlük). Tek kollu eski şampiyon Usta Varro seni sokak kavgalarından alır; her diyarda üç dövüş, yolda ezeli rakip Severus ve sonunda Olimpos oyunları.
+- Seviye ve yetenek ağacı: Güç, Çeviklik, Dayanıklılık, Teknik; 3, 6 ve 9. puanda yetenekler (Kasap, Kalkan Kıran, Son Nefes, Usta Zincir...).
+- Altın ve dükkân: silah (Paslı → Efsanevi), zırh, miğfer, kalkan. Patronlar daha iyi silah düşürür; her silah kendi dövüş tarzını getirir.
+- Ün, lakaplar ve kalıcı yara izleri.
+- Değişken hava (yağmur, fırtına, sis, kar, tipi, kum fırtınası) ve canlı haritalar (Kolezyumda kafesli aslanlar, sokakta köpek, fiyortta kurt ulumaları).
+
+## Eski hikâye modu notları
 - Her diyarda 6 kültüre özgü savaşçı, kendi silahları (trident, hasta, dane baltası, naginata, yari, nodachi, gürz, teber, kılıç, hopeş, keraunos...). Her el başka beden, başka silah.
 - Her düello öncesi iki savaşçının hayat kartı: doğum yılı ve yeri, ölüm yılı, yaşı ve ölüm sebebi.
 - Canlı seyirciler: dövüşü başlarıyla takip eder, sohbet eder, alkışlar, vuruşlara gecikmeli tepki verip ayağa fırlar; çağa göre şapka ve kıyafet.

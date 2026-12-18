@@ -1,21 +1,21 @@
 <h1 align="center">LAST GRAIN</h1>
-<p align="center"><b>The Hourglass of Ares</b><br>
-A pixel-art duel through twelve ages. Every round a new warrior, a new weapon, and a reason to fight.</p>
+<p align="center"><b>Until the last grain falls</b><br>
+A pixel-art duel through twelve ages. Create your fighter, rise from back-alley brawls to the Olympus Games.</p>
 
 <p align="center"><img src="docs/media/hero.gif" alt="LAST GRAIN gameplay: Colosseum, Kyoto, Las Vegas and Olympus" width="720"></p>
 
 <p align="center">
   <img alt="Realms" src="https://img.shields.io/badge/realms-12-c8a040">
   <img alt="Warriors" src="https://img.shields.io/badge/warrior%20types-76-b02a22">
-  <img alt="Duels" src="https://img.shields.io/badge/story%20duels-49-2a5a8a">
+  <img alt="Career" src="https://img.shields.io/badge/career%20fights-36-2a5a8a">
   <img alt="Languages" src="https://img.shields.io/badge/language-EN%20%7C%20TR-3a6a3a">
   <img alt="No build step" src="https://img.shields.io/badge/build-none%2C%20vanilla%20JS-555">
 </p>
 
-> Ares, god of war, was bored. Mortal wars were short, and the best warriors died young.
-> So he had an hourglass cast from blood-soaked sand, and every grain was a warrior's soul, caught at the moment of death.
+> Old Varro once fought in every arena in the world. He left his arm at the Olympus Games, and now he turns an hourglass with the hand he has left.
+> *Every fight lasts this long,* he says. *Stay on your feet until the last grain falls.*
 >
-> You are one of those grains. In every duel your soul enters another warrior's body. Each of them has a debt, an oath or someone to save, and they left that fight unfinished. **Now you finish it for them.**
+> You start as a nobody with a rusty blade and a reason: a debt, a brother to avenge, a name to make, or your freedom to buy. Somewhere ahead, a man in black armor called **Severus** is waiting.
 
 *Türkçe açıklama: [README.tr.md](README.tr.md). The game switches between English and Turkish with **G** on the title screen.*
 
@@ -67,6 +67,7 @@ python3 -m http.server 8765
 | Key | Action |
 |---|---|
 | A / D | Move |
+| W / S | Jump / crouch (crouching J cuts low, aerial J and K come down from above) |
 | J | Light attack (chain with J on the green window after a hit) |
 | K | Heavy attack |
 | I | Special move |
@@ -77,15 +78,18 @@ python3 -m http.server 8765
 | G | Language (title screen) |
 | M | Sound on/off |
 
-Arrow keys and Z / X / B / C / V also work.
+Arrow keys and Z / X / B / C / V also work. Every menu works with the arrow keys or the mouse.
 
 ## Modes
 
-- **Story: The Hourglass of Ares.** 49 duels across 12 realms. Before every duel you read why your body and your rival have to fight, and see their life cards: when and where they were born, and when and how they died. Ends with a duel against Zeus.
+- **Career.** Create your own fighter: name, origin (Rome, Greece, Egypt, the North, Japan, the steppe, the Ottomans, the Germanic lands), fighting style, skin, hair, beard, colors and the reason you fight. Start in the back alleys, fight three bouts in each of twelve realms, and meet your rival Severus on the way to the Olympus Games.
+  - **Progression.** Level up and spend points on Strength, Agility, Endurance and Technique, each with perks at 3, 6 and 9 (Butcher, Shield Breaker, Last Breath, Master Chain...).
+  - **Gear.** Buy weapons, armor, helmets and shields from the smith with the gold you earn. Bosses drop better weapons. Every weapon brings its own fighting style.
+  - **Fame and scars.** Earn nicknames from your record (Street Dog, Headhunter, Undefeated...). Losing can leave a scar on your face that stays for the whole career.
 - **Quick match.** Pick a realm. Every round brings two new warriors from that culture.
 - **Training.** A fixed target, input history and a timing meter.
 
-## Realms (in story order)
+## Realms
 
 | # | Realm | Era | Warriors |
 |---|---|---|---|
@@ -107,7 +111,8 @@ Arrow keys and Z / X / B / C / V also work.
 - **Weapon-family fighting styles.** Spear and shield, two-handed spear, polearm, short sword, curved sword, khopesh, mace and hammer, nodachi and the thunderbolt each have their own stance, guard, three light attacks and a heavy attack. Each culture adds its own posture and tempo, and every attack has high and low variants, so the same button never looks the same twice.
 - **Timing over spam.** Light attacks chain only inside a timing window after contact. Pressing early breaks the chain, repeating the same move weakens it, and stamina runs out.
 - **Weight.** Heavier weapons hit with longer hit-stop, stronger screen shake and blunt impact effects.
-- **Gore and the battlefield.** Arms can be severed mid-fight and the fighter continues one-handed. Braziers tip over and set fighters on fire, ice is slippery, lightning strikes, and every realm has its own finishers, from seppuku to a knockout count.
+- **Gore and the battlefield.** Hands, arms, legs and heads can come off mid-fight; a fighter keeps going one-handed or on one knee. Spears get a butt strike and a spinning sweep up close. Braziers tip over and set fighters on fire, ice is slippery, lightning strikes, and every realm has its own finishers, from seppuku to a knockout count.
+- **Changing weather and living maps.** Rain makes the ground slippery, storms bring lightning, snow and blizzards slow your stamina, fog and sandstorms close in, and the weather can turn mid-fight. Lions pace and roar in cages at the Colosseum, a stray dog wanders the alley, wolves howl over the fjord.
 - **Live crowds.** Every spectator has their own body, clothes and era-appropriate hat. They follow the fight with their heads, chat with neighbours, clap, and jump up a moment after a big hit.
 
 ## Built with these open-source projects

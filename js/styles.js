@@ -105,7 +105,9 @@ export function fightStyles({ Q, MA, MH }) {
     const c = CULTURE[realm] || { lean: 0, hy: 0, tempo: 1 }, st = style && S[style];
     const src = st ? { ...M, idle: st.idle, block: st.block, light: M.light.map((m, i) => ({ ...st.light[i], name: st.light[i].name })), heavy: { ...M.heavy, ...st.heavy } } : M;
     const t = m => vary({ ...m, w: tilt(m.w, c), a: tilt(m.a, c), f: tilt(m.f, c), wind: Math.max(3, Math.round(m.wind * c.tempo)) });
-    return { ...src, idle: tilt(src.idle, c), block: tilt(src.block, c), light: src.light.map(t), heavy: t(src.heavy), mass: st ? st.mass : M.mass || 1, style: style || 'base' };
+    const heavy = t(src.heavy);
+    if (style && style.startsWith('spear') && heavy.alts) heavy.alts = [...heavy.alts, { spin: true, act: 12, kb: 6.5, knock: true, tag: 'spin' }];
+    return { ...src, idle: tilt(src.idle, c), block: tilt(src.block, c), light: src.light.map(t), heavy, mass: st ? st.mass : M.mass || 1, style: style || 'base' };
   }
   return { STYLES: S, styleFor, flavor, vary };
 }

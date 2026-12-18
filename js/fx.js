@@ -21,7 +21,10 @@ import * as groundSlam from '../vendor/pixelfx/fx/impacts/ground-slam.js';
 
 import * as landing from '../vendor/pixelfx/fx/impacts/heavy-landing.js';
 import * as alert from '../vendor/pixelfx/fx/ui/exclamation.js';
-export const FX = { alert, landing, brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain, fireflies, burning, groundSlam };
+import * as fog from '../vendor/pixelfx/fx/weather/fog.js';
+import * as blizzard from '../vendor/pixelfx/fx/weather/blizzard.js';
+import * as leaves from '../vendor/pixelfx/fx/weather/falling-leaves.js';
+export const FX = { fog, blizzard, leaves, alert, landing, brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain, fireflies, burning, groundSlam };
 
 // Arena paletleri: efektlerin renklerini gün batımına ve kana göre ayarla
 export const PAL = {

@@ -6,7 +6,7 @@ const pick = a => a[(Math.random() * a.length) | 0];
 const FILES = {
   bugle: ['bugle'],
   ringbell: ['ringbell'], flashbulb: ['flashbulb'], ringwhistle: ['ringwhistle'], heaven: ['heaven'], olympus: ['olympus'],
-  hooves: ['hooves'],
+  hooves: ['hooves'], lionroar: ['lionroar'], wolfhowl: ['wolfhowl'], dogbark: ['dogbark'],
   zil: ['zil'],
   davul: ['davul'],
   steppe: ['steppe'],
@@ -67,7 +67,8 @@ export const SFX = (() => {
     }
     applyLoops();
   }
-  function applyLoops() { for (const k in loops) if (k !== 'burn') setLoop(k, loopMute ? 0 : (cfg.loops[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
+  let wx = {};
+  function applyLoops() { for (const k in loops) if (k !== 'burn') setLoop(k, loopMute ? 0 : Math.max(cfg.loops[k] || 0, wx[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
   function setLoop(k, v, tc = 0.4) { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, tc); }
   // tek atım: varyantlardan rastgele, hafif pitch/ses farkı (tekrar hissini kırar)
   function play(key, { vol = 1, rate = 1, jitter = 0.06, delay = 0, out = sfx, verbOnly = false } = {}) {
@@ -130,7 +131,8 @@ export const SFX = (() => {
     toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
     setIntensity(v) { intensity = v; if (!loopMute) setLoop('crowd', (cfg.loops.crowd || 0) * (0.9 + v * 1.1), 0.8); },
-    setLevel(c) { cfg = c; applyLoops(); },
+    setLevel(c) { cfg = c; wx = {}; applyLoops(); },
+    weather(o) { wx = o || {}; applyLoops(); },
     setBurn(v, i) { burnL[i] = v; const m = Math.max(burnL[0], burnL[1]); if (loops.burn && ac) loops.burn.gain.setTargetAtTime(loopMute || muted ? 0 : m * 0.6, ac.currentTime, 0.2); },
     setLoopMute(m) { loopMute = m; applyLoops(); },
     blip() { play('step', { vol: 0.3, rate: 2 }); },

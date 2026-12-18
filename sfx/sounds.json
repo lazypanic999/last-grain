@@ -3211,6 +3211,105 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "lionroar",
+   "event": "caged arena lion roaring",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "lionroar.mp3",
+     "sha256": "93bca90e9c841eff53962d0e5a3b4f90c3f457cd082cffffdee6ffdf0bcbde57",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "wolfhowl",
+   "event": "distant wolf howl at night",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "wolfhowl.mp3",
+     "sha256": "b57853288f895490eb89273899aca0994fb3d14e925efce16c7e027cb9fa00a1",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "dogbark",
+   "event": "stray dog barking in an alley",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "dogbark.mp3",
+     "sha256": "a59e040c6f1c7f4da53455248693808a25284d71907c359ada43b2d06215e4ef",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ],
+   "files": []
   }
  ]
 }

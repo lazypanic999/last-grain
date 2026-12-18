@@ -73,28 +73,28 @@
     },
     {
       "id": "gore",
-      "value": 1,
+      "value": 1.7,
       "min": 0,
       "max": 3,
       "label": "Kol kopma olasılığı çarpanı"
     },
     {
       "id": "linkStartMs",
-      "value": 70,
+      "value": 30,
       "min": 30,
       "max": 150,
       "label": "Temastan sonra zincir başlangıcı (ms)"
     },
     {
       "id": "linkEndMs",
-      "value": 250,
+      "value": 420,
       "min": 160,
       "max": 320,
       "label": "Zincir sonu (ms)"
     },
     {
       "id": "bufferMs",
-      "value": 70,
+      "value": 110,
       "min": 16,
       "max": 80,
       "label": "Girdi tamponu (ms)"

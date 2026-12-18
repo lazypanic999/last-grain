@@ -34,7 +34,7 @@ Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: 
 4. Commit yazarı: **Doğukan Sağlık**. Co-author satırı, "Generated with ..." gibi araç imzaları ekleme.
 
 ## Kontroller
-A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–9 ve 0. U diyar eylemi.
+A/D hareket, W zıpla, S eğil, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Space geri kaçış, Enter başla, M ses. Bölüm seçim ekranında 1–9 ve 0. U diyar eylemi.
 
 ## Kampanya ve antrenman
 - Y ile kampanya, T ile antrenman, Esc ile duraklat, H ile liste, Q ile çık.
@@ -46,7 +46,18 @@ A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Spac
 
 - Zorluk ana menüde ve duraklatmada A/D veya yön tuşlarıyla seçilir. js/main.js içindeki difficulties ve game.difficulty kullanılır. Kolay varsayılandır. arena.zorluk tercihi kampanya kaydından bağımsızdır. Yeni rakip saldırılarında damageScale çarpanını uygula.
 
-## Hikâye: Ares'in Kum Saati (js/legends.js)
+## Kariyer modu (js/career.js, js/ui.js)
+- Başlık ekranındaki ilk satır kariyerdir. Ares hikâyesi (Y) kaldırıldı; `beginRoad` kodu ve `STORY` testler için duruyor.
+- `career.js`: köken, dövüş stili, görünüm, motivasyon, eşyalar (TIERS/ARMORS/HELMS/SHIELDS), yetenekler (SKILLS, perk eşikleri 3/6/9), lakaplar, yara izleri, hikâye metinleri (`CH_TEXT`: Usta Varro, ezeli rakip Severus), kayıt `lastgrain.career.v1`, `settle()` dövüş sonucu.
+- `main.js` içinde: `careerSpec(c, realm)` karakterden dövüşçü kurar (silah → `WEAPON_BASE` hareket seti, `FS.flavor` köken duruşu, stat çarpanları, `perks` seti). Perkler `Fighter` içinde `this.perks?.has('...')` ile okunur. `LOOKS.custom` saç/sakal/yara çizer.
+- Durumlar: `create`, `camp`, `skills`, `shop`, `record` (MENU_STATES/CAMP_STATES). Kariyer dövüşü `game.mode = 'career'`, 3 dövüş/diyar, 4., 8. diyar sonu ve Olimpos finali Severus.
+- Menüler: `menu(id, rows, x, y, w, rh, opts)`; satır `{label, value?, change?, act?}`. Yön tuşları / WASD gezinti, Enter seçim, Esc geri; fare `ui.js` (`makeUI`). Yeni ekranda bu yardımcıyı kullan.
+
+## Hava ve canlı haritalar
+- `REALM_WX` diyar başına olası havalar, `WX` etkileri (`slip` kaygan zemin, `cold` yavaş nefes, `lightning`, `dark`). `rollWeather` her tur, `tickWeather` dövüş sırasında değiştirebilir. pixelfx: rain, snow, fog, blizzard, falling-leaves. `SFX.weather({rain, wind})` döngü seslerini açar.
+- `LIFE`: Kolezyumda kafesli aslanlar (lionroar), sokakta köpek (dogbark), Kuzeyde kurt (wolfhowl). Sesler earshot + sfxwright ile üretildi (ship CLEAR).
+
+## Hikâye: Ares'in Kum Saati (js/legends.js, artık menüde yok)
 - Kampanya (Y) bir hikâyedir: Ares her savaşçı ruhunu bir kum tanesine hapseder; oyuncunun ruhu her düelloda o çağın başka bir savaşçısının bedenine girer. Prolog, her diyarın giriş ve çıkış metni, Zeus finali ve epilog `STORY` içindedir. Kampanya sırası `aiProfile.power` ile: haydutlar → ... → boks (5.5) → ... → turnuva → Olimpos (99), final Zeus.
 - `POOLS[diyar]`: kültüre özgü savaşçı havuzu. Her giriş `V(başlık, base, silah, {...})`: `base` hareket setini veren sınıftır (MOVES/FIGHTERS anahtarı), görünüm `helm`/`look`/`pal`, denge `stats`. `boss` diyar efendisi, `final` Zeus, `side:'p'|'e'` sadece oyuncu/rakip, `rank` sabit basamak.
 - Hızlı maçta her el (`newRound` → `rollQuick`) iki yeni savaşçı gelir; kampanyada rakip basamağa göre sabit (`rivalFor`), oyuncunun bedeni her denemede değişir (`bodyFor`).
