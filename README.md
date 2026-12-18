@@ -1,10 +1,59 @@
-# LAST GRAIN: The Hourglass of Ares
+<h1 align="center">LAST GRAIN</h1>
+<p align="center"><b>The Hourglass of Ares</b><br>
+A pixel-art duel through twelve ages. Every round a new warrior, a new weapon, and a reason to fight.</p>
 
-A 2D pixel-art, one-on-one weapon duel game that runs in the browser. You fight an AI opponent across twelve realms and twenty-five centuries, from a back alley to a Roman arena to Olympus itself.
+<p align="center"><img src="docs/media/hero.gif" alt="LAST GRAIN gameplay: Colosseum, Kyoto, Las Vegas and Olympus" width="720"></p>
 
-Ares, god of war, has trapped the souls of warriors at the moment of their death inside an hourglass of blood-soaked sand. You are one of those grains. In every duel your soul enters a different warrior's body. Each of them has a debt, an oath or someone to save, and they left that fight unfinished. Now you finish it for them.
+<p align="center">
+  <img alt="Realms" src="https://img.shields.io/badge/realms-12-c8a040">
+  <img alt="Warriors" src="https://img.shields.io/badge/warrior%20types-76-b02a22">
+  <img alt="Duels" src="https://img.shields.io/badge/story%20duels-49-2a5a8a">
+  <img alt="Languages" src="https://img.shields.io/badge/language-EN%20%7C%20TR-3a6a3a">
+  <img alt="No build step" src="https://img.shields.io/badge/build-none%2C%20vanilla%20JS-555">
+</p>
 
-*Türkçe açıklama: [README.tr.md](README.tr.md). The game itself switches between English and Turkish with **G** on the title screen.*
+> Ares, god of war, was bored. Mortal wars were short, and the best warriors died young.
+> So he had an hourglass cast from blood-soaked sand, and every grain was a warrior's soul, caught at the moment of death.
+>
+> You are one of those grains. In every duel your soul enters another warrior's body. Each of them has a debt, an oath or someone to save, and they left that fight unfinished. **Now you finish it for them.**
+
+*Türkçe açıklama: [README.tr.md](README.tr.md). The game switches between English and Turkish with **G** on the title screen.*
+
+<table>
+<tr>
+<td><img src="docs/media/motive.png" alt="Every body has a reason to fight"></td>
+<td><img src="docs/media/cards.png" alt="Life cards: born, died, cause of death"></td>
+</tr>
+<tr>
+<td align="center"><sub>Before every duel: why your body has to fight, and why your rival does</sub></td>
+<td align="center"><sub>Life cards: when and where they were born, when and how they died</sub></td>
+</tr>
+</table>
+
+### Twelve realms, twenty-five centuries
+
+<table>
+<tr>
+<td><img src="docs/media/rome.png" alt="Colosseum"><br><sub><b>Colosseum</b>, Rome AD 80</sub></td>
+<td><img src="docs/media/japan.png" alt="Kyoto"><br><sub><b>Samurai</b>, Kyoto 1600</sub></td>
+<td><img src="docs/media/north.png" alt="Fjord"><br><sub><b>North</b>, fjord AD 870</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/boxing.png" alt="Las Vegas"><br><sub><b>Boxing</b>, Las Vegas 1985</sub></td>
+<td><img src="docs/media/ottoman.png" alt="Edirne"><br><sub><b>Janissary</b>, Edirne 1450</sub></td>
+<td><img src="docs/media/olympus.png" alt="Olympus"><br><sub><b>Olympus</b>, outside of time</sub></td>
+</tr>
+</table>
+
+### Every realm ends its own way
+
+<table>
+<tr>
+<td><img src="docs/media/rome-finisher.png" alt="Iugula"><br><sub>The emperor turns his thumb down</sub></td>
+<td><img src="docs/media/japan-finisher.png" alt="Kaishaku"><br><sub>Kaishaku: an honorable end</sub></td>
+<td><img src="docs/media/north-finisher.png" alt="Valhalla"><br><sub>Valhalla</sub></td>
+</tr>
+</table>
 
 ## Play
 
