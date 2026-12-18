@@ -10,7 +10,7 @@ import { tilt } from './tilt.js';
 import { alley } from './alley.js';
 import { boxing } from './boxing.js';
 import { olympus } from './olympus.js';
-import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, rng } from './legends.js';
+import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, WHY, rng } from './legends.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
 
@@ -1042,7 +1042,7 @@ function breakChain(F, result) {
 class Fighter {
   configure(s) {
     Object.assign(this, { name: s.name, kind: s.kind, helm: s.helm, body: s.body, legs: s.legs, cape: !!s.cape, capeCross: !!s.capeCross, fur: !!s.fur, weapon: s.weapon, shieldType: s.shield, emblem: s.emblem || null, manica: !!s.manica, tattoo: !!s.tattoo });
-    this.pal = PALS[s.pal || s.kind]; this.reach = WEAPONS[s.weapon].reach; this.moves = this.baseMoves = s.moves || MOVES[s.kind]; this.look = s.look || null; this.title = s.title || s.name; this.bio = s.bio || null; this.variant = s.vid || null; this.stats = this.moves.stats; this.baseShield = s.shield; this.baseWeapon = s.weapon; this._charPal = null;
+    this.pal = PALS[s.pal || s.kind]; this.reach = WEAPONS[s.weapon].reach; this.moves = this.baseMoves = s.moves || MOVES[s.kind]; this.look = s.look || null; this.title = s.title || s.name; this.bio = s.bio || null; this.why = s.why || ''; this.variant = s.vid || null; this.stats = this.moves.stats; this.baseShield = s.shield; this.baseWeapon = s.weapon; this._charPal = null;
   }
   constructor(name, kind, weapon, shieldType) { this.name = name; this.kind = kind; this.weapon = weapon; this.shieldType = shieldType; this.pal = PALS[kind]; }
   reset(x, face) {
@@ -3166,6 +3166,9 @@ function beginRoad() {
   if (!road.prologue) { pages.push(...STORY.prologue); road.prologue = true; game.saved = writeRoad(road); }
   if (match.final) pages.push(...STORY.final);
   else if (match.rank === 0 && ch) pages.push(...ch.text.map(t => ({ title: LEVELS[match.id].name, sub: ch.era, text: t })));
+  const era = ch ? ch.era : LEVELS[match.id].sub;
+  if (player.why) pages.push({ title: player.name + '  -  ' + player.title, sub: 'RUHUNUN GİRDİĞİ BEDEN  /  ' + era, text: player.why });
+  if (enemy.why) pages.push({ title: enemy.name + '  -  ' + enemy.title, sub: (match.final ? 'SON RAKİP' : match.boss ? 'DİYAR EFENDİSİ' : 'RAKİBİN HİKAYESİ') + '  /  ' + era, text: enemy.why });
   if (pages.length) startStory(pages, () => { game.state = 'intro'; game.timer = 0; });
 }
 function afterRoad() {
@@ -3263,7 +3266,7 @@ for (const [realm, P] of Object.entries(LEG.POOLS)) {
 }
 function incarnate(realm, v, rand = Math.random) {
   const P = POOLS[realm];
-  return { ...v.spec, name: nameFor(P, v, rand), bio: bioFor(realm, v, rand) };
+  return { ...v.spec, name: nameFor(P, v, rand), bio: bioFor(realm, v, rand), why: WHY[realm]?.[v.title] || '' };
 }
 // hızlı maçta her el yeni iki savaşçı
 function rollQuick() {
@@ -3296,7 +3299,7 @@ function drawStory() {
   for (let i = 0; i < 20; i++) { const w = Math.abs(10 - i) + 1; ctx.fillStyle = '#c8b89833'; ctx.fillRect(hx - w, hy - 20 + i * 2, w * 2 + 1, 2); }
   ctx.fillStyle = '#b02a22'; for (let i = 0; i < 6; i++) { const w = 6 - i; ctx.fillRect(hx - w, hy + 18 - i * 2, w * 2 + 1, 2); }
   ctx.fillRect(hx, hy - 2 + R(fall * 18), 1, 2);
-  text(page.title, W / 2, 102, 3, '#ffd477', '#3a1a0a', 'c');
+  text(page.title, W / 2, 102, textW(page.title, 3) > 460 ? 2 : 3, '#ffd477', '#3a1a0a', 'c');
   text(page.sub, W / 2, 128, 1, '#c8a878', OUT, 'c');
   const shown = page.text.slice(0, Math.floor(S.t / 1.2));
   wrap(shown, 92).forEach((l, i) => text(l, W / 2, 150 + i * 12, 1, '#f4e4c4', OUT, 'c'));
