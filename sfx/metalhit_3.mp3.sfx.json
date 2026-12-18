@@ -1,0 +1,16 @@
+{
+ "file": "metalhit_3.mp3",
+ "sha256": "0973aaa54b037a19ad53ef52f620e3e66d270be4e37f90e11c1fc30ae2aceffc",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

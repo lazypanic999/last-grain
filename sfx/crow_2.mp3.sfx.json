@@ -1,0 +1,16 @@
+{
+ "file": "crow_2.mp3",
+ "sha256": "b5a58e56d77b9ddccb1aefa0d7bb09a6be541788290bb302a9d0418d3afecbb6",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

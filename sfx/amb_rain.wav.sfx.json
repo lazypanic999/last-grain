@@ -1,0 +1,16 @@
+{
+ "file": "amb_rain.wav",
+ "sha256": "9a628ef8daf84d76b2b95402cfd1c6cadb111c1023a0daea867bc5e4de0ce5d5",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

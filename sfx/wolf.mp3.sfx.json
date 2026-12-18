@@ -1,0 +1,16 @@
+{
+ "file": "wolf.mp3",
+ "sha256": "5b15b3f7d82717e44416885566921063d24739f6a6b6b38c4b5bc23390ffa7c1",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

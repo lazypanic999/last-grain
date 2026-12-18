@@ -1,0 +1,16 @@
+{
+ "file": "snowstep_1.mp3",
+ "sha256": "fe7a0f4ac4bb5934118993e0073318d188912f8f3b1e01faad02adc2bba52748",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

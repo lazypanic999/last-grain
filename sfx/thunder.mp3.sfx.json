@@ -1,0 +1,16 @@
+{
+ "file": "thunder.mp3",
+ "sha256": "5b2bb90466556cb4ac720c974ce909825eb114c89bc34dcade0148efb2a8decd",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

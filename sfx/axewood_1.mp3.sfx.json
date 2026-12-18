@@ -1,0 +1,16 @@
+{
+ "file": "axewood_1.mp3",
+ "sha256": "f54aa0ebf2c5c1a50a77f4854dd2c7498f620c6211f6e7f78cf87d2f9b5fc911",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

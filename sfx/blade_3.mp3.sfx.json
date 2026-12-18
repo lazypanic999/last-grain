@@ -1,0 +1,16 @@
+{
+ "file": "blade_3.mp3",
+ "sha256": "d7af442ae34f89c42abcab24b0213366dfc981f0c6f4ba922a31330df33c9cd4",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "",
+  "author": "earshot (Leonxlnx), rendered for this project",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

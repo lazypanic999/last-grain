@@ -1,6 +1,15 @@
 # Arena — 2D pixel art 1v1 düello
 
-Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. İlk bölüm: Kolezyum (Murmillo vs Thraex), gün batımı.
+Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. Dört bölüm, bölüm seçim ekranından seçilir:
+
+| # | Bölüm | Savaşçılar | Atmosfer | pixelfx | Ortam sesi (earshot) |
+|---|---|---|---|---|---|
+| 1 | Kolezyum | Murmillo (gladius, scutum) vs Thraex (sica, parma) | Roma, gün batımı, 1.400 seyirci | brazier, god-rays | stadyum kalabalığı, ateş, rüzgâr |
+| 2 | Kuzey | Ulfr (balta, yuvarlak kalkan) vs Bjorn (kurt postlu berserker) | fiyort, gece, kuzey ışıkları, kar | aurora, snow, campfire, ay huzmeleri | dağ rüzgârı, büyük ateş, kurt uluması, buz çatlaması |
+| 3 | Samuray | Kenji (kabuto, lake zırh, katana) vs Ronin | Kyoto, sakura alacakaranlığı, Fuji | cherry-blossoms, candle, pembe huzmeler | ağaçlarda rüzgâr, cırcır böcekleri, gong |
+| 4 | Töton | Konrad (Cermen şövalyesi, varil miğfer) vs Jan (Polonyalı şövalye, bascinet) | Marienburg, fırtına, yıldırım | rain, torch | yağmur, gök gürültüsü, karga, at |
+
+Her bölümün kendi infaz isimleri ve davul deseni var (Kuzey: kalkan duvarı ritmi, Samuray: taiko, Töton: yürüyüş marşı). Samuray bölümüne özel infaz: **IAI-GIRI** (tek çekişte rakibin içinden geçer, sessizlik, sonra kan).
 
 Yerelde çalıştırmak için (ES modülleri ve ses dosyaları yüzünden bir sunucu gerekir):
 

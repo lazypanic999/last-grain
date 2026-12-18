@@ -8,13 +8,16 @@ const FILES = {
   block: ['block_1', 'block_2'], cut: ['cut_1', 'cut_2', 'cut_3'], crit: ['crit_1', 'crit_2'], fall: ['fall'], bodyfall: ['bodyfall'],
   cheer: ['cheer_1', 'cheer_2'], boo: ['boo'], applause: ['applause'], horn: ['horn'], timpani: ['timpani'], boom: ['boom'],
   roll: ['roll'], gong: ['gong'], step: ['step'], gate: ['gate'],
-  crowdRoar: ['crowd_roar'], crowdCheer: ['crowd_cheer'], crowdBoo: ['crowd_boo']
+  crowdRoar: ['crowd_roar'], crowdCheer: ['crowd_cheer'], crowdBoo: ['crowd_boo'],
+  snowstep: ['snowstep_1', 'snowstep_2', 'snowstep_3'], gravel: ['gravel_1', 'gravel_2'], puddle: ['puddle_1', 'puddle_2'], axewood: ['axewood_1', 'axewood_2', 'axewood_3'],
+  blade: ['blade_1', 'blade_2', 'blade_3'], draw: ['draw_1', 'draw_2'], metalhit: ['metalhit_1', 'metalhit_2', 'metalhit_3'], wolf: ['wolf'], icecrack: ['icecrack'], gongswell: ['gongswell'],
+  chain: ['chain'], neigh: ['neigh'], crow: ['crow_1', 'crow_2'], thunder: ['thunder'], thunderroll: ['thunderroll'], owl: ['owl']
 };
-const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind' };
+const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind', mountain: 'amb_mountain', bigfire: 'amb_bigfire', trees: 'amb_trees', crickets: 'amb_crickets', rain: 'amb_rain' };
 
 export const SFX = (() => {
   let ac = null, master, sfx, mus, verb, muted = false, buf = {}, loops = {}, loaded = false;
-  let musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {};
+  let musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {}, cfg = { loops: { crowd: 0.5, wind: 0.1, fire: 0.08 }, step: 'step', swing: 'swing', clash: 'clash', crowdRate: 1, music: 'rome' }, loopSrc = {}, loopMute = false;
   async function load(name, ext) {
     try { const r = await fetch(`sfx/${name}.${ext}`); if (!r.ok) throw 0; buf[name] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* yedek sentez kullanılır */ }
   }
@@ -39,10 +42,11 @@ export const SFX = (() => {
       if (!buf[n]) continue;
       const s = ac.createBufferSource(); s.buffer = buf[n]; s.loop = true;
       const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(master); s.start();
-      loops[k] = g;
+      loops[k] = g; loopSrc[k] = s;
     }
-    setLoop('crowd', 0.5); setLoop('wind', 0.1); setLoop('fire', 0.08);
+    applyLoops();
   }
+  function applyLoops() { for (const k in loops) setLoop(k, loopMute ? 0 : (cfg.loops[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
   function setLoop(k, v, tc = 0.4) { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, tc); }
   // tek atım: varyantlardan rastgele, hafif pitch/ses farkı (tekrar hissini kırar)
   function play(key, { vol = 1, rate = 1, jitter = 0.06, delay = 0, out = sfx, verbOnly = false } = {}) {
@@ -66,15 +70,22 @@ export const SFX = (() => {
   }
   // savaş davulları: earshot timpani'si farklı hızlarda (kick, tom), yoğunlukla katman eklenir
   const KICK = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0], TOM = [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0], HEY = [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+  // bölüme göre davul desenleri: [hız (bpm), kick, tom, vurgu, kick perdesi, tom perdesi, vurgu sesi]
+  const STYLES = {
+    rome:   [88, KICK, TOM, HEY, 0.62, 1.25, 'step'],
+    north:  [70, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 0.45, 0.8, 'axewood'],   // kalkan duvarı: gümm .. ŞAK
+    japan:  [76, [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 0.9, 1.5, 'gravel'],          // taiko
+    teuton: [96, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1], [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 0.7, 1.6, 'chain'],          // yürüyüş marşı
+  };
   function schedule() {
     if (!ac || !musicOn || muted || !buf.timpani) return;
-    const spb = 60 / 88 / 4;
+    const [bpm, K, T, A, kr, tr, acc] = STYLES[cfg.music] || STYLES.rome, spb = 60 / bpm / 4;
     if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
     while (nextBeat < ac.currentTime + 0.2) {
       const i = beat % 16, dt = nextBeat - ac.currentTime;
-      if (KICK[i]) play1('timpani', 0.55, 0.62, dt);
-      if (TOM[i] && intensity > 0.3) play1('timpani', 0.3, 1.25, dt);
-      if (HEY[i] && intensity > 0.72) play1('step', 0.35, 0.5, dt);
+      if (K[i]) play1('timpani', 0.55, kr, dt);
+      if (T[i] && intensity > 0.3) play1('timpani', 0.3, tr, dt);
+      if (A[i] && intensity > (cfg.music === 'north' ? 0.2 : 0.72) && buf[FILES[acc][0]]) play1(FILES[acc][0], cfg.music === 'north' ? 0.5 : 0.35, cfg.music === 'north' ? 0.9 : 0.5, dt);
       nextBeat += spb; beat++;
     }
   }
@@ -88,16 +99,19 @@ export const SFX = (() => {
     get ready() { return loaded; },
     toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
-    setIntensity(v) { intensity = v; setLoop('crowd', 0.45 + v * 0.55, 0.8); },
-    swish(h) { play(h ? 'whoosh' : 'swing', { vol: h ? 0.9 : 0.75, rate: h ? 0.9 : 1.05 }) || nz(h ? 0.28 : 0.16, 'bandpass', h ? 500 : 900, h ? 2600 : 4200, 1.4, 0.3); },
-    clang(h) { play('clash', { vol: h ? 1 : 0.8, rate: h ? 0.85 : 1 }) || nz(0.3, 'highpass', 3000, 5000, 0.7, 0.4); if (h) play('block', { vol: 0.8, rate: 0.9 }); },
-    flesh(h) { play('cut', { vol: h ? 0.9 : 0.8, rate: h ? 0.85 : 1.05 }) || nz(0.2, 'lowpass', 1800, 300, 0.8, 0.6); if (h) play('crit', { vol: 0.9 }); },
+    setIntensity(v) { intensity = v; if (!loopMute) setLoop('crowd', (cfg.loops.crowd || 0) * (0.9 + v * 1.1), 0.8); },
+    setLevel(c) { cfg = c; applyLoops(); },
+    setLoopMute(m) { loopMute = m; applyLoops(); },
+    blip() { play('step', { vol: 0.3, rate: 2 }); },
+    swish(h) { play(h ? 'whoosh' : cfg.swing, { vol: h ? 0.9 : 0.75, rate: h ? 0.9 : 1.05 }) || nz(h ? 0.28 : 0.16, 'bandpass', h ? 500 : 900, h ? 2600 : 4200, 1.4, 0.3); },
+    clang(h) { if (cfg.clash !== 'clash') play(cfg.clash, { vol: 0.9, rate: h ? 0.85 : 1 }); play('clash', { vol: h ? 1 : 0.8, rate: h ? 0.85 : 1 }) || nz(0.3, 'highpass', 3000, 5000, 0.7, 0.4); if (h) play('block', { vol: 0.8, rate: 0.9 }); },
+    flesh(h) { if (cfg.clash === 'metalhit') play('metalhit', { vol: 0.6, rate: 0.8 }); play('cut', { vol: h ? 0.9 : 0.8, rate: h ? 0.85 : 1.05 }) || nz(0.2, 'lowpass', 1800, 300, 0.8, 0.6); if (h) play('crit', { vol: 0.9 }); },
     crack() { play('crit', { vol: 1, rate: 1.25 }); play('clash', { vol: 0.7, rate: 0.7 }); },
     thud() { play('bodyfall', { vol: 0.9 }); play('fall', { vol: 1, rate: 0.85 }); play('boom', { vol: 0.7, delay: 0.05 }); },
-    step() { play('step', { vol: 0.35, rate: 1.1, jitter: 0.15 }); },
+    step() { play(cfg.step, { vol: cfg.step === 'step' ? 0.35 : 0.5, rate: 1.1, jitter: 0.15 }); },
     // stadyum kalabalığı: sfxwright scene ile 30 kaynaktan katmanlanmış earshot kayıtları
-    crowd(i) { if (i > 0.6) { play('crowdRoar', { vol: 1 }); play('applause', { vol: 0.35, delay: 0.6 }); } else play('crowdCheer', { vol: 0.35 + i * 0.6, rate: 1 + rnd(-0.04, 0.04) }); },
-    crowdBig() { play('crowdRoar', { vol: 1, jitter: 0.03 }); play('crowdCheer', { vol: 0.7, delay: 0.35 }); },
+    crowd(i) { const r = cfg.crowdRate; if (i > 0.6) { play('crowdRoar', { vol: 1, rate: r }); play('applause', { vol: 0.35, delay: 0.6 }); } else play('crowdCheer', { vol: 0.35 + i * 0.6, rate: r + rnd(-0.04, 0.04) }); },
+    crowdBig() { play('crowdRoar', { vol: 1, jitter: 0.03, rate: cfg.crowdRate }); play('crowdCheer', { vol: 0.7, delay: 0.35, rate: cfg.crowdRate }); },
     boo() { play('crowdBoo', { vol: 0.9 }); },
     horn() { play('horn', { vol: 0.8, jitter: 0 }); play('roll', { vol: 0.6, delay: 0.3 }); },
     fight() { play('timpani', { vol: 1, rate: 0.8, jitter: 0 }); play('clash', { vol: 0.6, rate: 0.6 }); },

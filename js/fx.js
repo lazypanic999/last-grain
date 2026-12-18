@@ -8,8 +8,15 @@ import * as critHit from '../vendor/pixelfx/fx/impacts/crit-hit.js';
 import * as bluntHit from '../vendor/pixelfx/fx/impacts/blunt-hit.js';
 import * as bird from '../vendor/pixelfx/fx/critters/bird.js';
 import * as rays from '../fx/arena-rays.js';
+import * as aurora from '../fx/arena-aurora.js';
+import * as campfire from '../vendor/pixelfx/fx/fire/campfire.js';
+import * as torch from '../vendor/pixelfx/fx/fire/torch.js';
+import * as candle from '../vendor/pixelfx/fx/fire/candle.js';
+import * as snow from '../vendor/pixelfx/fx/weather/snow.js';
+import * as blossoms from '../vendor/pixelfx/fx/weather/cherry-blossoms.js';
+import * as rain from '../vendor/pixelfx/fx/weather/rain.js';
 
-export const FX = { brazier, parry, hitSpark, critHit, bluntHit, bird, rays };
+export const FX = { brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain };
 
 // Arena paletleri: efektlerin renklerini gün batımına ve kana göre ayarla
 export const PAL = {
