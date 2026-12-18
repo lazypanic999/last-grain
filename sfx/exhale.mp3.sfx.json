@@ -1,0 +1,29 @@
+{
+ "file": "exhale.mp3",
+ "sha256": "3b08ce872b364ed7802af86103982917dcb071ee85be87a49bb4bb05fcb9ea1f",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "gasp/breath",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "peak",
+   "value": -4.0,
+   "date": "2026-12-18"
+  },
+  {
+   "op": "trim",
+   "value": null,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  "exhale.mp3"
+ ]
+}

@@ -4,6 +4,12 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
+  jeer: ['jeer'],
+  acclaim: ['acclaim'],
+  exhale: ['exhale'],
+  foot: ['foot'],
+  dropcombo: ['dropcombo'],
+  perfect: ['perfect'],
   swing: ['swing_1', 'swing_2', 'swing_3'], whoosh: ['whoosh_1', 'whoosh_2'], clash: ['clash_1', 'clash_2', 'clash_3'],
   block: ['block_1', 'block_2'], cut: ['cut_1', 'cut_2', 'cut_3'], crit: ['crit_1', 'crit_2'], fall: ['fall'], bodyfall: ['bodyfall'],
   cheer: ['cheer_1', 'cheer_2'], boo: ['boo'], applause: ['applause'], horn: ['horn'], timpani: ['timpani'], boom: ['boom'],

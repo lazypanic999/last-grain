@@ -45,3 +45,15 @@ None recorded.
 | amb_crowd | out/amb_crowd.wav | generated | earshot | own |
 | amb_fire | out/amb_fire.wav | generated | earshot | own |
 | amb_wind | out/amb_wind.wav | generated | earshot | own |
+
+- perfect.mp3 — earshot notify/mid_tine · sfxwright
+
+- dropcombo.mp3 — earshot knock/snap · sfxwright
+
+- foot.mp3 — earshot step/stone · sfxwright
+
+- exhale.mp3 — earshot gasp/breath · sfxwright
+
+- acclaim.mp3 — earshot crowd/cheer · sfxwright
+
+- jeer.mp3 — earshot crowd/boo · sfxwright

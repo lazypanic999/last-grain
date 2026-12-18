@@ -19,7 +19,8 @@ import * as fireflies from '../vendor/pixelfx/fx/weather/fireflies.js';
 import * as burning from '../vendor/pixelfx/fx/status/burning.js';
 import * as groundSlam from '../vendor/pixelfx/fx/impacts/ground-slam.js';
 
-export const FX = { brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain, fireflies, burning, groundSlam };
+import * as landing from '../vendor/pixelfx/fx/impacts/heavy-landing.js';
+export const FX = { landing, brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain, fireflies, burning, groundSlam };
 
 // Arena paletleri: efektlerin renklerini gün batımına ve kana göre ayarla
 export const PAL = {

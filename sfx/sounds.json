@@ -2246,6 +2246,244 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "perfect",
+   "event": "notify/mid_tine",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.414,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "perfect.mp3",
+     "sha256": "1ecd3f305bfbc666213ee6e66235ffe991c33ca128beaa4deba1f37e3332d638",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "notify/mid_tine",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "dropcombo",
+   "event": "knock/snap",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.141,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "dropcombo.mp3",
+     "sha256": "3eea7abb6746411fc9a9f83bf57514a9385c0edd9a391798f364298f99b4053e",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "knock/snap",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "foot",
+   "event": "step/stone",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.495,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "foot.mp3",
+     "sha256": "d7d2faf4888c60857830555d1ed630295db0424cb427f2d23d3b3a4039be87e9",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "step/stone",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "tidy",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "exhale",
+   "event": "gasp/breath",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.605,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "exhale.mp3",
+     "sha256": "3b08ce872b364ed7802af86103982917dcb071ee85be87a49bb4bb05fcb9ea1f",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "gasp/breath",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "trim",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "acclaim",
+   "event": "crowd/cheer",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.471,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "acclaim.mp3",
+     "sha256": "69f7d86f8d2cda3a1df4727a0b2d891fff97385eed74228323e301946fc8d4e2",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "crowd/cheer",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "trim",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "jeer",
+   "event": "crowd/boo",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 4.062,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "jeer.mp3",
+     "sha256": "4d15e3c04a96b7dfa098e21d695d71434e9f5d22f0ce10fba99fdb951e2449c8",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "crowd/boo",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

@@ -1,0 +1,24 @@
+{
+ "file": "acclaim.mp3",
+ "sha256": "69f7d86f8d2cda3a1df4727a0b2d891fff97385eed74228323e301946fc8d4e2",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "author": "earshot",
+  "title": "crowd/cheer",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [
+  {
+   "op": "trim",
+   "value": null,
+   "date": "2026-12-18"
+  }
+ ],
+ "parents": [
+  null
+ ]
+}

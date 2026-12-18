@@ -928,7 +928,13 @@ class Fighter {
     if (this.burnFx) { this.burnFx.stop(); this.burnFx = null; }
     if (this.baseShield) this.shieldType = this.baseShield; if (this.baseWeapon) this.weapon = this.baseWeapon;
   }
-  set(s) { this.state = s; this.t = 0; }
+  set(s) {
+    if (['down','wake'].includes(this.state) && s !== 'wake') this.rot = 0;
+    if (['hit','down','stagger','fin','dying'].includes(s)) {
+      this.buffer = null; this.invuln = false; this.broken = true;
+    }
+    this.state = s; this.t = 0;
+  }
   canAct() { return this.state === 'idle' || this.state === 'walk' || this.state === 'block'; }
 
   // pozdan eklem noktaları (ayak tabanına göre), ölüm dönüşü uygulanmış dünya koordinatları
@@ -968,7 +974,22 @@ class Fighter {
     }
     if (this.weaponHand === 's') { p.su = p.wu; p.sf = p.wf; }
     if (this.shieldType === 'none' && !this.noWeapon && this.state !== 'fin' && this.state !== 'dead' && this.state !== 'dying') { p.su = p.wu - 6; p.sf = p.wf + 4; }
-    if (this.state === 'idle' || this.state === 'block') p.hy += (Math.sin(game.tick * 0.07 + (this.face > 0 ? 0 : 2)) > 0.3 ? 1 : 0);
+    if (this.canAct()) {
+      const breath = Math.sin(game.tick * (this.tired ? .18 : .065) + this.face);
+      p.hy += breath * (this.tired ? 1.6 : .65);
+      p.lean += breath * (this.tired ? 5 : 1.5); p.bt += 3 * breath; p.ft += 2 * breath;
+      p.wf += 3 * breath; p.su -= 3 * breath;
+    } else if (this.state === 'windup') {
+      const pull = Math.sin(Math.PI * Math.min(1, this.t / this.atk.wind));
+      p.lean -= 8 * pull; p.ft += 14 * pull; p.fs -= 25 * pull; p.wu -= 10 * pull;
+    } else if (this.state === 'active') {
+      const drive = Math.sin(Math.PI * this.t / this.atk.act);
+      p.bt -= 9 * drive; p.ft += 10 * drive; p.lean += 6 * drive;
+    } else if (this.state === 'hit' || this.state === 'stagger') {
+      const force = this.state === 'stagger' ? 18 : this.stun > 20 ? 14 : 6;
+      p.lean -= force * Math.cos(this.t * .26) * Math.exp(-this.t / 14);
+      p.fs += force * Math.sin(this.t * .32);
+    }
     return p;
   }
 
@@ -989,7 +1010,7 @@ class Fighter {
       const result = this.contact == null ? 'ERKEN' : timing(game.tick - this.contact, link.window);
       if (result !== 'KUSURSUZ' || this.buffer?.link) {
         breakChain(this, this.buffer?.link ? 'ERKEN' : result);
-        if (this === player) { popup(this.verdict, this.x, GROUND - 74, '#ff8959'); SFX.play('chain'); }
+        if (this === player) { popup(this.verdict, this.x, GROUND - 74, '#ff8959'); SFX.play('dropcombo'); }
         return;
       }
       b.link = link;
@@ -1007,6 +1028,7 @@ class Fighter {
     this.attempted++;
     spend(this, cost * (this.rage > 0 ? 0.7 : 1));
     this.set('windup');
+    if (this.tired) SFX.play('exhale', {vol:0.5});
     if (combo) { this.t = 3; this.verdict = 'KUSURSUZ'; }
     if (atk.k === 'special') { this.cool = atk.cool; popup(atk.name, this.x, GROUND - 74, '#ffd34d'); }
   }
@@ -1065,7 +1087,9 @@ class Fighter {
         const a = this.atk; target = a.w; k = a.k === 'heavy' ? 0.16 : 0.28;
         if (tryDodge()) break;                                     // opengame: kaçış saldırıyı iptal eder
         if (this.t >= a.wind * (this.rage > 0 ? 0.7 : 1)) {
-          this.set('active'); this.trail = [];
+          this.set('active');
+          const J = this.joints(); this.trail = [{x:J.tip.x,y:J.tip.y,m:J.mid}];
+          SFX.play('foot',{vol:0.2}); dust(this.x - this.face * 8, 3);
           const dist = Math.abs(opp.x - this.x);
           // opengame: atılma rakibe kadar kırpılır (min(step, dist - standOffset))
           const lunge = a.kind === 'dash' ? 0 : Math.min(a.lunge, Math.max(0.3, (dist - 18) / 6));
@@ -1084,6 +1108,7 @@ class Fighter {
         if (this.t >= a.act) {
           if (!this.hitDone && a.kind !== 'rage') {
             this.miss = true; this.broken = true; this.penalty += msF(TUNE.missMs); spend(this, TUNE.missCost);
+            if (this.tired) SFX.play('exhale',{vol:0.55});
           }
           this.set('recover'); this.invuln = false; if (a.kind === 'dash') this.vx = this.face * 1; }
         break;
@@ -1099,8 +1124,21 @@ class Fighter {
       case 'fin': target = this.finPose || M.idle; k = this.finK; break;
       case 'dying': target = FP.kneel; k = 0.16; if (this.t >= 24) this.set('dead'); break;
       case 'hit': target = this.hitPose || POSES.hit; k = 0.45; if (this.t >= this.stun) this.set('idle'); break;
-      case 'down': target = POSES.hit; if (this.t >= 46) this.set('wake'); break;
-      case 'wake': target = M.idle; this.invuln = true; if (this.t >= 15) { this.invuln = false; this.set('idle'); } break;
+      case 'down': {
+        target = POSES.hit;
+        this.rot = -this.face * 1.49 * Math.min(1, (this.t/12)**2);
+        if (this.t === 12) {
+          SFX.thud(); game.feedback(0.36);
+          fxWorld.spawn(FX.landing, { x:this.x-this.face*16, y:GROUND, palette:PAL.sand, seed:21 });
+        }
+        if (this.t >= 46) { this.set('wake'); this.invuln = true; }
+        break;
+      }
+      case 'wake':
+        target = this.t < 9 ? FP.kneel : M.idle;
+        this.rot = -this.face * 1.49 * Math.max(0, 1-this.t/10);
+        if (this.t >= 15) { this.invuln = false; this.set('idle'); }
+        break;
       case 'stagger': target = POSES.stagger; k = 0.2; if (this.t >= 46) this.set('idle'); break;
       case 'dodge': target = POSES.dodge; k = 0.4; this.invuln = this.t > 1 && this.t < 12; if (this.t >= 17) { this.evaded = 19; this.invuln = false; this.set('idle'); } break;
       case 'win': target = POSES.win; k = 0.08; break;
@@ -1235,18 +1273,18 @@ class Fighter {
       else if (a.kind === 'pierce') { opp.hp = Math.max(0.5, opp.hp - a.dmg * mul * 0.5); opp.flash = 2; bloodSpray(hitPt.x, hitPt.y, sdx, sdy, false); popup('DELDI', opp.x, oJ.head.y - 14, '#9fd3ff'); }
       else spend(opp, a.dmg * a.gdmg * this.factor);
       opp.vx += f * a.kb * 0.7; this.vx -= f * 1.2;
-      if (opp.st <= 0) { opp.st = 0; opp.set('stagger'); SFX.crack(); game.feedback(0.8, msF(TUNE.hitstopHeavyMs), f, [this, opp]); game.flash = 0.35; popup('GUARD BREAK', opp.x, oJ.head.y - 14, '#ffd34d'); game.excite = Math.min(1, game.excite + 0.3); }
+      if (opp.st <= 0) { opp.st = 0; opp.tired = true; opp.vx += f * 2; opp.set('stagger'); SFX.crack(); game.feedback(0.8, msF(TUNE.hitstopHeavyMs), f, [this, opp]); game.flash = 0.35; popup('KALKAN KIRILDI', opp.x, oJ.head.y - 14, '#ffd34d'); game.excite = Math.min(1, game.excite + 0.3); }
       return;
     }
     this.contact = game.tick;
     this.variety.add(a.name);
     if (this.perfect) {
       this.precise++; this.st = Math.min(100, this.st + TUNE.refund); game.flash = 0.16;
-      popup('KUSURSUZ', this.x, GROUND - 75, '#91ffda'); SFX.play('draw');
+      popup('KUSURSUZ', this.x, GROUND - 75, '#91ffda'); SFX.play('perfect');
     }
     let dmg = a.dmg * mul, label = null;
-    if (opp.state === 'stagger') { dmg *= 1.5; label = 'CRITICAL'; }
-    else if (opp.state === 'windup') { dmg *= 1.25; label = 'COUNTER'; }
+    if (opp.state === 'stagger') { dmg *= 1.5; label = 'KRİTİK'; }
+    else if (opp.state === 'windup') { dmg *= 1.25; label = 'KARŞI'; }
     dmg *= 1 - opp.stats.armor * (a.kind === 'pierce' ? 0.3 : 1);
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.vx += f * a.kb;
     if (a.kind === 'bash' || a.kind === 'mordhau') { opp.set('stagger'); opp.t = a.kind === 'bash' ? 10 : 0; if (a.kind === 'mordhau') { opp.dent = (opp.dent || 0) + 1; SFX.play('g_dent', { vol: 1 }); } else SFX.play('g_slam', { vol: 0.9 }); }
@@ -1265,12 +1303,16 @@ class Fighter {
       if (heavy) opp.bleed += 90;
       SFX.flesh(heavy);
     }
-    game.feedback(heavy || label ? 0.78 : 0.42, msF(heavy ? TUNE.hitstopHeavyMs : TUNE.hitstopLightMs), f, [this, opp]);
-    if (heavy || label === 'CRITICAL') { fxWorld.spawn(FX.critHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, flip: f < 0, seed: R(rnd(1, 99)) }); game.flash = 0.22; }
+    const weight = clamp(dmg / (heavy ? 20 : 10), .7, 1.12);
+    game.feedback((heavy ? .72 : .37) * weight + (label ? .09 : 0),
+      msF((heavy ? TUNE.hitstopHeavyMs : TUNE.hitstopLightMs) * weight), f, [this, opp]);
+    if (heavy || label === 'KRİTİK') { fxWorld.spawn(FX.critHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, flip: f < 0, seed: R(rnd(1, 99)) }); game.flash = 0.22; }
     else fxWorld.spawn(FX.hitSpark, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: pick([PAL.bloodSpark, PAL.blood]), angle: Math.atan2(sdy, sdx), seed: R(rnd(1, 99)) });
     game.excite = Math.min(1, game.excite + (heavy ? 0.35 : 0.18));
-    if (heavy || label) SFX.crowd(0.3);
-    if (label) popup(label, opp.x, oJ.head.y - 14, label === 'CRITICAL' ? '#ff5a3c' : '#9fd3ff');
+    if (this === player && LV.id === 'rome' && this.repeat >= 3) SFX.play('jeer',{vol:.35});
+    else if (this.perfect) SFX.play('acclaim',{vol:.18});
+    else if (heavy || label) SFX.crowd(0.3);
+    if (label) popup(label, opp.x, oJ.head.y - 14, label === 'KRİTİK' ? '#ff5a3c' : '#9fd3ff');
     if (opp.hp <= 0) { game.ko(this, opp, hitPt); return; }
     // kol kopma: vuruş noktası bir kola yakınsa, şansa bağlı
     if (game.mode !== 'practice' && a.sever && Math.random() < a.sever * (label ? 1.4 : 1) * TUNE.gore) {
@@ -1645,7 +1687,7 @@ class Fighter {
     const cols = heavy ? ['#a8786a', '#d8b8a8', '#f4e4d8', '#ffffff'] : ['#8a9aa6', '#c4d0d8', '#e8f0f4', '#ffffff'];
     for (let i = 1; i < tr.length; i++) {
       const a = tr[i - 1], b = tr[i];
-      if (Math.hypot(b.x - a.x, b.y - a.y) > 34) continue;
+      if (Math.hypot(b.x - a.x, b.y - a.y) > 70) continue;
       const age = tr.length - 1 - i, c = cols[Math.max(0, cols.length - 1 - age)];
       ctx.globalAlpha = Math.max(0.25, 1 - age * 0.22);
       poly(ctx, [a.m, a, b, b.m], c);
