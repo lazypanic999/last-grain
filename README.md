@@ -1,110 +1,85 @@
-# Arena — 2D pixel art 1v1 düello
+# LAST GRAIN: The Hourglass of Ares
 
-Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. On diyar ve yirmi sınıf var. Hızlı Maç ve Antrenman seçim ekranında 1–9 ve 0 tuşları şu sırayı izler.
+A 2D pixel-art, one-on-one weapon duel game that runs in the browser. You fight an AI opponent across twelve realms and twenty-five centuries, from a back alley to a Roman arena to Olympus itself.
 
-| # | Bölüm | Savaşçılar | Atmosfer | pixelfx | Ortam sesi (earshot) |
-|---|---|---|---|---|---|
-| 1 | Kolezyum | Murmillo (gladius, scutum) vs Thraex (sica, parma) | Roma, gün batımı, 1.400 seyirci | brazier, god-rays | stadyum kalabalığı, ateş, rüzgâr |
-| 2 | Kuzey | Ulfr (balta, yuvarlak kalkan) vs Bjorn (kurt postlu berserker) | fiyort, gece, kuzey ışıkları, kar | aurora, snow, campfire, ay huzmeleri | dağ rüzgârı, büyük ateş, kurt uluması, buz çatlaması |
-| 3 | Samuray | Kenji (kabuto, lake zırh, katana) vs Ronin | Kyoto, sakura alacakaranlığı, Fuji | cherry-blossoms, candle, pembe huzmeler | ağaçlarda rüzgâr, cırcır böcekleri, gong |
-| 4 | Töton | Konrad (Cermen şövalyesi, varil miğfer) vs Jan (Polonyalı şövalye, bascinet) | Marienburg, fırtına, yıldırım | rain, torch | yağmur, gök gürültüsü, karga, at |
-| 5 | Haydutlar | Külhan ve Çakal | Gece, meyhane arkası | torch, fireflies | meyhane ve kadehler |
-| 6 | Yunan | Hoplit ve Spartalı | Akropolis kıyısı | brazier, bird | kıyı ve tef |
-| 7 | Mısır | Medjay ve Muhafız | Nil tapınağı | torch, rays | çıngırak ve çerçeve davul |
-| 8 | Moğol | Keşik ve Mergen | Yurtlar, bozkır | campfire, bird | at sürüsü ve kamçı |
-| 9 | Yeniçeri | Yeniçeri ve Akıncı | Talim meydanı | torch, ground-slam | davul ve zil |
-| 0 | Turnuva | Alp ve Mareşal | Çadırlar, tribün | torch, heavy-landing | nal ve trampet |
+Ares, god of war, has trapped the souls of warriors at the moment of their death inside an hourglass of blood-soaked sand. You are one of those grains. In every duel your soul enters a different warrior's body. Each of them has a debt, an oath or someone to save, and they left that fight unfinished. Now you finish it for them.
 
-Her bölümün kendi infaz isimleri ve davul deseni var (Kuzey: kalkan duvarı ritmi, Samuray: taiko, Töton: yürüyüş marşı). Samuray bölümüne özel infaz: **IAI-GIRI** (tek çekişte rakibin içinden geçer, sessizlik, sonra kan).
+*Türkçe açıklama: [README.tr.md](README.tr.md). The game itself switches between English and Turkish with **G** on the title screen.*
 
-Yerelde çalıştırmak için (ES modülleri ve ses dosyaları yüzünden bir sunucu gerekir):
+## Play
+
+No build step. ES modules and audio files need a local server:
 
 ```bash
-python3 -m http.server 8765   # sonra http://localhost:8765
+python3 -m http.server 8765
+# then open http://localhost:8765
 ```
 
-## Kullanılan açık kaynak repolar
-
-| Repo | Oyunda ne yapıyor |
+| Key | Action |
 |---|---|
-| [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | `vendor/pixelfx/`: mangallar (`fire/brazier`), kalkan çarpışması (`impacts/parry`), vuruş kıvılcımı (`impacts/hit-spark`, kan paletiyle), ağır/kritik/KO patlaması (`impacts/crit-hit`), düşüş tozu (`impacts/blunt-hit`). `fx/arena-rays.js` pixelfx `weather/god-rays`'ten 480×270 ve şeffaf hava için uyarlandı. |
-| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT) | `sfx/` içindeki tüm sesler earshot ile üretildi: kılıç savurma, kılıç çarpışması, kalkan, kesik, kritik vuruş, düşüş, kalabalık tezahürat/yuhalama/alkış, boru, timpani, davul ruloları, gong, kum adımı, kapı; ortam döngüleri (kalabalık uğultusu, ateş, rüzgâr). Savaş davulları da earshot timpanisinden çalınıyor. |
-| [m4bwav/sfxwright](https://github.com/m4bwav/sfxwright) (MIT) | Sesleri kırptı, fade verdi, pitch indirdi, ortam seslerini dikişsiz döngüye çevirdi (`loop`), seviyeledi (`level`), kontrol etti (`check`), webe hazırladı (`finish`). `sfx/sounds.json` sfxwright listesi; `ship` sonucu: **CLEAR**. |
-| [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Oyun hissi kuralları `skills-v2/game/references/game-feel-craft.md`'den: travma tabanlı kamera sarsıntısı, aktöre özel vuruş donması (45–120 ms), donmada girdi tamponu, `tuning.json` ile canlı ayar. `window.__omGame` (getState / runSelfTests / sendAction / tuning) opengame playtest sözleşmesi. |
-| [WordPress/openverse](https://github.com/WordPress/openverse) | Henüz kullanılmadı: api.openverse.org bu geliştirme ortamının ağ izinlerinde kapalı. |
+| A / D | Move |
+| J | Light attack (chain with J on the green window after a hit) |
+| K | Heavy attack |
+| I | Special move |
+| L (hold) | Block. Tap L just before a hit to parry |
+| Space | Evade |
+| U | Realm action (grab, hook, bow, lance...) |
+| Esc / H | Pause / move list |
+| G | Language (title screen) |
+| M | Sound on/off |
 
-## İnfazlar (maçı bitiren darbede rastgele)
-- **BAŞ KESME!** — yatay savuruş, kafa uçar, boyundan nabız gibi kan fışkırır
-- **SAPLAMA!** — dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
-- **SKULL SPLIT!** — baş üstünden inen darbe, kask uçar
-- **PINNED!** — kalkanla yere serer, kılıcı yukarıdan göğsüne saplar
+Arrow keys and Z / X / B / C / V also work.
 
-Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!), kamera yakın çekime girer.
+## Modes
 
-## Kalabalık sesi
-`sfx/crowd_*.mp3` ve `sfx/amb_stadium.wav`: earshot kayıtlarının sfxwright `vary` ile 6'şar perde/ses varyantı, `scene` ile 30 kaynaklık stereo bir stadyum sahnesine (yankı süresi 2,4 s) yerleştirilip `level`/`loop`/`finish` ile hazırlandı.
+- **Story: The Hourglass of Ares.** 49 duels across 12 realms. Before every duel you read why your body and your rival have to fight, and see their life cards: when and where they were born, and when and how they died. Ends with a duel against Zeus.
+- **Quick match.** Pick a realm. Every round brings two new warriors from that culture.
+- **Training.** A fixed target, input history and a timing meter.
 
-## Zorluk
+## Realms (in story order)
 
-Ana menüde veya **Esc** ile duraklatınca **A/D** ya da **←/→** ile değiştir. Seçim hemen uygulanır ve kampanyadan bağımsız kaydedilir. Antrenman da seçtiğin kombo süresini kullanır.
-
-| Seçim | Rakip saldırı hasarı | Kombo aralığı | Dayanıklılık yenilenmesi |
+| # | Realm | Era | Warriors |
 |---|---|---|---|
-| Kolay (varsayılan) | %50 | 80–300 ms | 1,5 kat |
-| Normal | %75 | 80–250 ms | 1,2 kat |
-| Zor (önceki ayarlar) | %100 | 80–200 ms | 1 kat |
+| 1 | Bandits | Back alley, 1890s | street toughs, dock porters, pickpockets, the gang boss |
+| 2 | Colosseum | Rome, AD 80 | murmillo, thraex, secutor, hoplomachus, retiarius |
+| 3 | Greece | Attica shore, 480 BC | hoplite, Spartan, peltast, kopis fighter |
+| 4 | Egypt | Nile temple, 1200 BC | medjay, temple guard, axeman, Nubian archer, charioteer |
+| 5 | North | Fjord, AD 870 | shieldman, berserker, huscarl, spearman, shieldmaiden, jarl |
+| 6 | Boxing | Las Vegas, 1985 | heavyweight, out-boxer, southpaw, Detroit worker, world champion |
+| 7 | Samurai | Kyoto, 1600 | samurai, ronin, sohei monk, ashigaru, odachi master |
+| 8 | Mongol | Steppe, 1220 | keshig, mergen archer, lancer, maceman, noyan |
+| 9 | Janissary | Edirne, 1450 | janissary, akinji, sipahi, deli, agha |
+| 10 | Teutonic | Marienburg, 1410 | Teutonic and Polish knights, mace brother, poleaxe footman |
+| 11 | Tourney | Tourney ground, 1350 | jousting knights: lance pass, then a duel on foot |
+| 12 | Olympus | Outside of time | Heracles, Achilles, Perseus, Theseus vs Hephaestus, Poseidon, Athena, Hades, Ares and Zeus |
 
-Kolay'da ünlem rakibin saldırıya hazırlandığını gösterir. Rakip daha seyrek savunur, ıskaları daha az cezalandırır ve kolunu koparamaz. Çevre tehlikeleri tüm seviyelerde aynı hasarı verir.
+## Combat
 
-## Kontroller
-A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
+- **Weapon-family fighting styles.** Spear and shield, two-handed spear, polearm, short sword, curved sword, khopesh, mace and hammer, nodachi and the thunderbolt each have their own stance, guard, three light attacks and a heavy attack. Each culture adds its own posture and tempo, and every attack has high and low variants, so the same button never looks the same twice.
+- **Timing over spam.** Light attacks chain only inside a timing window after contact. Pressing early breaks the chain, repeating the same move weakens it, and stamina runs out.
+- **Weight.** Heavier weapons hit with longer hit-stop, stronger screen shake and blunt impact effects.
+- **Gore and the battlefield.** Arms can be severed mid-fight and the fighter continues one-handed. Braziers tip over and set fighters on fire, ice is slippery, lightning strikes, and every realm has its own finishers, from seppuku to a knockout count.
+- **Live crowds.** Every spectator has their own body, clothes and era-appropriate hat. They follow the fight with their heads, chat with neighbours, clap, and jump up a moment after a big hit.
 
-## Dört Diyar Yolu
+## Built with these open-source projects
 
-41 düellonun sırası Haydutlar → Roma → Yunan → Mısır → Kuzey → Japonya → Moğol → Yeniçeri → Cermen → Turnuva → final. Her basamak tek düello, Hızlı Maç iki tur kazananın.
+| Project | What it does here |
+|---|---|
+| [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | All pixel effects in `vendor/pixelfx/`: fire, braziers, candles, impacts, sparks, ground slams, weather (snow, rain, cherry blossoms, fireflies), birds, burning status. `fx/` holds god-rays and aurora adapted from pixelfx. |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT) | Every sound in `sfx/` was generated with earshot: blades, shields, cuts, crowds, ambience, drums, the ring bell, flash bulbs, the voice of Olympus. |
+| [m4bwav/sfxwright](https://github.com/m4bwav/sfxwright) (MIT) | Layering, trimming, looping, levelling and checking of every sound. `sfx/sounds.json` is the sfxwright list, and `ship` reports **CLEAR**. |
+| [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Game-feel rules (trauma-based shake, per-actor hit-stop, input buffering, live tuning via `tuning.json`) and the `window.__omGame` test contract: `getState`, `runSelfTests`, `sendAction`, `tuning`. |
 
-- Haydutlar’da silahlar bırakılır. U yakın rakibi tutar, tutulduğunda kurtarır. Uzakta şişe veya sopa üstünde U ile al. Fıçı ve sandığa çarpma ek hasar verir.
-- Roma’da hareketlerini değiştir. Dolu coşku 3,5 saniye boyunca %18 ek hasar verir.
-- Mızrak ucunu geçmek için 34 birimden yakına gir. Hoplit olarak L ile duvar kur, I ile geri it.
-- Mısır’da U ile çengel at. Blokta kalkan açılır, açık isabette silah geçici olarak düşer.
-- Kuzey’de kaymayı hesaba kat, ileri K ile bloğu kır. Japonya’da L zamanlaması daha dardır.
-- Moğol’da 76 birimden uzakta U ile yay ger. Mergen 6, diğerleri 4 ok taşır. J ile savuştur veya L ile karşıla.
-- Yeniçeri’de mehterin ana vuruşlarına denk gelen bağlantılar %12 ek hasar verir. Topun işaretlediği alandan çık.
-- Cermen’de geri K veya K J ile zırh aralığını hedefle. Yıldırımın aydınlattığı noktadan uzaklaş.
-- Turnuva’da 1 kalkan, 2 göğüs, 3 kask seçer. Gösterge yeşile geldiğinde J ile tek hamle yap. En az 4 puanlık fark rakibi düşürür. Ardından iki savaşçı da kılıçla yaya devam eder. Antrenman doğrudan yaya başlar.
+Sound credits are in [sfx/CREDITS-sounds.md](sfx/CREDITS-sounds.md), pixelfx licence notes in [vendor/pixelfx/NOTICE.md](vendor/pixelfx/NOTICE.md).
 
-Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diyar Efendisi ile birer düello yap. Efendi yarı canda ikinci faza geçer. Kazandığın teknikler tüm sınıflara açılır. Finalde güç puanı en yüksek efendi geri döner. Kayıt tarayıcıda sınıf başına tutulur. Depolama kapalıysa sekmeyi kapatana kadar oynayabilirsin.
+## Development
 
-**Enter** Hızlı Maç, **T** Antrenman, **Esc** duraklat, ardından **H** Hamle Listesi, **Q** ana menü. **A/D** hareket, **J/K/I** hafif, ağır, özel, **L** blok, **Boşluk** kaçış.
+- `js/main.js`: renderer, rig, combat, AI, finishers, realms and the game loop.
+- `js/styles.js`: weapon-family fighting styles and culture stances.
+- `js/legends.js`: warrior pools per realm, weapons, head looks, story, motives and life cards.
+- `js/lang.js`: English translations. Source text is Turkish, English is the default.
+- `js/<realm>.js`: realm modules (alley, hellas, egypt, steppe, ottoman, tilt, boxing, olympus).
+- `bash tools/setup.sh` clones the toolchain repos into `tools/` and installs earshot.
+- Self tests: open the game and run `__omGame.runSelfTests()` in the console; every entry should pass.
 
-İlk isabetten sonra, ayaklarının altındaki çizgi yeşilken ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
-
-## Savaşçıya özel dövüş (v5)
-Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla özel hareketi var:
-| Sınıf | Tarz | Özel (I) |
-|---|---|---|
-| Murmillo | kalkan arkasından gladius saplama | Kalkan darbesi (sersemletir) |
-| Thraex | eğri sica, alçak kesikler | Diz arkası (yavaşlatır) |
-| Viking | balta+yuvarlak kalkan, geniş savuruş | Kalkan çengeli (kalkanı açar) |
-| Berserker | iki el, hızlı ama zırhsız | Öfke (hasar↑, savunma↓) |
-| Samuray | iki elli kamae, hızlı çekiş | İai atılışı |
-| Ronin | alçak duruş | Karşı duruş (parry→kesik) |
-| Cermen şövalyesi | yarım kılıç / uzun kılıç | Mordhau (kabzayla vurur) |
-| Polonyalı | mızrak benzeri delici | Delici hamle |
-
-**Parçalanma:** ağır/kritik vuruşlar kolu koparabilir; kılıç kolu kopan dövüşçü yere düşen silahı diğer eliyle alıp tek kol devam eder. Kanama, yanma, sakatlık durumları HUD'da.
-**Savaş alanı:** mangallar/şenlik ateşi/fenerler devrilir ve yakar, buzda kayılır, duvarlara kan sıçrar, Cermen bölümünde yıldırım düşer, kuşlar havalanır.
-**Yeni finişerler:** iugulatio, kalkanla ezme, balta fırlatma, şenlik ateşi, seppuku (kaybeden samuray), mordhau, misericorde.
-Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlendi (sounds.json → CLEAR). Yeni pixelfx efektleri: weather/fireflies, status/burning, impacts/ground-slam.
-
-## Tarayıcı testleri
-
-Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` seçili diyarı ve kampanya verisini sınar. Python Playwright ve Chrome kuruluysa `py tests/browser.py` geçici bir profilde on diyarı dolaşır, yirmi sınıfın J K zincirini, yeni bitirişleri ve atlı geçişi dener. Kampanya kontrolü her basamağın son darbesini doğrudan uygular ve sayfayı yenileyerek kaydı doğrular. Oynamak için bu test bağımlılıkları gerekmez.
-
-
-## Ares'in Kum Saati (hikâye modu)
-Savaş tanrısı Ares, ölüm anında yakalanmış savaşçı ruhlarını kanlı bir kum saatine hapsetti. Sen adı olmayan bir tanesin: her düelloda başka bir çağın, başka bir savaşçının bedenine girersin. On iki diyarı (haydut sokağı, Kolezyum, Attika, Nil, fiyort, 1985 Las Vegas boks ringi, Kyoto, bozkır, Edirne, Marienburg, turnuva, Olimpos) geçersen Zeus'la son düelloya çıkarsın.
-- Her diyarda 6 kültüre özgü savaşçı, kendi silahları (trident, hasta, dane baltası, naginata, yari, nodachi, gürz, teber, kılıç, hopeş, keraunos...). Her el başka beden, başka silah.
-- Her düello öncesi iki savaşçının hayat kartı: doğum yılı ve yeri, ölüm yılı, yaşı ve ölüm sebebi.
-- Canlı seyirciler: dövüşü başlarıyla takip eder, sohbet eder, alkışlar, vuruşlara gecikmeli tepki verip ayağa fırlar; çağa göre şapka ve kıyafet.
-- Yeni sesler earshot (`notify/single`, `complete/shutter`, `party_popper/pop`, `whistle/person`, `swell/gong`, `brass/low`) ile üretildi, sfxwright `layer/edit/check/register/ship` ile işlendi (CLEAR).
+See [AGENTS.md](AGENTS.md) for the full guide used by coding agents.

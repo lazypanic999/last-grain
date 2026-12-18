@@ -11,6 +11,8 @@ import { alley } from './alley.js';
 import { boxing } from './boxing.js';
 import { olympus } from './olympus.js';
 import { fightStyles } from './styles.js';
+import { L as LT, lang, setLang, MISSED } from './lang.js';
+window.__missed = MISSED;
 import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, WHY, rng } from './legends.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -116,7 +118,7 @@ const GL = {
 };
 function textW(s, sc) { return s.length * 4 * sc - sc; }
 function text(s, x, y, sc = 1, c = '#fff', sh = OUT, align = 'l') {
-  s = s.toLocaleUpperCase('tr-TR');
+  s = LT(String(s)); s = lang() === 'en' ? s.toUpperCase() : s.toLocaleUpperCase('tr-TR');
   const base = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (align === 'c') x -= textW(s, sc) / 2; else if (align === 'r') x -= textW(s, sc);
   x = R(x); y = R(y);
@@ -2693,6 +2695,7 @@ const game = {
     if (this.state === 'complete') { if (tap('Enter')) goHome(); return; }
     if (this.state === 'story') { stepStory(); this.idleAnim(); this.tickEvents(); return; }
     if (this.state === 'title' && tap('KeyY')) { this.mode = 'road'; road.last = 'kum'; beginRoad(); return; }
+    if (this.state === 'title' && tap('KeyG')) { setLang(lang() === 'en' ? 'tr' : 'en'); updateHelp(); SFX.blip(); return; }
     if (this.state === 'title' && tap('KeyT')) { this.mode = 'practice'; this.state = 'select'; return; }
     if (this.state === 'title') { if (tap('Enter', 'Space', 'KeyJ')) { SFX.gate(); this.state = 'select'; } this.idleAnim(); return; }
     if (this.state === 'select') {
@@ -2779,6 +2782,15 @@ const game = {
 //  Çizim
 // ============================================================
 const [sil, sg] = mkCanvas(W, H);
+function updateHelp() {
+  const h = document.getElementById('help'); if (!h) return;
+  h.innerHTML = lang() === 'en'
+    ? '<b>A / D</b> move &nbsp; <b>J</b> light &nbsp; <b>K</b> heavy &nbsp; <b>I</b> special &nbsp; <b>L</b> (hold) block &nbsp; <b>Space</b> evade &nbsp; <b>U</b> realm action &nbsp; <b>Esc</b> pause &middot; <b>H</b> move list &nbsp; <b>M</b> sound &nbsp; <b>G</b> language<br>Pick difficulty with <b>A / D</b> in the menu. After a hit, press J on green to chain. Press too early and the chain breaks. Vary your strikes: repeating the same move weakens it.<br><span style="opacity:.6">Effects: pixelfx &middot; Sounds: earshot + sfxwright &middot; Game feel: opengame</span>'
+    : '<b>A / D</b> hareket &nbsp; <b>J</b> hafif &nbsp; <b>K</b> ağır &nbsp; <b>I</b> özel &nbsp; <b>L</b> (basılı) kalkan &nbsp; <b>Space</b> kaçış &nbsp; <b>U</b> diyar tekniği &nbsp; <b>Esc</b> duraklat &middot; <b>H</b> hamle listesi &nbsp; <b>M</b> ses &nbsp; <b>G</b> dil<br>Menüde <b>A / D</b> ile zorluk seç. İsabetten sonra yeşilde J ile zincir kur. Erken basarsan zincir kopar. Vuruşlarını çeşitlendir: aynı hamleyi tekrarlamak onu zayıflatır.<br><span style="opacity:.6">Efektler: pixelfx &middot; Sesler: earshot + sfxwright &middot; Oyun hissi: opengame</span>';
+  document.title = lang() === 'en' ? 'LAST GRAIN: The Hourglass of Ares' : "LAST GRAIN: Ares'in Kum Saati";
+  document.documentElement.lang = lang();
+}
+updateHelp();
 function goHome() {
   game.match = null; game.paused = game.list = false; game.state = 'title'; game.mode = 'quick'; game.timeScale = 1;
   game.fin = null; game.zoom = 1; props.length = emitters.length = 0;
@@ -2791,7 +2803,7 @@ function panel(x,y,w,h) {
 function center(s,y,sc=1,color='#f4e4c4') { text(s,W/2,y,sc,color,OUT,'c'); }
 function drawDifficulty(y) {
   const d=game.difficulty;
-  center('A / D     ZORLUK     < '+d.name+' >',y,2,d.color);
+  center('A / D     ZORLUK     < '+LT(d.name)+' >',y,2,d.color);
   center('Rakip hasarı %'+Math.round(d.damage*100)+'     Kombo '+TUNE.linkStartMs+' - '+linkEnd(player)+' ms',y+19);
 }
 function drawPause() {
@@ -2864,7 +2876,7 @@ function drawHUD() {
   // özel hareket ve durumlar
   for (const [F, x, al] of [[player, 12, 'l'], [enemy, W - 12, 'r']]) {
     const sp = F.moves.special, ready = F.cool <= 0;
-    text((al === 'l' ? 'I: ' : '') + sp.name + (ready ? '' : ' ' + Math.ceil(F.cool / 60) + 'S'), x, 33, 1, ready ? '#ffd34d' : '#8a7a68', OUT, al);
+    text((al === 'l' ? 'I  ' : '') + sp.name + (ready ? '' : '  ' + Math.ceil(F.cool / 60) + 'S'), x, 33, 1, ready ? '#ffd34d' : '#8a7a68', OUT, al);
     const tags = [F.disarmed && ['SİLAHSIZ','#ffe4ad'], F.tired && ['YORGUN', '#ff9050'], F.rage > 0 && ['ÖFKE', '#ff4a3a'], F.burn > 0 && ['YANIYOR', '#ff9a2e'], F.bleed > 0 && ['KANIYOR', '#d22a24'], F.slow > 0 && ['SAKAT', '#c8a070'], (F.lost.w || F.lost.s) && ['TEK KOL', '#ff7a6a'], F.guardBroken > 0 && ['KALKAN ACIK', '#ffd34d']].filter(Boolean);
     tags.forEach(([t, c], i) => text(t, al === 'l' ? x + i * 44 : x - i * 44, 41, 1, c, OUT, al));
   }
@@ -2959,11 +2971,12 @@ function render() {
   }
   if (game.state === 'title') {
     ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
-    text('ARENA', W / 2, 33, 8, '#f0c060', '#4a1a12', 'c');
+    text('LAST GRAIN', W / 2, 33, 8, '#f0c060', '#4a1a12', 'c');
     text('ON İKİ ÇAĞIN DÜELLOSU', W / 2, 84, 2, '#f3e2b0', OUT, 'c');
     panel(90,107,300,124);
     drawDifficulty(119);
     center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2); center("Y   HİKAYE: ARES'İN KUM SAATİ",206,2,'#ffcf73');
+    center('G   '+(lang()==='en'?'LANGUAGE: ENGLISH':'DİL: TÜRKÇE'),236,1,'#97dfd1');
     return;
   }
   if (game.state === 'select') { drawSelect(); return; }
@@ -3203,7 +3216,7 @@ function drawRoad(end) {
     center((m.step+1)+' / '+total+'     '+d.name+'    -    '+(m.final?'SON DÜELLO':m.name),38,2,'#ffd477');
     drawBio(player, 14, 58, 'BU DÜELLODA RUHUN BU BEDENDE');
     drawBio(enemy, 246, 58, m.final ? 'SON RAKİP' : m.boss ? 'DİYAR EFENDİSİ' : 'RAKİP');
-    wrap(m.final ? STORY.final[0].text : ch?.rivals[m.rank] || d.intro, 104).forEach((l,i)=>center(l,142+i*10));
+    wrap(LT(m.final ? STORY.final[0].text : ch?.rivals[m.rank] || d.intro), 104).forEach((l,i)=>center(l,142+i*10));
     center(d.teaches+'   /   '+d.intro,166,1,'#97dfd1');
     if (game.timer >= 150 && (game.tick >> 5) & 1) center('ENTER   DÖVÜŞ',182,2,'#ffffff');
   }
@@ -3247,7 +3260,7 @@ function drawSelect() {
   LEVEL_ORDER.forEach((id,i)=>{
     const x=13+i%6*76,y=32+Math.floor(i/6)*25,on=i===game.sel;
     ctx.fillStyle=on?'#e8b65a':'#302635';ctx.fillRect(x,y,73,21);
-    text((i<10?((i+1)%10)+' ':'')+LEVELS[id].name,x+37,y+8,1,on?'#221321':'#d7c9b4',null,'c');
+    text((i<10?((i+1)%10)+'  ':'')+LEVELS[id].name,x+37,y+8,1,on?'#221321':'#d7c9b4',null,'c');
   });
   panel(23,97,434,36); center(d.sub,104,2); center(d.teaches+'    /    '+(POOLS[LV.id]?.list.length || 2)+' FARKLI SAVAŞÇI, HER EL YENİ BEDEN',121);
   panel(0,251,W,19);center('A / D   DİYAR     ENTER   SEÇ     ESC   GERİ',258);
@@ -3293,7 +3306,7 @@ function startStory(pages, done) { game.story = { pages, i: 0, t: 0, done }; gam
 function stepStory() {
   const S = game.story, page = S.pages[S.i]; S.t++;
   if (tap('Enter', 'KeyJ', 'Space')) {
-    if (S.t < page.text.length * 1.2) S.t = 9999;
+    if (S.t < LT(page.text).length * 1.2) S.t = 9999;
     else if (++S.i >= S.pages.length) { game.story = null; S.done(); }
     else { S.t = 0; SFX.blip(); }
   }
@@ -3307,9 +3320,9 @@ function drawStory() {
   for (let i = 0; i < 20; i++) { const w = Math.abs(10 - i) + 1; ctx.fillStyle = '#c8b89833'; ctx.fillRect(hx - w, hy - 20 + i * 2, w * 2 + 1, 2); }
   ctx.fillStyle = '#b02a22'; for (let i = 0; i < 6; i++) { const w = 6 - i; ctx.fillRect(hx - w, hy + 18 - i * 2, w * 2 + 1, 2); }
   ctx.fillRect(hx, hy - 2 + R(fall * 18), 1, 2);
-  text(page.title, W / 2, 102, textW(page.title, 3) > 460 ? 2 : 3, '#ffd477', '#3a1a0a', 'c');
+  text(page.title, W / 2, 102, textW(LT(page.title), 3) > 460 ? 2 : 3, '#ffd477', '#3a1a0a', 'c');
   text(page.sub, W / 2, 128, 1, '#c8a878', OUT, 'c');
-  const shown = page.text.slice(0, Math.floor(S.t / 1.2));
+  const shown = LT(page.text).slice(0, Math.floor(S.t / 1.2));
   wrap(shown, 92).forEach((l, i) => text(l, W / 2, 150 + i * 12, 1, '#f4e4c4', OUT, 'c'));
   if ((game.tick >> 5) & 1) text('ENTER', W / 2, 238, 1, '#ffffff', OUT, 'c');
   text((S.i + 1) + ' / ' + S.pages.length, W - 10, 256, 1, '#8a7a68', OUT, 'r');
@@ -3323,7 +3336,7 @@ function drawBio(F, x, y, label, w = 220) {
   const b = F.bio; if (!b) return;
   text('DOĞUM  ' + b.born, x + 5, y + 32, 1, '#f4e4c4');
   text('ÖLÜM   ' + b.died, x + 5, y + 42, 1, '#f4e4c4');
-  wrap(b.cause, Math.floor((w - 10) / 4)).slice(0, 2).forEach((l, i) => text(l, x + 5, y + 54 + i * 10, 1, '#ff9a7a'));
+  wrap(LT(b.cause), Math.floor((w - 10) / 4)).slice(0, 2).forEach((l, i) => text(l, x + 5, y + 54 + i * 10, 1, '#ff9a7a'));
 }
 
 for (const id of LEVEL_ORDER) buildLevel(id);

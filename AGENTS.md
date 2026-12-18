@@ -1,4 +1,4 @@
-# AGENTS.md: Arena: On İki Çağın Düellosu
+# AGENTS.md: LAST GRAIN (The Hourglass of Ares)
 
 2D pixel-art, tarayıcıda çalışan 1v1 silah düellosu (oyuncu vs AI). Vanilla JS + canvas, build adımı yok.
 Kullanıcı Türkçe konuşur; cevaplar ve oyundaki metinler Türkçe.
@@ -55,3 +55,15 @@ A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Spac
 - Yeni silahlar ve kafa görünümleri (`LOOKS`) legends.js içinde; `Fighter.configure` `pal`, `moves`, `look`, `title`, `bio` alanlarını okur.
 - Yeni diyarlar: `js/boxing.js` (Las Vegas 1985, eldiven, ipler, neon, TV ışık rigi, `noSever`), `js/olympus.js` (tanrılar, yıldırım). Realm modülleri `drawFront` (dövüşçülerin önünde çizim) ve `flesh` (vuruş sesi) alanlarını kullanabilir.
 - Seyirciler `reviveCrowd` ile yeniden çizilir (6 kare: otur, sola/sağa bak, alkış, tek kol, ayağa fırla). Çağa göre şapka/kıyafet `CROWD_STYLE` içinde.
+
+## Dil (js/lang.js)
+- Oyun İngilizce varsayılanla açılır, başlık ekranında G ile Türkçeye geçer (`lastgrain.lang`). Kaynak metinler Türkçe yazılır; `text()` her metni `L()`'den geçirir.
+- Yeni bir metin eklerken `PAIRS` listesine İngilizcesini ekle. Arayüz satırlarında parçaları en az iki boşluk, " / " ya da " - " ile ayır; `L()` parçaları ayrı ayrı çevirir. Sayılı parçalar için `PREFIX`/`SUFFIX` kuralları var.
+- Konsolda `[...__missed]` çevrilmemiş metinleri listeler.
+
+## Dövüş stilleri (js/styles.js)
+- `styleFor(silah, kalkan)` silah ailesini seçer (spearShield, spearTwoHand, polearm, shortSword, curved, khopesh, mace, nodachi, bolt). `flavor(M, diyar, stil)` stili uygular, kültür duruşunu (`CULTURE`) ekler ve her hafif/ağır saldırıya yüksek/alçak `alts` üretir; `startAtk` bunlardan rastgele seçer.
+- `mass` silahın ağırlığıdır; vuruş donması ve sarsıntı onunla ölçeklenir, 1.3 ve üstü küt darbe efekti çıkarır.
+
+## GitHub
+- Repo: https://github.com/lazypanic999/last-grain (herkese açık). Commit mesajları İngilizce, yazar Doğukan Sağlık.
