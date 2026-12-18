@@ -10,6 +10,7 @@ import { tilt } from './tilt.js';
 import { alley } from './alley.js';
 import { boxing } from './boxing.js';
 import { olympus } from './olympus.js';
+import { fightStyles } from './styles.js';
 import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, WHY, rng } from './legends.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -17,14 +18,14 @@ import { FX, PAL, FxLayer } from './fx.js';
 // Oyun hissi ayarları: opengame game-feel tablosuna göre (orta vuruş 45–70 ms donma / 0.25–0.45 travma,
 // ağır 80–120 ms / 0.55–0.85). tuning.json yüklenirse üzerine yazar.
 const TUNE = {
-  linkStartMs: 80, linkEndMs: 200, bufferMs: 50, lightCost: 12, heavyCost: 26, specialCost: 30, missCost: 10, missMs: 270, earlyMs: 180, repeat2: 0.7, repeat3: 0.4, refund: 5, parryMs: 75,
+  linkStartMs: 70, linkEndMs: 250, bufferMs: 70, lightCost: 10, heavyCost: 21, specialCost: 26, missCost: 7, missMs: 220, earlyMs: 120, repeat2: 0.82, repeat3: 0.6, refund: 6, parryMs: 95,
   hitstopLightMs: 65, hitstopHeavyMs: 115, hitstopBlockMs: 55, hitstopKoMs: 170, shakeMax: 11, shakeScale: 1.35, kick: 5, traumaDecay: 1.5, animFps: 15, rays: 1, gore: 1 };
 fetch('./tuning.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.values) for (const v of j.values) if (v.id in TUNE) TUNE[v.id] = v.value; }).catch(() => {});
 // Zor, ilk sürümün zamanlamasını ve saldırı sıklığını korur.
 const difficulties = [
-  {id:'easy', name:'Kolay', damage:.5, defense:.42, delay:10, regen:1.5, extraMs:100, grace:12, color:'#89e9bf'},
-  {id:'normal', name:'Normal', damage:.75, defense:.73, delay:5, regen:1.2, extraMs:50, grace:6, color:'#ffcf73'},
-  {id:'hard', name:'Zor', damage:1, defense:1, delay:0, regen:1, extraMs:0, grace:0, color:'#ff967b'},
+  {id:'easy', name:'Kolay', damage:.42, defense:.36, delay:12, regen:1.5, extraMs:100, grace:12, color:'#89e9bf'},
+  {id:'normal', name:'Normal', damage:.64, defense:.62, delay:7, regen:1.2, extraMs:50, grace:6, color:'#ffcf73'},
+  {id:'hard', name:'Zor', damage:.9, defense:.9, delay:2, regen:1, extraMs:0, grace:0, color:'#ff967b'},
 ];
 const difficultyKey = 'arena.zorluk';
 function savedDifficulty() {
@@ -861,6 +862,7 @@ const MH = (o) => MA({ k: 'heavy', wind: 21, act: 6, rec: 24, dmg: 18, cost: 26,
 const MS = (o) => MA({ k: 'special', wind: 14, act: 7, rec: 22, dmg: 6, cost: 30, kb: 3, stun: 20, lunge: 2, gdmg: 1, sever: 0, cool: 300, ...o });
 const LEGS = { wide: [-30, -12, 30, 10], lunge: [-44, -20, 44, 16], low: [-46, -18, 48, 24], std: [-22, -8, 24, 8] };
 const Q = (lean, su, sf, wu, wf, sw, legs = 'std', hy = 2) => { const l = LEGS[legs]; return P(lean, su, sf, wu, wf, sw, l[0], l[1], l[2], l[3], hy); };
+const FS = fightStyles({ Q, MA, MH });
 
 const MOVES = {
   // Murmillo: kalkan önde, gladius kalça hizasında; kısa saplamalar ve kalkan darbesi
@@ -1159,6 +1161,7 @@ class Fighter {
     this.buffer = null;
     if (this.tired || this.disarmed || (atk.k === 'special' && this.cool > 0)) return;
     this.onBeat = false; this.sequence = input; this.evaded = this.riposte = this.parried = 0;
+    if (atk.alts && atk.k !== 'special' && Math.random() < 0.6) atk = { ...atk, ...pick(atk.alts) };
     this.atk = this === enemy && game.difficulty.delay ? {...atk, wind:atk.wind+game.difficulty.delay} : atk;
     this.combo = combo; this.hitDone = false; this.broken = false;
     this.miss = false; this.penalty = 0; this.contact = null; this.perfect = combo > 0;
@@ -1466,7 +1469,8 @@ class Fighter {
       if (heavy) opp.bleed += 90;
       if (LV.id === 'alley') SFX.play('fist'); else SFX.flesh(heavy);
     }
-    const weight = clamp(dmg / (heavy ? 20 : 10), .7, 1.12);
+    const mass = this.moves.mass || 1, weight = clamp(dmg / (heavy ? 20 : 10), .7, 1.12) * mass;
+    if (mass >= 1.3) fxWorld.spawn(FX.bluntHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, seed: R(rnd(1, 99)) });
     game.feedback((heavy ? .72 : .37) * weight + (label ? .09 : 0),
       msF((heavy ? TUNE.hitstopHeavyMs : TUNE.hitstopLightMs) * weight), f, [this, opp]);
     if (heavy || label === 'KRİTİK') { fxWorld.spawn(FX.critHit, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, palette: PAL.blood, flip: f < 0, seed: R(rnd(1, 99)) }); game.flash = 0.22; }
@@ -3122,6 +3126,7 @@ function registerRealm(d) {
       light:M.light.map((a,j)=>({...a,name:r.attacks[j],...r.light?.[j]})),
       heavy:{...M.heavy,name:r.attacks[3],...r.heavy},special:{...M.special,...r.special}
     };
+    MOVES[kind] = FS.flavor(MOVES[kind], id, r.light ? null : FS.styleFor(weapon, shield));
   }
   const fin=[], finNames={};
   for(const [i,[name,poses,action,need]] of finishers.entries()) {
@@ -3249,6 +3254,7 @@ function drawSelect() {
 }
 
 game.unlocked = road.unlocks;
+for (const [kind,realm] of [['murmillo','rome'],['thraex','rome'],['viking','north'],['berserker','north'],['samurai','japan'],['ronin','japan'],['teuton','teuton'],['polish','teuton']]) MOVES[kind] = FS.flavor(MOVES[kind], realm, null);
 for (const [kind,M] of Object.entries(MOVES)) M.combos = makeCombos(kind,M);
 // ---------- Ares'in Kum Saati: kültüre özgü savaşçı havuzları ----------
 const POOLS = {};
@@ -3260,7 +3266,9 @@ for (const [realm, P] of Object.entries(LEG.POOLS)) {
     const pick2 = (k) => v[k] ?? B[k];
     const spec = { ...B, kind: v.base, weapon: v.weapon, shield: v.shield ?? B.shield ?? 'none', helm: pick2('helm'), body: pick2('body'), legs: pick2('legs'),
       cape: pick2('cape'), fur: pick2('fur'), capeCross: pick2('capeCross'), emblem: pick2('emblem'), manica: pick2('manica'), tattoo: pick2('tattoo'),
-      look: v.look || null, pal, moves: v.stats ? { ...M, stats: { ...M.stats, ...v.stats } } : M, title: v.title, vid };
+      look: v.look || null, pal, moves: null, title: v.title, vid };
+    const styled = FS.flavor({ ...M, stats: { ...M.stats, ...(v.stats || {}) } }, realm, FS.styleFor(v.weapon, spec.shield));
+    styled.combos = makeCombos(v.base, styled); spec.moves = styled;
     return Object.assign(v, { vid, spec });
   }) };
 }

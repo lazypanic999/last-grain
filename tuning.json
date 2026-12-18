@@ -6,168 +6,168 @@
       "value": 65,
       "min": 0,
       "max": 140,
-      "label": "Hafif vuru\u015f donmas\u0131 (ms)"
+      "label": "Hafif vuruş donması (ms)"
     },
     {
       "id": "hitstopHeavyMs",
       "value": 115,
       "min": 0,
       "max": 220,
-      "label": "A\u011f\u0131r vuru\u015f donmas\u0131 (ms)"
+      "label": "Ağır vuruş donması (ms)"
     },
     {
       "id": "hitstopBlockMs",
       "value": 55,
       "min": 0,
       "max": 140,
-      "label": "Kalkan donmas\u0131 (ms)"
+      "label": "Kalkan donması (ms)"
     },
     {
       "id": "hitstopKoMs",
       "value": 170,
       "min": 0,
       "max": 400,
-      "label": "Nakavt donmas\u0131 (ms)"
+      "label": "Nakavt donması (ms)"
     },
     {
       "id": "shakeMax",
       "value": 11,
       "min": 0,
       "max": 24,
-      "label": "En b\u00fcy\u00fck ekran sars\u0131nt\u0131s\u0131 (px)"
+      "label": "En büyük ekran sarsıntısı (px)"
     },
     {
       "id": "shakeScale",
       "value": 1.35,
       "min": 0,
       "max": 3,
-      "label": "Sars\u0131nt\u0131 \u00e7arpan\u0131"
+      "label": "Sarsıntı çarpanı"
     },
     {
       "id": "kick",
       "value": 5,
       "min": 0,
       "max": 12,
-      "label": "Vuru\u015f y\u00f6n\u00fcne tepme (px)"
+      "label": "Vuruş yönüne tepme (px)"
     },
     {
       "id": "traumaDecay",
       "value": 1.5,
       "min": 0.3,
       "max": 4,
-      "label": "Sars\u0131nt\u0131n\u0131n s\u00f6nme h\u0131z\u0131"
+      "label": "Sarsıntının sönme hızı"
     },
     {
       "id": "animFps",
       "value": 15,
       "min": 8,
       "max": 60,
-      "label": "Karakter animasyon kare h\u0131z\u0131"
+      "label": "Karakter animasyon kare hızı"
     },
     {
       "id": "rays",
       "value": 1,
       "min": 0,
       "max": 1,
-      "label": "I\u015f\u0131k huzmeleri"
+      "label": "Işık huzmeleri"
     },
     {
       "id": "gore",
       "value": 1,
       "min": 0,
       "max": 3,
-      "label": "Kol kopma olas\u0131l\u0131\u011f\u0131 \u00e7arpan\u0131"
+      "label": "Kol kopma olasılığı çarpanı"
     },
     {
       "id": "linkStartMs",
-      "value": 80,
+      "value": 70,
       "min": 30,
       "max": 150,
-      "label": "Temastan sonra zincir ba\u015flang\u0131c\u0131 (ms)"
+      "label": "Temastan sonra zincir başlangıcı (ms)"
     },
     {
       "id": "linkEndMs",
-      "value": 200,
+      "value": 250,
       "min": 160,
       "max": 320,
       "label": "Zincir sonu (ms)"
     },
     {
       "id": "bufferMs",
-      "value": 50,
+      "value": 70,
       "min": 16,
       "max": 80,
       "label": "Girdi tamponu (ms)"
     },
     {
       "id": "lightCost",
-      "value": 12,
+      "value": 10,
       "min": 5,
       "max": 25,
       "label": "Hafif maliyet"
     },
     {
       "id": "heavyCost",
-      "value": 26,
+      "value": 21,
       "min": 10,
       "max": 40,
-      "label": "A\u011f\u0131r maliyet"
+      "label": "Ağır maliyet"
     },
     {
       "id": "specialCost",
-      "value": 30,
+      "value": 26,
       "min": 10,
       "max": 50,
-      "label": "\u00d6zel maliyet"
+      "label": "Özel maliyet"
     },
     {
       "id": "missCost",
-      "value": 10,
+      "value": 7,
       "min": 0,
       "max": 25,
       "label": "Iska maliyeti"
     },
     {
       "id": "missMs",
-      "value": 270,
+      "value": 220,
       "min": 80,
       "max": 500,
-      "label": "Iska toparlanmas\u0131 (ms)"
+      "label": "Iska toparlanması (ms)"
     },
     {
       "id": "earlyMs",
-      "value": 180,
+      "value": 120,
       "min": 50,
       "max": 350,
-      "label": "Erken bas\u0131\u015f cezas\u0131 (ms)"
+      "label": "Erken basış cezası (ms)"
     },
     {
       "id": "repeat2",
-      "value": 0.7,
+      "value": 0.82,
       "min": 0,
       "max": 1,
-      "label": "\u0130kinci tekrar"
+      "label": "İkinci tekrar"
     },
     {
       "id": "repeat3",
-      "value": 0.4,
+      "value": 0.6,
       "min": 0,
       "max": 1,
-      "label": "\u00dc\u00e7\u00fcnc\u00fc tekrar"
+      "label": "Üçüncü tekrar"
     },
     {
       "id": "refund",
-      "value": 5,
+      "value": 6,
       "min": 0,
       "max": 10,
       "label": "Kusursuz iadesi"
     },
     {
       "id": "parryMs",
-      "value": 75,
+      "value": 95,
       "min": 30,
       "max": 120,
-      "label": "Savma s\u00fcresi (ms)"
+      "label": "Savma süresi (ms)"
     }
   ]
 }
