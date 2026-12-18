@@ -14,7 +14,7 @@ Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: 
 
 | Repo | Ne için | Nasıl |
 |---|---|---|
-| patch-gg/pixelfx | Görsel efektler (ateş, darbe, hava, kuş, durum) | Gereken dosyayı `tools/pixelfx/` içinden `vendor/pixelfx/` altına **aynı yolla** kopyala (`_lib.js` ve `core/` bağımlılıkları dahil), `js/fx.js` içinde FX haritasına ekle. LICENSE/NOTICE korunur. |
+| patch-gg/pixelfx | Görsel efektler (ateş, darbe, hava, kuş, durum) | Gereken dosyayı `tools/pixelfx/src/` içinden `vendor/pixelfx/` altına **aynı yolla** (ör. `src/fx/fire/torch.js` → `vendor/pixelfx/fx/fire/torch.js`) kopyala (`_lib.js` ve `core/` bağımlılıkları dahil), `js/fx.js` içinde FX haritasına ekle. LICENSE/NOTICE korunur. |
 | Leonxlnx/earshot | Tüm sesler | `earshot make --sound <id> --n 3 --mono -o sfx/<ad>.mp3`; ses listesi: `earshot sounds` |
 | m4bwav/sfxwright | Sesleri işleme ve onay | `python3 tools/sfxwright/skills/sfxwright/scripts/sfx.py` → `vary`, `layer --align peak`, `scene`, `edit`, `loop`, `check`, `register`, `ship` (`sfx/sounds.json` CLEAR olmalı) |
 | nexu-io/opengame | Oyun hissi ve test sözleşmesi | `tools/opengame/skills-v2/game/references/game-feel-craft.md` (trauma²'li shake, hitstop, input buffer), `tuning.json`, `window.__omGame` (`runSelfTests()` hepsi pass olmalı) |
