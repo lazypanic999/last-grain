@@ -67,3 +67,7 @@ None recorded.
 - lyre.mp3 — earshot tambourine/hit · sfxwright
 
 - shore.mp3 — earshot waves/sand · sfxwright
+
+- dune.mp3 — earshot snake/rattle · sfxwright
+
+- temple.mp3 — earshot frame_drum/deep · sfxwright

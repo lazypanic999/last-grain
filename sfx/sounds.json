@@ -2689,6 +2689,92 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "dune",
+   "event": "snake/rattle",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.361,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "dune.mp3",
+     "sha256": "6d0667147e33ed621e0336c615f2033017d062a8b0f530e1e28b5b778b45497a",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "snake/rattle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "tidy",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "temple",
+   "event": "frame_drum/deep",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.672,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "temple.mp3",
+     "sha256": "ac4ae48cb174460d8f03c3638ab1f0b7698bc0ad40c1040e570ada52132dc1fa",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "frame_drum/deep",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "peak",
+       "value": -4.0,
+       "date": "2026-12-18"
+      },
+      {
+       "op": "tidy",
+       "value": null,
+       "date": "2026-12-18"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

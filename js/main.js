@@ -3,6 +3,7 @@
 import { readRoad, writeRoad, encounter, record, score, testRoad } from './campaign.js';
 import { landscape } from './realms.js';
 import { hellas } from './hellas.js';
+import { egypt } from './egypt.js';
 import { alley } from './alley.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
@@ -931,7 +932,7 @@ class Fighter {
     Object.assign(this, { x, face, vx: 0, hp: 100, dhp: 100, st: 100, state: 'idle', t: 0, pose: { ...POSES.idle }, rot: 0, rotV: 0,
       flash: 0, wounds: [], atk: null, hitDone: false, trail: [], walkPh: 0, walkAmp: 0, invuln: false, buffer: null, dead: false,
       landed: false, stun: 0, swordBlood: 0, dripT: 0, guardFlash: 0, stepAcc: 0, spose: null, stepT: 0, lastState: '', headless: false, helmetless: false, noWeapon: false, noShield: false, fallDir: -1, finPose: null, finK: 0.2, hitPose: null, sway: 0, swayV: 0, walkTo: null, noFace: false,
-      sequence: '', evaded: 0, history: [], tired: false, repeat: 0, lastMove: null, factor: 1, broken: false, contact: null, penalty: 0,
+      disarmed:0, sequence: '', evaded: 0, history: [], tired: false, repeat: 0, lastMove: null, factor: 1, broken: false, contact: null, penalty: 0,
       miss: false, verdict: '', riposte: 0, parried: 0, perfect: false, attempted: 0, precise: 0, variety: new Set(),
       lost: { w: false, s: false }, weaponHand: 'w', combo: 0, cool: 0, rage: 0, bleed: 0, burn: 0, slow: 0, guardBroken: 0, pickupT: 0, char: 0, gore: [], dent: 0, ghost: 0 });
     if (this.burnFx) { this.burnFx.stop(); this.burnFx = null; }
@@ -1005,7 +1006,7 @@ class Fighter {
   }
 
   queue(inp) {
-    if (this.tired || game.state !== 'fight') return;
+    if (this.disarmed || this.tired || game.state !== 'fight') return;
     const key = ['dodge','special','heavy','light'].find(k => inp[k]);
     if (!key) return;
     const attack = ['windup','active','recover'].includes(this.state);
@@ -1058,6 +1059,7 @@ class Fighter {
       if (this.hp <= 0 && (this.bleed > 0 || this.burn > 0)) { this.hp = 0; const J = this.joints(); game.ko(opp, this, J.neck); return; }
     }
     this.syncBurnFx();
+    if (this.disarmed && --this.disarmed === 0) { this.noWeapon = this.weaponHand === 'none'; SFX.play('draw'); }
     if (this.buffer && game.tick - this.buffer.tick > msF(TUNE.bufferMs)) this.buffer = null;
     this.queue(inp);
     if (this.buffer?.link && ['active','recover'].includes(this.state)) this.startAtk(this.buffer.link.move, this.combo + 1, this.buffer.link.input);
@@ -1073,7 +1075,7 @@ class Fighter {
         const b = this.buffer;
         if (b && game.state === 'fight') {
           if (tryDodge()) break;
-          if (armed && b.k !== 'dodge' && !b.link) {
+          if (armed && !this.disarmed && b.k !== 'dodge' && !b.link) {
             const c = opener(this,opp,b);
             this.startAtk(c.move, 0, c.input);
           }
@@ -1266,6 +1268,10 @@ class Fighter {
     if (tr.length >= 2) { const p1 = tr[tr.length - 1], p0 = tr[tr.length - 2]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1) { sdx = p1.x - p0.x; sdy = p1.y - p0.y; } }
     const sn = Math.hypot(sdx, sdy) || 1; sdx /= sn; sdy /= sn;
     const mul = this.stats.dmg * (['bottle','club'].includes(this.weapon) ? 1.4 : 1) * (this === player && game.boost ? 1.18 : 1) * this.factor * (this.perfect ? 1.12 : 1) * (this.rage > 0 ? 1.4 : 1) * (this.lost.w || this.lost.s ? 0.85 : 1);
+    if (a.kind === 'hook' && LV.id === 'egypt' && opp.state !== 'block') {
+      opp.disarmed = 65; opp.noWeapon = true; SFX.play('chain');
+      popup('SİLAH DÜŞTÜ',opp.x,GROUND-88,'#ffd37a');
+    }
     const blocked = opp.state === 'block' && opp.face === -f && opp.guardBroken <= 0;
     if (blocked) {
       this.broken = true; this.penalty += 6; this.combo = 0;
@@ -2661,7 +2667,7 @@ function drawHUD() {
   for (const [F, x, al] of [[player, 12, 'l'], [enemy, W - 12, 'r']]) {
     const sp = F.moves.special, ready = F.cool <= 0;
     text((al === 'l' ? 'I: ' : '') + sp.name + (ready ? '' : ' ' + Math.ceil(F.cool / 60) + 'S'), x, 33, 1, ready ? '#ffd34d' : '#8a7a68', OUT, al);
-    const tags = [F.tired && ['YORGUN', '#ff9050'], F.rage > 0 && ['OFKE', '#ff4a3a'], F.burn > 0 && ['YANIYOR', '#ff9a2e'], F.bleed > 0 && ['KANIYOR', '#d22a24'], F.slow > 0 && ['SAKAT', '#c8a070'], (F.lost.w || F.lost.s) && ['TEK KOL', '#ff7a6a'], F.guardBroken > 0 && ['KALKAN ACIK', '#ffd34d']].filter(Boolean);
+    const tags = [F.disarmed && ['SİLAHSIZ','#ffe4ad'], F.tired && ['YORGUN', '#ff9050'], F.rage > 0 && ['OFKE', '#ff4a3a'], F.burn > 0 && ['YANIYOR', '#ff9a2e'], F.bleed > 0 && ['KANIYOR', '#d22a24'], F.slow > 0 && ['SAKAT', '#c8a070'], (F.lost.w || F.lost.s) && ['TEK KOL', '#ff7a6a'], F.guardBroken > 0 && ['KALKAN ACIK', '#ffd34d']].filter(Boolean);
     tags.forEach(([t, c], i) => text(t, al === 'l' ? x + i * 44 : x - i * 44, 41, 1, c, OUT, al));
   }
   for (let i = 0; i < 2; i++) {
@@ -2937,7 +2943,7 @@ function registerRealm(d) {
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas,egypt]) registerRealm(realm(realmKit));
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -3052,6 +3058,7 @@ window.__omGame = {
     r.repeat = { pass: factors.join() === [1,TUNE.repeat2,TUNE.repeat3,1].join(), detail: factors.join() };
     r.campaign = {pass:testRoad(ROAD_ORDER,LEVELS), detail:ROAD_ORDER.length*4+1+' düello ve kayıt döngüsü'};
     r.combos = { pass: Object.values(MOVES).every(m => m.combos.length >= 6 && m.combos.every(c => c.move.dmg && c.move.cost && c.window[1] > c.window[0])), detail: Object.keys(MOVES).length+' sınıf' };
+    r.egypt = {pass:MOVES.medjay.special.kind==='hook' && LEVELS.egypt.hazards[0].type==='sand',detail:'Hopeş ve kayan kum'};
     r.spear = {pass:WEAPONS.dory.reach > WEAPONS.xiphos.reach,detail:'Mızrak ve kısa kılıç'};
     r.alley = {pass:!!(WEAPONS.bottle && WEAPONS.club && MOVES.brawler.special.knock),detail:'Tutuş, silah ve aparkat'};
     r.realms = {pass: LEVEL_ORDER.every(id=>{
