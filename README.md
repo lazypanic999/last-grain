@@ -44,3 +44,21 @@ A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış
 ## Yol haritası
 1. Kolezyum (gladyatör) ✅
 2. Kuzey (viking, kar) 3. Turnuva (atlı mızrak) 4. Sokak (haydut yumruk kavgası)
+
+## Savaşçıya özel dövüş (v5)
+Her sınıfın kendi tutuşu, 3'lü kombosu, ağır vuruşu ve **I** tuşuyla özel hareketi var:
+| Sınıf | Tarz | Özel (I) |
+|---|---|---|
+| Murmillo | kalkan arkasından gladius saplama | Kalkan darbesi (sersemletir) |
+| Thraex | eğri sica, alçak kesikler | Diz arkası (yavaşlatır) |
+| Viking | balta+yuvarlak kalkan, geniş savuruş | Kalkan çengeli (kalkanı açar) |
+| Berserker | iki el, hızlı ama zırhsız | Öfke (hasar↑, savunma↓) |
+| Samuray | iki elli kamae, hızlı çekiş | İai atılışı |
+| Ronin | alçak duruş | Karşı duruş (parry→kesik) |
+| Cermen şövalyesi | yarım kılıç / uzun kılıç | Mordhau (kabzayla vurur) |
+| Polonyalı | mızrak benzeri delici | Delici hamle |
+
+**Parçalanma:** ağır/kritik vuruşlar kolu koparabilir; kılıç kolu kopan dövüşçü yere düşen silahı diğer eliyle alıp tek kol devam eder. Kanama, yanma, sakatlık durumları HUD'da.
+**Savaş alanı:** mangallar/şenlik ateşi/fenerler devrilir ve yakar, buzda kayılır, duvarlara kan sıçrar, Cermen bölümünde yıldırım düşer, kuşlar havalanır.
+**Yeni finişerler:** iugulatio, kalkanla ezme, balta fırlatma, şenlik ateşi, seppuku (kaybeden samuray), mordhau, misericorde.
+Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlendi (sounds.json → CLEAR). Yeni pixelfx efektleri: weather/fireflies, status/burning, impacts/ground-slam.

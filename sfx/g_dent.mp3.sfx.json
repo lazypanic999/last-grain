@@ -1,0 +1,16 @@
+{
+ "file": "g_dent.mp3",
+ "sha256": "d43153b8c53fae4e1a48c70832471088128fa8d9a534fb3c8b1bd87bc1a6de78",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright layer",
+  "title": "",
+  "author": "earshot renders layered with sfxwright",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

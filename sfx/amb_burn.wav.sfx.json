@@ -1,0 +1,16 @@
+{
+ "file": "amb_burn.wav",
+ "sha256": "2a1ba23c1bb1dd0dbd1c54d79051ec474617fa05419611dbee8193e61a1756d6",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright layer",
+  "title": "",
+  "author": "earshot renders layered with sfxwright",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

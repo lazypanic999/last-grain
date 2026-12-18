@@ -1,0 +1,16 @@
+{
+ "file": "g_slam.mp3",
+ "sha256": "74d740affbf685a60f6b43db1673290c79623f47dee4305516cbd32b9024f76c",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright layer",
+  "title": "",
+  "author": "earshot renders layered with sfxwright",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

@@ -15,8 +15,11 @@ import * as candle from '../vendor/pixelfx/fx/fire/candle.js';
 import * as snow from '../vendor/pixelfx/fx/weather/snow.js';
 import * as blossoms from '../vendor/pixelfx/fx/weather/cherry-blossoms.js';
 import * as rain from '../vendor/pixelfx/fx/weather/rain.js';
+import * as fireflies from '../vendor/pixelfx/fx/weather/fireflies.js';
+import * as burning from '../vendor/pixelfx/fx/status/burning.js';
+import * as groundSlam from '../vendor/pixelfx/fx/impacts/ground-slam.js';
 
-export const FX = { brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain };
+export const FX = { brazier, parry, hitSpark, critHit, bluntHit, bird, rays, aurora, campfire, torch, candle, snow, blossoms, rain, fireflies, burning, groundSlam };
 
 // Arena paletleri: efektlerin renklerini gün batımına ve kana göre ayarla
 export const PAL = {

@@ -1830,6 +1830,422 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "amb_burn",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "amb_burn.wav",
+     "sha256": "2a1ba23c1bb1dd0dbd1c54d79051ec474617fa05419611dbee8193e61a1756d6",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_axespin",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_axespin.mp3",
+     "sha256": "bfbd67dbd02f42e5f9a39516c9ebb1b0c664852e5ffeab223f6b6cfa932e7795",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_burn",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_burn.mp3",
+     "sha256": "940bc578a0e8dc8f78c1d88118f1c6d73d3a325f16f1f652eb6b97577154a56b",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_crack",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_crack.mp3",
+     "sha256": "9e22d3e9058fa32d3f903505ce697a763d56ed964308ba6cfa375a92650296b0",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_dent",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_dent.mp3",
+     "sha256": "d43153b8c53fae4e1a48c70832471088128fa8d9a534fb3c8b1bd87bc1a6de78",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_dismember",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_dismember.mp3",
+     "sha256": "429080868624ae6c15178aeeb326b46216b696680900db454c7921999ea4d414",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_skull",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_skull.mp3",
+     "sha256": "62dc0346dad104b9d070a255d4ea2f9f0f918e473a2c7ad1a808925c9df31f14",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_slam",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_slam.mp3",
+     "sha256": "74d740affbf685a60f6b43db1673290c79623f47dee4305516cbd32b9024f76c",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_splash",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_splash.mp3",
+     "sha256": "576723799e9586fe4907dd8db585f696b54b4ddadc7d7404052a080e3de39e02",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_stab",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_stab.mp3",
+     "sha256": "9171583ae7452693a9e5568dcb6b6fc18893a607c7d61b8dbb6393ff8ba51b72",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_stone",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_stone.mp3",
+     "sha256": "9deba046a176882ceeb287758fe025a20c35accadc6b9cc923da023dbe4f90b8",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_throw",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_throw.mp3",
+     "sha256": "f8a16e143e553e60e255167921e837f20d2992b6275306274ccde2c431281ef4",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "g_wings",
+   "event": "gore/interaction",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "g_wings.mp3",
+     "sha256": "02518a1804052df42d86c1722e8bb8374f6884d6c9c530708b006cd7b7c1db28",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot + sfxwright layer",
+      "title": "",
+      "author": "earshot renders layered with sfxwright",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
   }
  ]
 }

@@ -1,15 +1,82 @@
 {
   "schemaVersion": 1,
   "values": [
-    { "id": "hitstopLightMs", "value": 65, "min": 0, "max": 140, "label": "Hafif vuruş donması (ms)" },
-    { "id": "hitstopHeavyMs", "value": 115, "min": 0, "max": 220, "label": "Ağır vuruş donması (ms)" },
-    { "id": "hitstopBlockMs", "value": 55, "min": 0, "max": 140, "label": "Kalkan donması (ms)" },
-    { "id": "hitstopKoMs", "value": 170, "min": 0, "max": 400, "label": "Nakavt donması (ms)" },
-    { "id": "shakeMax", "value": 11, "min": 0, "max": 24, "label": "En büyük ekran sarsıntısı (px)" },
-    { "id": "shakeScale", "value": 1.35, "min": 0, "max": 3, "label": "Sarsıntı çarpanı" },
-    { "id": "kick", "value": 5, "min": 0, "max": 12, "label": "Vuruş yönüne tepme (px)" },
-    { "id": "traumaDecay", "value": 1.5, "min": 0.3, "max": 4, "label": "Sarsıntının sönme hızı" },
-    { "id": "animFps", "value": 15, "min": 8, "max": 60, "label": "Karakter animasyon kare hızı" },
-    { "id": "rays", "value": 1, "min": 0, "max": 1, "label": "Işık huzmeleri" }
+    {
+      "id": "hitstopLightMs",
+      "value": 65,
+      "min": 0,
+      "max": 140,
+      "label": "Hafif vuru\u015f donmas\u0131 (ms)"
+    },
+    {
+      "id": "hitstopHeavyMs",
+      "value": 115,
+      "min": 0,
+      "max": 220,
+      "label": "A\u011f\u0131r vuru\u015f donmas\u0131 (ms)"
+    },
+    {
+      "id": "hitstopBlockMs",
+      "value": 55,
+      "min": 0,
+      "max": 140,
+      "label": "Kalkan donmas\u0131 (ms)"
+    },
+    {
+      "id": "hitstopKoMs",
+      "value": 170,
+      "min": 0,
+      "max": 400,
+      "label": "Nakavt donmas\u0131 (ms)"
+    },
+    {
+      "id": "shakeMax",
+      "value": 11,
+      "min": 0,
+      "max": 24,
+      "label": "En b\u00fcy\u00fck ekran sars\u0131nt\u0131s\u0131 (px)"
+    },
+    {
+      "id": "shakeScale",
+      "value": 1.35,
+      "min": 0,
+      "max": 3,
+      "label": "Sars\u0131nt\u0131 \u00e7arpan\u0131"
+    },
+    {
+      "id": "kick",
+      "value": 5,
+      "min": 0,
+      "max": 12,
+      "label": "Vuru\u015f y\u00f6n\u00fcne tepme (px)"
+    },
+    {
+      "id": "traumaDecay",
+      "value": 1.5,
+      "min": 0.3,
+      "max": 4,
+      "label": "Sars\u0131nt\u0131n\u0131n s\u00f6nme h\u0131z\u0131"
+    },
+    {
+      "id": "animFps",
+      "value": 15,
+      "min": 8,
+      "max": 60,
+      "label": "Karakter animasyon kare h\u0131z\u0131"
+    },
+    {
+      "id": "rays",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "label": "I\u015f\u0131k huzmeleri"
+    },
+    {
+      "id": "gore",
+      "value": 1,
+      "min": 0,
+      "max": 3,
+      "label": "Kol kopma olas\u0131l\u0131\u011f\u0131 \u00e7arpan\u0131"
+    }
   ]
 }

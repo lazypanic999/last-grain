@@ -1,0 +1,16 @@
+{
+ "file": "g_burn.mp3",
+ "sha256": "940bc578a0e8dc8f78c1d88118f1c6d73d3a325f16f1f652eb6b97577154a56b",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright layer",
+  "title": "",
+  "author": "earshot renders layered with sfxwright",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}

@@ -11,13 +11,13 @@ const FILES = {
   crowdRoar: ['crowd_roar'], crowdCheer: ['crowd_cheer'], crowdBoo: ['crowd_boo'],
   snowstep: ['snowstep_1', 'snowstep_2', 'snowstep_3'], gravel: ['gravel_1', 'gravel_2'], puddle: ['puddle_1', 'puddle_2'], axewood: ['axewood_1', 'axewood_2', 'axewood_3'],
   blade: ['blade_1', 'blade_2', 'blade_3'], draw: ['draw_1', 'draw_2'], metalhit: ['metalhit_1', 'metalhit_2', 'metalhit_3'], wolf: ['wolf'], icecrack: ['icecrack'], gongswell: ['gongswell'],
-  chain: ['chain'], neigh: ['neigh'], crow: ['crow_1', 'crow_2'], thunder: ['thunder'], thunderroll: ['thunderroll'], owl: ['owl']
+  chain: ['chain'], neigh: ['neigh'], g_dismember: ['g_dismember'], g_stab: ['g_stab'], g_skull: ['g_skull'], g_burn: ['g_burn'], g_stone: ['g_stone'], g_dent: ['g_dent'], g_axespin: ['g_axespin'], g_throw: ['g_throw'], g_slam: ['g_slam'], g_wings: ['g_wings'], g_splash: ['g_splash'], g_crack: ['g_crack'], crow: ['crow_1', 'crow_2'], thunder: ['thunder'], thunderroll: ['thunderroll'], owl: ['owl']
 };
-const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind', mountain: 'amb_mountain', bigfire: 'amb_bigfire', trees: 'amb_trees', crickets: 'amb_crickets', rain: 'amb_rain' };
+const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind', mountain: 'amb_mountain', bigfire: 'amb_bigfire', trees: 'amb_trees', crickets: 'amb_crickets', rain: 'amb_rain', burn: 'amb_burn' };
 
 export const SFX = (() => {
   let ac = null, master, sfx, mus, verb, muted = false, buf = {}, loops = {}, loaded = false;
-  let musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {}, cfg = { loops: { crowd: 0.5, wind: 0.1, fire: 0.08 }, step: 'step', swing: 'swing', clash: 'clash', crowdRate: 1, music: 'rome' }, loopSrc = {}, loopMute = false;
+  let musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {}, cfg = { loops: { crowd: 0.5, wind: 0.1, fire: 0.08 }, step: 'step', swing: 'swing', clash: 'clash', crowdRate: 1, music: 'rome' }, loopSrc = {}, loopMute = false, burnL = [0, 0];
   async function load(name, ext) {
     try { const r = await fetch(`sfx/${name}.${ext}`); if (!r.ok) throw 0; buf[name] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* yedek sentez kullanılır */ }
   }
@@ -46,7 +46,7 @@ export const SFX = (() => {
     }
     applyLoops();
   }
-  function applyLoops() { for (const k in loops) setLoop(k, loopMute ? 0 : (cfg.loops[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
+  function applyLoops() { for (const k in loops) if (k !== 'burn') setLoop(k, loopMute ? 0 : (cfg.loops[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
   function setLoop(k, v, tc = 0.4) { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, tc); }
   // tek atım: varyantlardan rastgele, hafif pitch/ses farkı (tekrar hissini kırar)
   function play(key, { vol = 1, rate = 1, jitter = 0.06, delay = 0, out = sfx, verbOnly = false } = {}) {
@@ -101,6 +101,7 @@ export const SFX = (() => {
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
     setIntensity(v) { intensity = v; if (!loopMute) setLoop('crowd', (cfg.loops.crowd || 0) * (0.9 + v * 1.1), 0.8); },
     setLevel(c) { cfg = c; applyLoops(); },
+    setBurn(v, i) { burnL[i] = v; const m = Math.max(burnL[0], burnL[1]); if (loops.burn && ac) loops.burn.gain.setTargetAtTime(loopMute || muted ? 0 : m * 0.6, ac.currentTime, 0.2); },
     setLoopMute(m) { loopMute = m; applyLoops(); },
     blip() { play('step', { vol: 0.3, rate: 2 }); },
     swish(h) { play(h ? 'whoosh' : cfg.swing, { vol: h ? 0.9 : 0.75, rate: h ? 0.9 : 1.05 }) || nz(h ? 0.28 : 0.16, 'bandpass', h ? 500 : 900, h ? 2600 : 4200, 1.4, 0.3); },

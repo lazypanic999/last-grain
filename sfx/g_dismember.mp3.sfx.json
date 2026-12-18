@@ -1,0 +1,16 @@
+{
+ "file": "g_dismember.mp3",
+ "sha256": "429080868624ae6c15178aeeb326b46216b696680900db454c7921999ea4d414",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot + sfxwright layer",
+  "title": "",
+  "author": "earshot renders layered with sfxwright",
+  "url": "https://github.com/Leonxlnx/earshot",
+  "date": "2026-12-18",
+  "ai_generated": false
+ },
+ "processing": [],
+ "parents": []
+}
