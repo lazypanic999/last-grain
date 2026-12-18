@@ -46,7 +46,7 @@ export function egypt({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,dot,polyOut,limb,se
   const sand=()=>360+135*Math.sin(game.tick*.014);
   return {id:'egypt',name:'MISIR',sub:'NİL TAPINAĞI',scene,roster,gear:{khopesh,reed},teaches:'Çengel ve silahsızlandırma',
     intro:'Tapınağı koruyan muhafızın silahını U ile çek. Kayan kumdan çık.',
-    aiProfile:{power:4,style:'hook',mix:'range',pattern:['special','heavy','light']},unlock:['>KI','Nil çengeli','hook',14],
+    aiProfile:{power:4,style:'hook',mix:'range',pattern:['special','heavy','light']},unlock:['>KI','Nil çengeli','hook',14,{grounded:true}],
     hazards:[{type:'sand',x:360,w:40}],ambient:'dune',beat:[78,[0,6,10],[3,8,13],[0,4,7,12],.75,1.6,'temple'],
     rays:{palette:PAL.sunset,alpha:.65},birds:PAL.pigeon,
     update(pin){

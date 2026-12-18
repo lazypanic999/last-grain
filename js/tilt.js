@@ -2,10 +2,10 @@
 class Horse {
   constructor(fighter, color) {this.rider=fighter;this.color=color;this.phase=0;this.fall=0;this.rear=0;this.bob=0;}
   step(t,lost) {
-    this.phase+=t<=96?.36:.08;
+    this.phase+=t<=96 ? .36 : .08;
     this.bob=Math.sin(this.phase*2)*1.5;
     const k=Math.min(1,Math.max(0,(t-96)/24));
-    this.rear=Math.sin(k*Math.PI)*(lost?.55:.31);
+    this.rear=Math.sin(k*Math.PI)*(lost ? .55 : .31);
     this.fall=lost?Math.min(1,Math.max(0,(t-112)/25)):0;
     this.rider.mountY=-23+this.bob-13*this.rear+23*this.fall;
     this.rider.rot=lost?-this.rider.face*1.46*this.fall:0;

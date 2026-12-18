@@ -39,10 +39,10 @@ export function steppe({Q,FX,PAL,SFX,game,player,enemy,ctx,limb,dot,seg,polyOut,
     for(const F of [player,enemy]){
       if(F.state!=='aim' && F.aim)F.aim=0;
       if(F.canAct() && !F.tired && F.ammo && dist>76 && (F===player ? pin.action : game.mode!=='practice' && game.tick%68===0)){
-        F.aim=F.kind==='mergen'?19:26;F.set('aim');F.st=Math.max(0,F.st-15);F.attempted++;F.vx=0;
+        F.aim=F.kind==='mergen'?19:26;F.set('aim');F.arrowPower=F.pay(15,'Ok');F.vx=0;
       }
       if(F.aim && --F.aim===0) {
-        F.ammo--;F.set('idle');SFX.play('bow');arrows.push({F,x:F.x+15*F.face,v:F.face*6});
+        F.ammo--;F.set('idle');SFX.play('bow');arrows.push({F,power:F.arrowPower,x:F.x+15*F.face,v:F.face*6});
       }
     }
     arrows=arrows.filter(a=>{
@@ -54,7 +54,7 @@ export function steppe({Q,FX,PAL,SFX,game,player,enemy,ctx,limb,dot,seg,polyOut,
         SFX.clang(false);sparks(a.x,209,10,-target.face);popup('SAVUŞTURDU',a.x,174,'#bfedff');
         if(target.state==='active'){target.hitDone=true;target.precise++;}else target.st=Math.max(0,target.st-8);
       } else {
-        target.hp=Math.max(0,target.hp-13);target.set('hit');target.stun=16;target.vx=a.v*.52;target.flash=3;
+        target.hp=Math.max(0,target.hp-13*a.power);target.set('hit');target.stun=16;target.vx=a.v*.52;target.flash=3;
         SFX.flesh(false);a.F.variety.add('Ok');game.feedback(.39,4,Math.sign(a.v));
         if(!target.hp && game.state==='fight')game.ko(a.F,target,target.joints().neck);
       }

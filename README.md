@@ -34,8 +34,8 @@ python3 -m http.server 8765   # sonra http://localhost:8765
 | [WordPress/openverse](https://github.com/WordPress/openverse) | Henüz kullanılmadı: api.openverse.org bu geliştirme ortamının ağ izinlerinde kapalı. |
 
 ## İnfazlar (maçı bitiren darbede rastgele)
-- **DECAPITATED!** — yatay savuruş, kafa uçar, boyundan nabız gibi kan fışkırır
-- **IMPALED!** — dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
+- **BAŞ KESME!** — yatay savuruş, kafa uçar, boyundan nabız gibi kan fışkırır
+- **SAPLAMA!** — dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
 - **SKULL SPLIT!** — baş üstünden inen darbe, kask uçar
 - **PINNED!** — kalkanla yere serer, kılıcı yukarıdan göğsüne saplar
 
@@ -65,7 +65,7 @@ Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diya
 
 **Enter** Hızlı Maç, **T** Antrenman, **Esc** duraklat, ardından **H** Hamle Listesi, **Q** ana menü. **A/D** hareket, **J/K/I** hafif, ağır, özel, **L** blok, **Boşluk** kaçış.
 
-İlk isabetten 80–200 ms sonra ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
+İlk isabetten 80–200 ms sonra, ayaklarının altındaki çizgi yeşilken ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
 
 ## Savaşçıya özel dövüş (v5)
 Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla özel hareketi var:
@@ -84,3 +84,7 @@ Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla öz
 **Savaş alanı:** mangallar/şenlik ateşi/fenerler devrilir ve yakar, buzda kayılır, duvarlara kan sıçrar, Cermen bölümünde yıldırım düşer, kuşlar havalanır.
 **Yeni finişerler:** iugulatio, kalkanla ezme, balta fırlatma, şenlik ateşi, seppuku (kaybeden samuray), mordhau, misericorde.
 Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlendi (sounds.json → CLEAR). Yeni pixelfx efektleri: weather/fireflies, status/burning, impacts/ground-slam.
+
+## Tarayıcı testleri
+
+Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` seçili diyarı ve kampanya verisini sınar. Python Playwright ve Chrome kuruluysa `py tests/browser.py` geçici bir profilde on diyarı dolaşır, yirmi sınıfın J K zincirini, yeni bitirişleri ve atlı geçişi dener. Kampanya kontrolü her basamağın son darbesini doğrudan uygular ve sayfayı yenileyerek kaydı doğrular. Oynamak için bu test bağımlılıkları gerekmez.
