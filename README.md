@@ -44,6 +44,18 @@ Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!
 ## Kalabalık sesi
 `sfx/crowd_*.mp3` ve `sfx/amb_stadium.wav`: earshot kayıtlarının sfxwright `vary` ile 6'şar perde/ses varyantı, `scene` ile 30 kaynaklık stereo bir stadyum sahnesine (yankı süresi 2,4 s) yerleştirilip `level`/`loop`/`finish` ile hazırlandı.
 
+## Zorluk
+
+Ana menüde veya **Esc** ile duraklatınca **A/D** ya da **←/→** ile değiştir. Seçim hemen uygulanır ve kampanyadan bağımsız kaydedilir. Antrenman da seçtiğin kombo süresini kullanır.
+
+| Seçim | Rakip saldırı hasarı | Kombo aralığı | Dayanıklılık yenilenmesi |
+|---|---|---|---|
+| Kolay (varsayılan) | %50 | 80–300 ms | 1,5 kat |
+| Normal | %75 | 80–250 ms | 1,2 kat |
+| Zor (önceki ayarlar) | %100 | 80–200 ms | 1 kat |
+
+Kolay'da ünlem rakibin saldırıya hazırlandığını gösterir. Rakip daha seyrek savunur, ıskaları daha az cezalandırır ve kolunu koparamaz. Çevre tehlikeleri tüm seviyelerde aynı hasarı verir.
+
 ## Kontroller
 A/D hareket · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses
 
@@ -65,7 +77,7 @@ Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diya
 
 **Enter** Hızlı Maç, **T** Antrenman, **Esc** duraklat, ardından **H** Hamle Listesi, **Q** ana menü. **A/D** hareket, **J/K/I** hafif, ağır, özel, **L** blok, **Boşluk** kaçış.
 
-İlk isabetten 80–200 ms sonra, ayaklarının altındaki çizgi yeşilken ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
+İlk isabetten sonra, ayaklarının altındaki çizgi yeşilken ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
 
 ## Savaşçıya özel dövüş (v5)
 Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla özel hareketi var:

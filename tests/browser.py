@@ -13,6 +13,36 @@ def run(page):
         page.keyboard.press(button)
         page.wait_for_function("state => __game.game.state === state", arg=expected, timeout=5000)
 
+    def difficulty(button, expected):
+        page.keyboard.press(button)
+        page.wait_for_function('id => __omGame.getState().difficulty === id', arg=expected)
+
+    assert page.evaluate('__omGame.getState().difficulty') == 'easy'
+    damage = []
+    for setting in ['easy', 'normal', 'hard']:
+        if setting != 'easy':
+            difficulty('ArrowRight', setting)
+        damage.append(page.evaluate('''() => {
+          const {game:g,player:a,enemy:e,TUNE}=__game;
+          const gore=TUNE.gore;
+          TUNE.gore=0;
+          g.newMatch();g.state='fight';a.reset(330,1);e.reset(356,-1);
+          e.startAtk(e.moves.light[0]);
+          const wind=e.atk.wind;
+          for(let i=0;i<40 && !e.hitDone;i++) e.update({},a);
+          TUNE.gore=gore;
+          g.state='title';g.frozen=0;
+          return [100-a.hp,wind,__omGame.getState().linkEndMs];
+        }'''))
+    easy, normal, hard = damage
+    assert 0 < easy[0] < normal[0] < hard[0] and easy[1] > normal[1] > hard[1], damage
+    assert abs(easy[0]*2-hard[0]) < .001 and abs(normal[0]-hard[0]*.75) < .001
+    assert [d[2] for d in damage] == [300,250,200]
+    print('Hasar, hazırlık karesi ve kombo süresi',damage)
+    page.reload()
+    page.wait_for_function('!!window.__omGame')
+    assert page.evaluate('__omGame.getState().difficulty') == 'hard'
+    difficulty('d', 'easy')
     key('Enter', 'select')
     levels = page.evaluate('Object.keys(__game.LEVELS)')
     assert len(levels) == 10
@@ -76,6 +106,14 @@ def run(page):
     key('q','title')
     key('y','class')
     key('Enter','intro')
+    page.keyboard.press('Escape')
+    page.wait_for_function('__game.game.paused')
+    before = page.evaluate("localStorage.getItem('arena.yol.v1')")
+    difficulty('a', 'hard')
+    difficulty('ArrowRight', 'easy')
+    assert before and page.evaluate("localStorage.getItem('arena.yol.v1')") == before
+    page.keyboard.press('Escape')
+    page.wait_for_function('!__game.game.paused')
     # Son darbeleri doğrudan uygula. Kayıt ve finişerler oyunun kendi akışından geçer.
     page.evaluate('''() => {
       const {game:g,player:a,enemy:e,ai,pressed,ROAD_ORDER}=__game;

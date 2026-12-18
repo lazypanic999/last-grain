@@ -17,6 +17,20 @@ const TUNE = {
   linkStartMs: 80, linkEndMs: 200, bufferMs: 50, lightCost: 12, heavyCost: 26, specialCost: 30, missCost: 10, missMs: 270, earlyMs: 180, repeat2: 0.7, repeat3: 0.4, refund: 5, parryMs: 75,
   hitstopLightMs: 65, hitstopHeavyMs: 115, hitstopBlockMs: 55, hitstopKoMs: 170, shakeMax: 11, shakeScale: 1.35, kick: 5, traumaDecay: 1.5, animFps: 15, rays: 1, gore: 1 };
 fetch('./tuning.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.values) for (const v of j.values) if (v.id in TUNE) TUNE[v.id] = v.value; }).catch(() => {});
+// Zor, ilk sürümün zamanlamasını ve saldırı sıklığını korur.
+const difficulties = [
+  {id:'easy', name:'Kolay', damage:.5, defense:.42, delay:10, regen:1.5, extraMs:100, grace:12, color:'#89e9bf'},
+  {id:'normal', name:'Normal', damage:.75, defense:.73, delay:5, regen:1.2, extraMs:50, grace:6, color:'#ffcf73'},
+  {id:'hard', name:'Zor', damage:1, defense:1, delay:0, regen:1, extraMs:0, grace:0, color:'#ff967b'},
+];
+const difficultyKey = 'arena.zorluk';
+function savedDifficulty() {
+  try { return difficulties.find(d=>d.id===localStorage.getItem(difficultyKey)) || difficulties[0]; }
+  catch { return difficulties[0]; }
+}
+function linkEnd(F) {
+  return TUNE.linkEndMs + (F === player ? game.difficulty.extraMs : 0);
+}
 const msF = ms => Math.round(ms / (1000 / 60));
 // ============================================================
 //  Sabitler & yardımcılar
@@ -932,6 +946,7 @@ class Fighter {
   }
   constructor(name, kind, weapon, shieldType) { this.name = name; this.kind = kind; this.weapon = weapon; this.shieldType = shieldType; this.pal = PALS[kind]; }
   reset(x, face) {
+    this.warningFx = null;
     Object.assign(this, { x, face, mountY:0, vx: 0, hp: 100, dhp: 100, st: 100, state: 'idle', t: 0, pose: { ...POSES.idle }, rot: 0, rotV: 0,
       flash: 0, wounds: [], atk: null, hitDone: false, trail: [], walkPh: 0, walkAmp: 0, invuln: false, buffer: null, dead: false,
       landed: false, stun: 0, swordBlood: 0, dripT: 0, guardFlash: 0, stepAcc: 0, spose: null, stepT: 0, lastState: '', headless: false, helmetless: false, noWeapon: false, noShield: false, fallDir: -1, finPose: null, finK: 0.2, hitPose: null, sway: 0, swayV: 0, walkTo: null, noFace: false,
@@ -944,6 +959,7 @@ class Fighter {
     if (this.baseShield) this.shieldType = this.baseShield; if (this.baseWeapon) this.weapon = this.baseWeapon;
   }
   set(s) {
+    if (this.warningFx) { this.warningFx.stop(); this.warningFx=null; }
     if (['down','wake'].includes(this.state) && s !== 'wake') this.rot = 0;
     if (['hit','down','stagger','fin','dying'].includes(s)) {
       this.buffer = null; this.invuln = false; this.broken = true;
@@ -1022,7 +1038,7 @@ class Fighter {
     if (attack && key !== 'dodge') {
       const link = nextCombo(this,key);
       if (this.broken || !link) return;
-      const result = this.contact == null ? 'ERKEN' : timing(game.tick - this.contact, link.window);
+      const result = this.contact == null ? 'ERKEN' : timing(game.tick - this.contact, [link.window[0], linkEnd(this)]);
       if (result !== 'KUSURSUZ' || this.buffer?.link) {
         breakChain(this, this.buffer?.link ? 'ERKEN' : result);
         if (this === player) { popup(this.verdict, this.x, GROUND - 74, '#ff8959'); SFX.play('dropcombo'); }
@@ -1032,6 +1048,7 @@ class Fighter {
     }
     this.buffer = b;
   }
+  get damageScale() { return this === enemy ? game.difficulty.damage : 1; }
   pay(cost, id) {
     spend(this,cost);
     this.attempted++;
@@ -1042,10 +1059,14 @@ class Fighter {
     this.buffer = null;
     if (this.tired || this.disarmed || (atk.k === 'special' && this.cool > 0)) return;
     this.onBeat = false; this.sequence = input; this.evaded = this.riposte = this.parried = 0;
-    this.atk = atk; this.combo = combo; this.hitDone = false; this.broken = false;
+    this.atk = this === enemy && game.difficulty.delay ? {...atk, wind:atk.wind+game.difficulty.delay} : atk;
+    this.combo = combo; this.hitDone = false; this.broken = false;
     this.miss = false; this.penalty = 0; this.contact = null; this.perfect = combo > 0;
     this.factor = this.pay(cost * (this.rage > 0 ? .7 : 1), atk.name);
     this.set('windup');
+    if (this === enemy && game.difficulty.id === 'easy') {
+      this.warningFx = fxWorld.spawn(FX.alert,{x:this.x,y:GROUND-14,seed:4});
+    }
     if (this.tired) SFX.play('exhale', {vol:0.5});
     if (combo) { this.t = 3; this.verdict = 'KUSURSUZ'; }
     if (atk.k === 'special') { this.cool = atk.cool; popup(atk.name, this.x, GROUND - 74, '#ffd34d'); }
@@ -1107,6 +1128,7 @@ class Fighter {
         break;
       }
       case 'windup': {
+        if (this.warningFx) this.warningFx.options.x = this.x;
         const a = this.atk; target = a.w; k = a.k === 'heavy' ? 0.16 : 0.28;
         if (tryDodge()) break;                                     // opengame: kaçış saldırıyı iptal eder
         if (this.t >= a.wind * (this.rage > 0 ? 0.7 : 1)) {
@@ -1142,7 +1164,7 @@ class Fighter {
       case 'recover': {
         const a = this.atk; target = this.t < 8 ? a.f : M.idle; k = this.t < 8 ? 0.3 : 0.12;
         if (tryDodge()) break;
-        const remain = this.contact == null || this.broken ? 0 : msF(TUNE.linkEndMs) - (game.tick - this.contact);
+        const remain = this.contact == null || this.broken ? 0 : msF(linkEnd(this)) - (game.tick - this.contact);
         if (remain < 1 && this.t >= a.rec * (this.rage > 0 ? 0.7 : 1) + this.penalty) this.set('idle');
         break;
       }
@@ -1190,7 +1212,7 @@ class Fighter {
     if (this.state === 'active' || (this.state === 'recover' && this.t < 4)) { const J = this.joints(); this.trail.push({ x: J.tip.x, y: J.tip.y, m: J.mid }); if (this.trail.length > 6) this.trail.shift(); }
     else if (this.trail.length) { this.trail.shift(); if (this.state !== 'recover') this.trail.length = 0; }
 
-    if (!['windup', 'active', 'recover', 'dodge', 'dead', 'stagger'].includes(this.state)) this.st = Math.min(100, this.st + (this.state === 'block' ? 0.12 : st.regen) * (this.lost.w || this.lost.s ? 0.8 : 1));
+    if (!['windup', 'active', 'recover', 'dodge', 'dead', 'stagger'].includes(this.state)) this.st = Math.min(100, this.st + (this.state === 'block' ? 0.12 : st.regen) * (this === player ? game.difficulty.regen : 1) * (this.lost.w || this.lost.s ? 0.8 : 1));
     if (this.st <= 0) this.tired = true;
     if (this.st >= 24) this.tired = false;
     if (this.tired && this.canAct()) target = Q(34, 5, 28, 10, 36, 25, 'wide', 6);
@@ -1240,7 +1262,7 @@ class Fighter {
 
   // kol koparma: kol (ve tuttuğu silah/kalkan) savrulur, omuzdan kan fışkırır, savaş tek kolla sürer
   severArm(which, dir, by) {
-    if (this.lost[which]) return;
+    if (this.lost[which] || (this === player && game.difficulty.id === 'easy')) return;
     const J = this.joints(), sh = J.sh, el = which === 'w' ? J.we : J.se, hand = which === 'w' ? J.wh : J.sha;
     const holdsWeapon = (which === 'w' && this.weaponHand === 'w') || (which === 's' && this.weaponHand === 's');
     const holdsShield = which === 's' && !this.noShield && this.shieldType !== 'none';
@@ -1283,7 +1305,7 @@ class Fighter {
     const tr = this.trail; let sdx = f, sdy = heavy ? 0.9 : -0.25;
     if (tr.length >= 2) { const p1 = tr[tr.length - 1], p0 = tr[tr.length - 2]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1) { sdx = p1.x - p0.x; sdy = p1.y - p0.y; } }
     const sn = Math.hypot(sdx, sdy) || 1; sdx /= sn; sdy /= sn;
-    const mul = this.stats.dmg * (['bottle','club'].includes(this.weapon) ? 1.4 : 1) * (this === player && game.boost ? 1.18 : 1) * this.factor * (this.perfect ? 1.12 : 1) * (this.rage > 0 ? 1.4 : 1) * (this.lost.w || this.lost.s ? 0.85 : 1);
+    const mul = this.stats.dmg * this.damageScale * (['bottle','club'].includes(this.weapon) ? 1.4 : 1) * (this === player && game.boost ? 1.18 : 1) * this.factor * (this.perfect ? 1.12 : 1) * (this.rage > 0 ? 1.4 : 1) * (this.lost.w || this.lost.s ? 0.85 : 1);
     if (a.kind === 'hook' && LV.id === 'egypt' && opp.state !== 'block') {
       opp.disarmed = 65; opp.noWeapon = true; SFX.play('chain');
       popup('SİLAH DÜŞTÜ',opp.x,GROUND-88,'#ffd37a');
@@ -1292,7 +1314,7 @@ class Fighter {
     if (blocked) {
       this.broken = true; this.penalty += 6; this.combo = 0;
       opp.riposte = 20;
-      if (opp.t < msF(LV.id === 'japan' ? 48 : TUNE.parryMs)) {
+      if (opp.t < msF(LV.id === 'japan' ? 48 : TUNE.parryMs) + (opp === player ? Math.floor(game.difficulty.grace/2) : 0)) {
         this.penalty += 12; opp.parried = 23; opp.st = Math.min(100, opp.st + 6);
         SFX.clang(true); popup('SAVMA', opp.x, GROUND - 65, '#a9ebff');
         fxWorld.spawn(FX.parry, { x: hitPt.x, y: GROUND, height: GROUND - hitPt.y, seed: 5 });
@@ -1378,7 +1400,7 @@ class Fighter {
     const f = this.face, aJ = att.joints(), pt = { x: (aJ.hip.x + aJ.neck.x) / 2, y: (aJ.hip.y + aJ.neck.y) / 2 };
     this.atk = this.moves.special; this.set('recover'); this.t = 0; this.vx += f * 3;
     SFX.play('blade', { vol: 1, rate: 0.8 }); SFX.play('draw', { vol: 0.8 }); popup('KARŞI!', this.x, GROUND - 74, '#9fd3ff');
-    att.hp = Math.max(0, att.hp - this.moves.special.dmg * this.stats.dmg * this.factor); att.set('hit'); att.stun = 30; att.flash = 3; att.vx += f * 3;
+    att.hp = Math.max(0, att.hp - this.moves.special.dmg * this.stats.dmg * this.factor * this.damageScale); att.set('hit'); att.stun = 30; att.flash = 3; att.vx += f * 3;
     slashMark(pt.x, pt.y, f, -0.5, true); bloodSpray(pt.x, pt.y, f, -0.4, true); this.swordBlood = 5;
     game.feedback(0.9, msF(130), f, [this, att]); game.flash = 0.35; SFX.flesh(true);
     if (att.hp <= 0) { game.ko(this, att, pt); return; }
@@ -1769,21 +1791,23 @@ class Fighter {
 // ============================================================
 class AI {
   constructor() { this.phase = 1; }
+  get lvl() { return this.baseLevel * game.difficulty.defense; }
+  get react() { return (this.phase === 2 ? 3 : this.baseReact) + game.difficulty.delay; }
   reset(round) {
-    this.lvl = [0.42, 0.55, 0.68][round - 1] ?? 0.68; this.react = [9, 8, 6][round - 1] ?? 6;
+    this.baseLevel = [0.42, 0.55, 0.68][round - 1] ?? 0.68; this.baseReact = [9, 8, 6][round - 1] ?? 6;
     const m = game.match;
     this.phase = 1; this.pattern = 0; this.cooldown = 0;
-    if (m) { this.react = [15,9,7,5][m.rank]; this.lvl = [.22,.38,.52,.67][m.rank]; }
+    if (m) { this.baseReact = [15,9,7,5][m.rank]; this.baseLevel = [.22,.38,.52,.67][m.rank]; }
     this.think = 30; this.mode = 'wait'; this.hold = 0; this.plan = null; this.seen = 0; this.punishRolled = false;
   }
   input(me, pl) {
     const inp = { left: 0, right: 0, light: 0, heavy: 0, block: 0, dodge: 0 };
     if (game.state !== 'fight' || me.dead) return inp;
     const dist = Math.abs(pl.x - me.x), tow = pl.x > me.x ? 'right' : 'left', away = tow === 'right' ? 'left' : 'right', reach = me.reach || 36;
-    const m = game.match, profile = LV.def.aiProfile;
+    const m = game.match, profile = LV.def.aiProfile, difficulty = game.difficulty;
     const uses = style => profile.style === style || (m?.rank >= 2 && profile.mix === style);
     if (m?.boss && me.hp <= 50 && this.phase === 1) {
-      this.phase = 2; this.react = 3; this.cooldown = 0; this.pattern = 0;
+      this.phase = 2; this.cooldown = 0; this.pattern = 0;
       popup('İKİNCİ FAZ',me.x,GROUND-85,'#ffbd49'); SFX.horn();
     }
     if (this.cooldown > 0) this.cooldown--;
@@ -1792,45 +1816,47 @@ class AI {
       if (uses('range') && dist < 27 && !exposed && game.tick%90 < 20) return {[away]:true};
       if (LV.id==='steppe' && me.ammo && dist<76 && dist>44 && !exposed) return {[away]:true};
       if (WEAPONS[me.weapon].shaft && dist < 35) return me.cool ? {[away]:true} : {special:true};
-      if (uses('guard') && pl.state === 'windup' && dist < reach+20 && pl.t >= this.react/2 && Math.random() < .44) {
+      if (uses('guard') && pl.state === 'windup' && dist < reach+20 && pl.t >= this.react/2 && Math.random() < .44 * difficulty.defense) {
         this.plan = 'block'; this.hold = Math.max(9,pl.atk.wind-pl.t+7);
-      } else if (uses('counter') && exposed && dist < reach+6) {
+      } else if (uses('counter') && exposed && pl.t >= difficulty.delay && dist < reach+6) {
         return { [me.cool ? 'light':'special']:true };
       } else if (m?.boss && !this.cooldown && dist < reach+3 && me.st > 16) {
         const pattern = profile.pattern;
         const i = this.pattern++ % pattern.length;
         const key = pattern[this.phase === 2 ? (i+1)%pattern.length : i];
-        this.cooldown = (this.phase === 2 ? 31 : 54) - (m.final ? 9 : 0);
+        this.cooldown = (this.phase === 2 ? 31 : 54) - (m.final ? 9 : 0) + difficulty.delay*3;
         return { [key === 'special' && me.cool ? 'heavy' : key]:true };
       }
     }
     if (uses('counter') && !exposed && dist < reach+3 && me.canAct() && game.tick % 100 < 54 && pl.state === 'idle') return {};
     // oyuncunun hazırlığına tepki
     this.seen = pl.state === 'windup' ? this.seen + 1 : 0;
-    if (pl.state === 'windup' && pl.repeat >= 2 && this.seen === Math.max(1, pl.atk.wind - 2) && me.canAct() && dist < reach + 18 && Math.random() < 0.4 + this.lvl) {
+    if (pl.state === 'windup' && pl.repeat >= 2 && this.seen === Math.max(1, pl.atk.wind - 2) && me.canAct() && dist < reach + 18 && Math.random() < 0.4 * difficulty.defense + this.lvl) {
       this.plan = Math.random() < 0.45 ? 'dodge' : 'block'; this.hold = this.plan === 'block' ? 9 : 1;
     }
     if (this.seen === this.react && dist < reach + 16 && me.canAct()) {
       const r = Math.random(), h = pl.atk.k === 'heavy';
       if (r < this.lvl + (h ? 0.15 : 0)) { this.plan = 'block'; this.hold = pl.atk.wind - pl.t + pl.atk.act + 5; }
-      else if (r < this.lvl + 0.3 && me.st > 25) { this.plan = 'dodge'; this.hold = 1; }
+      else if (r < this.lvl + 0.3 * difficulty.defense && me.st > 25) { this.plan = 'dodge'; this.hold = 1; }
     }
     if (this.hold > 0) {
       this.hold--; if (this.plan === 'block') inp.block = 1; else if (this.plan === 'dodge') inp.dodge = 1;
       if (this.hold === 0) this.plan = null; return inp;
     }
     // açık yakala (oyuncu toparlanırken / savunması kırılmışken)
-    const open = pl.state === 'recover' || pl.state === 'stagger';
+    const open = (pl.state === 'recover' || pl.state === 'stagger') && pl.t >= difficulty.delay;
     if (pl.miss && open && me.canAct() && !this.punishRolled) {
-      this.mode = 'approachAtk'; this.think = 25; this.punishRolled = true;
+      this.punishRolled = true;
+      if (Math.random() < difficulty.defense) { this.mode = 'approachAtk'; this.think = 25; }
     }
     if (open && !this.punishRolled) { this.punishRolled = true; if (Math.random() < this.lvl + 0.15 && me.canAct()) { this.mode = dist < reach + 4 ? (pl.state === 'stagger' ? 'heavy' : 'light') : 'approachAtk'; this.think = 20; } }
     if (!open) this.punishRolled = false;
 
     if (--this.think <= 0) {
-      this.think = R(rnd(8, 22)) + (m ? [15,7,2,0][m.rank] : 0);
+      this.think = R(rnd(8, 22)) + difficulty.delay + (m ? [15,7,2,0][m.rank] : 0);
       const r = Math.random();
-      if (me.st < 22) this.mode = r < 0.7 ? 'retreat' : 'wait';
+      if (dist <= reach+4 && Math.random() < difficulty.delay*.04) this.mode = 'wait';
+      else if (me.st < 22) this.mode = r < 0.7 ? 'retreat' : 'wait';
       else if (dist > reach + 4) this.mode = r < 0.8 ? 'approach' : 'wait';
       else if (dist < reach - 10) this.mode = r < 0.55 ? 'retreat' : 'light';
       else this.mode = r < 0.34 ? 'light' : r < 0.52 ? 'heavy' : r < 0.64 && me.cool <= 0 ? 'special' : r < 0.74 ? 'guard' : r < 0.86 ? 'retreat' : 'wait';
@@ -2480,6 +2506,15 @@ const enemy = new Fighter('THRAEX', 'thraex', 'sica', 'parma');
 const ai = new AI();
 
 const game = {
+  difficulty: savedDifficulty(),
+  selectDifficulty() {
+    const delta = Number(tap('ArrowRight','KeyD')) - Number(tap('ArrowLeft','KeyA'));
+    if (!delta) return;
+    const n = difficulties.length;
+    this.difficulty = difficulties[(difficulties.indexOf(this.difficulty)+delta+n)%n];
+    try { localStorage.setItem(difficultyKey,this.difficulty.id); } catch {}
+    SFX.blip();
+  },
   mode: 'quick', paused: false, list: false, unlocked: [], classIndex: 0,
   state: 'title', tick: 0, timer: 0, round: 1, wins: [0, 0], hitstop: 0, shake: 0, timeScale: 1, excite: 0, pools: [], winner: null,
   hazards: [], birds: [], birdT: 300, bolt: null,
@@ -2524,6 +2559,7 @@ const game = {
     SFX.ko(); SFX.crowd(1); if (winner !== player) setTimeout(() => SFX.boo(), 900);
   },
   step() {
+    if (this.state === 'title' || (this.paused && !this.list)) this.selectDifficulty();
     if (this.paused) {
       if (tap('KeyH','Enter')) this.list = !this.list;
       if (tap('Escape','KeyP')) { if (this.list) this.list = false; else this.paused = false; }
@@ -2647,12 +2683,17 @@ function panel(x,y,w,h) {
   ctx.fillStyle = '#d5a454'; ctx.fillRect(x,y,w,1); ctx.fillRect(x,y+h-1,w,1);
 }
 function center(s,y,sc=1,color='#f4e4c4') { text(s,W/2,y,sc,color,OUT,'c'); }
+function drawDifficulty(y) {
+  const d=game.difficulty;
+  center('A / D     ZORLUK     < '+d.name+' >',y,2,d.color);
+  center('Rakip hasarı %'+Math.round(d.damage*100)+'     Kombo '+TUNE.linkStartMs+' - '+linkEnd(player)+' ms',y+19);
+}
 function drawPause() {
   panel(26,12,428,246);
   center(game.list ? 'HAMLE LİSTESİ' : 'DURAKLATILDI',25,2,'#ffcc6c');
   if (!game.list) {
     center(player.name,65,2); center('H   HAMLE LİSTESİ',103,2);
-    center('ESC   DEVAM ET',136,2); center('Q   ANA MENÜ',169,2); return;
+    center('ESC   DEVAM ET',136,2); center('Q   ANA MENÜ',169,2); drawDifficulty(201); return;
   }
   center(player.name+'   /   L BLOK   SON ANDA L SAVMA   BOŞLUK KAÇIŞ   > İLERİ   < GERİ',45);
   const all = player.moves.combos;
@@ -2668,12 +2709,14 @@ function drawPause() {
 function drawPractice() {
   panel(78,51,324,59);
   const age = player.contact == null ? -1 : game.tick - player.contact;
-  const label = age >= 0 && age < 28 && !player.broken ? timing(age) : player.verdict;
+  const end = msF(linkEnd(player));
+  const scale = 180 / Math.max(20,end+3);
+  const label = age >= 0 && age < end+16 && !player.broken ? timing(age,[TUNE.linkStartMs,linkEnd(player)]) : player.verdict;
   center(player.history.join('  ') || 'J İLE BAŞLA',60);
   center(label || 'İSABETTEN SONRA TEKRAR BAS',76,2,label === 'KUSURSUZ'?'#7cf1bf':'#ffc784');
   ctx.fillStyle='#734733';ctx.fillRect(150,95,180,4);
-  ctx.fillStyle='#62c598';ctx.fillRect(150+msF(TUNE.linkStartMs)*9,95,(msF(TUNE.linkEndMs)-msF(TUNE.linkStartMs)+1)*9,4);
-  ctx.fillStyle='#fff';ctx.fillRect(150+clamp(age,0,20)*9,92,2,10);
+  ctx.fillStyle='#62c598';ctx.fillRect(150+R(msF(TUNE.linkStartMs)*scale),95,R((end-msF(TUNE.linkStartMs)+1)*scale),4);
+  ctx.fillStyle='#fff';ctx.fillRect(150+R(clamp(age*scale,0,180)),92,2,10);
 }
 function drawHUD() {
   LV.def.hud?.(center);
@@ -2681,11 +2724,11 @@ function drawHUD() {
   else if (game.state === 'fight' && player.contact != null && !player.broken &&
       ['active','recover'].includes(player.state) && ['light','heavy','special'].some(k=>nextCombo(player,k))) {
     const age=game.tick-player.contact;
-    if (age<=msF(TUNE.linkEndMs)) {
+    if (age<=msF(linkEnd(player))) {
       const x=R(player.x-game.cam);
       ctx.fillStyle=OUT;ctx.fillRect(x-16,GROUND+8,32,5);
       ctx.fillStyle=age>=msF(TUNE.linkStartMs)?'#86f0c5':'#e2a959';
-      ctx.fillRect(x-15,GROUND+9,R(30*(age+1)/(msF(TUNE.linkEndMs)+1)),3);
+      ctx.fillRect(x-15,GROUND+9,R(30*(age+1)/(msF(linkEnd(player))+1)),3);
     }
   }
   if (LV.def.aiProfile.style === 'tempo' || game.match?.rank>=2 && LV.def.aiProfile.mix==='tempo') {
@@ -2808,9 +2851,10 @@ function render() {
   }
   if (game.state === 'title') {
     ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
-    text('ARENA', W / 2, 70, 8, '#f0c060', '#4a1a12', 'c');
-    text('DÖRT DİYAR YOLU', W / 2, 120, 2, '#f3e2b0', OUT, 'c');
-    panel(90,150,300,75);
+    text('ARENA', W / 2, 33, 8, '#f0c060', '#4a1a12', 'c');
+    text('DÖRT DİYAR YOLU', W / 2, 84, 2, '#f3e2b0', OUT, 'c');
+    panel(90,107,300,124);
+    drawDifficulty(119);
     center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2); center('Y   DÖRT DİYAR YOLU',206,2,'#ffcf73');
     return;
   }
@@ -3095,7 +3139,7 @@ window.__omGame = {
   get phase() { return PHASE[game.state]; },
   getState() {
     const f = F => ({ kind:F.kind, tired:F.tired, combo:F.combo, timing:F.verdict, x: +F.x.toFixed(1), hp: +F.hp.toFixed(1), st: +F.st.toFixed(1), state: F.state, dead: F.dead });
-    return { phase: PHASE[game.state], state: game.state, mode:game.mode, paused:game.paused, level:LV.id, step:game.match?.step, round: game.round, wins: [...game.wins], player: f(player), enemy: f(enemy), fx: fxWorld.list.length, audioReady: SFX.ready };
+    return { phase: PHASE[game.state], state: game.state, mode:game.mode, difficulty:game.difficulty.id, linkEndMs:linkEnd(player), paused:game.paused, level:LV.id, step:game.match?.step, round: game.round, wins: [...game.wins], player: f(player), enemy: f(enemy), fx: fxWorld.list.length, audioReady: SFX.ready };
   },
   sendAction(a) { if (a && a.key) { pressed[a.key] = true; keys[a.key] = !!a.hold; if (!a.hold) setTimeout(() => keys[a.key] = false, 80); } },
   tuning: { get: () => ({ ...TUNE }), set: (id, v) => { if (id in TUNE) TUNE[id] = v; } },
@@ -3106,6 +3150,7 @@ window.__omGame = {
     r.exhaustion = { pass: test.st === 0 && test.tired, detail: 'Dayanıklılık tükendi' };
     breakChain(test, timing(0));
     r.early = { pass: test.broken && !test.combo && !test.buffer && test.penalty > 0, detail: test.verdict };
+    r.difficulty = {pass:difficulties.includes(game.difficulty) && linkEnd(player)>=linkEnd(enemy),detail:game.difficulty.name};
     r.window = {pass:timing(msF(TUNE.linkStartMs))==='KUSURSUZ' && timing(msF(TUNE.linkEndMs)+1)==='GEÇ',
       detail:TUNE.linkStartMs+'–'+TUNE.linkEndMs+' ms'};
     const factors = ['J','J','J','K'].map(id => repeatFactor(test, id));

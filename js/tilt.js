@@ -77,6 +77,7 @@ export function tilt(kit) {
     horses=[new Horse(player,'#91512e'),new Horse(enemy,'#64535a')];zone=1;weak=Math.floor(Math.random()*3);
     lowered=null;points=rival=0;loser=null;
   }
+  const tolerance = () => 4 + Math.floor(game.difficulty.grace/3);
   function ride(t,tap) {
     if(t===1)SFX.play('hooves',{vol:.8});
     if(t<96 && lowered===null){
@@ -95,12 +96,12 @@ export function tilt(kit) {
       if(t%7===0 && t<97)dust(F.x-F.face*16,4);
     }
     if(t===96) {
-      const precision=lowered===null?0:Math.max(0,10-Math.abs(lowered-85));
+      const precision=lowered===null?0:Math.max(0,10-Math.round(Math.abs(lowered-85)*4/tolerance()));
       points=precision?precision+(zone===weak?5:0)+zone:0;
-      rival=4+(game.match?.rank||0)+(game.match?.final?3:0)+Math.floor(Math.random()*3);
+      rival=4-Math.floor(game.difficulty.grace/6)+(game.match?.rank||0)+(game.match?.final?3:0)+Math.floor(Math.random()*3);
       loser=points===rival?null:points>rival?enemy:player;
       player.attempted++;if(precision>=7)player.precise++;
-      if(loser)loser.hp-=Math.abs(points-rival)>=4?30:14;
+      if(loser)loser.hp-=(Math.abs(points-rival)>=4?30:14)*(loser===player?game.difficulty.damage:1);
       if(Math.abs(points-rival)<4)loser=null;
       sparks(360,189,28,1);SFX.play('axewood');game.feedback(.8,0,points>rival?1:-1);
       if(loser)SFX.play('neigh');
@@ -141,7 +142,7 @@ export function tilt(kit) {
       }
       center('1 KALKAN     2 GÖĞÜS     3 KASK',56,2);
       center('AÇIK  '+zones[weak]+'      HEDEF  '+zones[zone],77,1,'#ffe097');
-      ctx.fillStyle='#402525';ctx.fillRect(130,91,220,7);ctx.fillStyle='#6ed296';ctx.fillRect(130+81*2,91,18,7);
+      ctx.fillStyle='#402525';ctx.fillRect(130,91,220,7);ctx.fillStyle='#6ed296';ctx.fillRect(130+(85-tolerance())*2,91,4*tolerance()+2,7);
       ctx.fillStyle='#fff';ctx.fillRect(130+(lowered??game.timer)*2,88,3,13);
       center(lowered===null?'YEŞİLDE J   -   TEK DENEME':'MIZRAK İNDİ',108);
     },

@@ -43,3 +43,5 @@ A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Spac
 - Yeni bölümde runSelfTests ve kayıt döngüsünü, boss geçişi ve son vuruşu da kontrol et.
 - js/realms.js katmanları oluşturur. js/alley.js, hellas.js, egypt.js, steppe.js, ottoman.js ve tilt.js registerRealm ile bağlanır. aiProfile.power kampanya sırasını ve final rakibini belirler.
 - Durumlara class, tilt ve complete eklendi. Turnuva öncesi 1–3 hedef, J mızrak. Antrenmanda atlı faz atlanır.
+
+- Zorluk ana menüde ve duraklatmada A/D veya yön tuşlarıyla seçilir. js/main.js içindeki difficulties ve game.difficulty kullanılır. Kolay varsayılandır. arena.zorluk tercihi kampanya kaydından bağımsızdır. Yeni rakip saldırılarında damageScale çarpanını uygula.

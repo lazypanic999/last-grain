@@ -57,19 +57,19 @@ export function alley({Q,MA,MH,MS,FX,SFX,game,player,enemy,ctx,seg,dot,limb,dust
     const dist=Math.abs(player.x-enemy.x);
     if (grab) {
       const {a,b}=grab;
-      if ((b===player && pin.action) || (b===enemy && grab.t===6 && game.mode!=='practice' && Math.random()<.25)) {
+      if ((b===player && pin.action) || (b===enemy && grab.t===6 && game.mode!=='practice' && Math.random()<.25*game.difficulty.defense)) {
         a.vx=-a.face*3;b.vx=-b.face*3;a.set('idle');b.set('idle');popup('KURTULDUN',b.x,168,'#a6edc6');grab=null;
       } else if (--grab.t<=0) {
-        b.set('hit');b.stun=32;b.vx=a.face*13;b.hp=Math.max(0,b.hp-14*grab.factor);a.set('idle');
+        b.set('hit');b.stun=32;b.vx=a.face*13;b.hp=Math.max(0,b.hp-14*grab.factor*a.damageScale);a.set('idle');
         a.variety.add('Tutuş');SFX.play('fist');game.feedback(.58,4,a.face);grab=null;if(!b.hp)game.ko(a,b,b.joints().head);
       }
     } else {
-      const a=pin.action?player:game.mode!=='practice' && dist<32 && game.tick%83===0?enemy:null;
+      const a=pin.action?player:game.mode!=='practice' && dist<32 && game.tick%(83+game.difficulty.delay*7)===0?enemy:null;
       if(a?.canAct() && !a.tired) {
         const b=a===player?enemy:player;
         const item=items.find(v=>Math.abs(v.x-a.x)<18);
         if(dist<32 && !b.invuln && b.state!=='down'){
-          grab={a,b,t:17,factor:a.pay(18,'Tutuş')};a.set('hit');b.set('hit');a.stun=b.stun=19;a.vx=b.vx=0;
+          grab={a,b,t:17+(b===player ? game.difficulty.grace : 0),factor:a.pay(18,'Tutuş')};a.set('hit');b.set('hit');a.stun=b.stun=grab.t+2;a.vx=b.vx=0;
           popup(a===enemy?'U  KURTUL':'TUTUŞ',b.x,166,'#ffca56');
         } else if(item){take(a,item.id);items.splice(items.indexOf(item),1);SFX.play('goblet');}
       }

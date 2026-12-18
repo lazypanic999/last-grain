@@ -52,7 +52,7 @@ export function egypt({Q,MS,FX,PAL,SFX,game,player,enemy,ctx,dot,polyOut,limb,se
     update(pin){
       for(const F of [player,enemy]) {
         if(Math.abs(F.x-sand())<40){ F.vx*=.67; F.vx+=.44*Math.cos(game.tick*.014); if(game.tick%6===0)dust(F.x,2); }
-        if((F===player?pin.action:game.mode!=='practice'&&game.tick%97===0&&Math.abs(player.x-enemy.x)<43) && F.canAct() && !F.disarmed) F.startAtk(hook);
+        if((F===player?pin.action:game.mode!=='practice'&&game.tick%(97+game.difficulty.delay*6)===0&&Math.abs(player.x-enemy.x)<43) && F.canAct() && !F.disarmed) F.startAtk(hook);
       }
     },
     draw(){
