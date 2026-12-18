@@ -1,4 +1,4 @@
-# AGENTS.md: Arena: Dört Diyar Düellosu
+# AGENTS.md: Arena: On İki Çağın Düellosu
 
 2D pixel-art, tarayıcıda çalışan 1v1 silah düellosu (oyuncu vs AI). Vanilla JS + canvas, build adımı yok.
 Kullanıcı Türkçe konuşur; cevaplar ve oyundaki metinler Türkçe.
@@ -29,7 +29,7 @@ Kullanıcının isteği: her yeni özellikte bu repolardan yardım al. Kurulum: 
 
 ## Kontrol listesi (her değişiklikten sonra)
 1. `node --check js/main.js js/audio.js js/fx.js`
-2. Tarayıcıda konsol hatası yok; `__omGame.runSelfTests()` 10 bölümde de pass.
+2. Tarayıcıda konsol hatası yok; `__omGame.runSelfTests()` 12 bölümde de pass (legends ve story testleri dahil).
 3. Yeni ses varsa `sfx.py check` + `ship` CLEAR.
 4. Commit yazarı: **Doğukan Sağlık**. Co-author satırı, "Generated with ..." gibi araç imzaları ekleme.
 
@@ -45,3 +45,12 @@ A/D hareket, J hafif (3'lü kombo), K ağır, I özel, L (basılı) kalkan, Spac
 - Durumlara class, tilt ve complete eklendi. Turnuva öncesi 1–3 hedef, J mızrak. Antrenmanda atlı faz atlanır.
 
 - Zorluk ana menüde ve duraklatmada A/D veya yön tuşlarıyla seçilir. js/main.js içindeki difficulties ve game.difficulty kullanılır. Kolay varsayılandır. arena.zorluk tercihi kampanya kaydından bağımsızdır. Yeni rakip saldırılarında damageScale çarpanını uygula.
+
+## Hikâye: Ares'in Kum Saati (js/legends.js)
+- Kampanya (Y) bir hikâyedir: Ares her savaşçı ruhunu bir kum tanesine hapseder; oyuncunun ruhu her düelloda o çağın başka bir savaşçısının bedenine girer. Prolog, her diyarın giriş ve çıkış metni, Zeus finali ve epilog `STORY` içindedir. Kampanya sırası `aiProfile.power` ile: haydutlar → ... → boks (5.5) → ... → turnuva → Olimpos (99), final Zeus.
+- `POOLS[diyar]`: kültüre özgü savaşçı havuzu. Her giriş `V(başlık, base, silah, {...})`: `base` hareket setini veren sınıftır (MOVES/FIGHTERS anahtarı), görünüm `helm`/`look`/`pal`, denge `stats`. `boss` diyar efendisi, `final` Zeus, `side:'p'|'e'` sadece oyuncu/rakip, `rank` sabit basamak.
+- Hızlı maçta her el (`newRound` → `rollQuick`) iki yeni savaşçı gelir; kampanyada rakip basamağa göre sabit (`rivalFor`), oyuncunun bedeni her denemede değişir (`bodyFor`).
+- `bioFor`: bedenin doğum yılı ve yeri, ölüm yılı, yaşı ve sebebi (`ERAS`). Intro'da `drawBio` kartları gösterilir.
+- Yeni silahlar ve kafa görünümleri (`LOOKS`) legends.js içinde; `Fighter.configure` `pal`, `moves`, `look`, `title`, `bio` alanlarını okur.
+- Yeni diyarlar: `js/boxing.js` (New York 1925, eldiven, ipler, flaşlar, `noSever`), `js/olympus.js` (tanrılar, yıldırım). Realm modülleri `drawFront` (dövüşçülerin önünde çizim) ve `flesh` (vuruş sesi) alanlarını kullanabilir.
+- Seyirciler `reviveCrowd` ile yeniden çizilir (6 kare: otur, sola/sağa bak, alkış, tek kol, ayağa fırla). Çağa göre şapka/kıyafet `CROWD_STYLE` içinde.

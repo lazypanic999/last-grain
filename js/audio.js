@@ -5,6 +5,7 @@ const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
   bugle: ['bugle'],
+  ringbell: ['ringbell'], flashbulb: ['flashbulb'], ringwhistle: ['ringwhistle'], heaven: ['heaven'], olympus: ['olympus'],
   hooves: ['hooves'],
   zil: ['zil'],
   davul: ['davul'],
@@ -135,7 +136,7 @@ export const SFX = (() => {
     blip() { play('step', { vol: 0.3, rate: 2 }); },
     swish(h) { play(h ? 'whoosh' : cfg.swing, { vol: h ? 0.9 : 0.75, rate: h ? 0.9 : 1.05 }) || nz(h ? 0.28 : 0.16, 'bandpass', h ? 500 : 900, h ? 2600 : 4200, 1.4, 0.3); },
     clang(h) { if (cfg.clash !== 'clash') play(cfg.clash, { vol: 0.9, rate: h ? 0.85 : 1 }); play('clash', { vol: h ? 1 : 0.8, rate: h ? 0.85 : 1 }) || nz(0.3, 'highpass', 3000, 5000, 0.7, 0.4); if (h) play('block', { vol: 0.8, rate: 0.9 }); },
-    flesh(h) { if (cfg.clash === 'metalhit') play('metalhit', { vol: 0.6, rate: 0.8 }); play('cut', { vol: h ? 0.9 : 0.8, rate: h ? 0.85 : 1.05 }) || nz(0.2, 'lowpass', 1800, 300, 0.8, 0.6); if (h) play('crit', { vol: 0.9 }); },
+    flesh(h) { if (cfg.clash === 'metalhit') play('metalhit', { vol: 0.6, rate: 0.8 }); play(cfg.flesh || 'cut', { vol: h ? 0.9 : 0.8, rate: h ? 0.85 : 1.05 }) || nz(0.2, 'lowpass', 1800, 300, 0.8, 0.6); if (h) play('crit', { vol: 0.9 }); },
     crack() { play('crit', { vol: 1, rate: 1.25 }); play('clash', { vol: 0.7, rate: 0.7 }); },
     thud() { play('bodyfall', { vol: 0.9 }); play('fall', { vol: 1, rate: 0.85 }); play('boom', { vol: 0.7, delay: 0.05 }); },
     step() { play(cfg.step, { vol: cfg.step === 'step' ? 0.35 : 0.5, rate: 1.1, jitter: 0.15 }); },

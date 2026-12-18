@@ -8,6 +8,9 @@ import { steppe } from './steppe.js';
 import { ottoman } from './ottoman.js';
 import { tilt } from './tilt.js';
 import { alley } from './alley.js';
+import { boxing } from './boxing.js';
+import { olympus } from './olympus.js';
+import { legendKit, rivalFor, bodyFor, pairFor, nameFor, bioFor, STORY, rng } from './legends.js';
 import { SFX } from './audio.js';
 import { FX, PAL, FxLayer } from './fx.js';
 
@@ -108,7 +111,7 @@ const GL = {
   S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',
   Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110',
   '4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001110',
-  '!':'010010010000010','.':'000000000000010','-':'000000111000000','/':'001001010100100',':':'000010000010000',' ':'000000000000000'
+  '!':'010010010000010', ',':'000000000010100', "'":'010010000000000', '?':'110001010000010', '(':'010100100100010', ')':'010001001001010','.':'000000000000010','-':'000000111000000','/':'001001010100100',':':'000010000010000',' ':'000000000000000'
 };
 function textW(s, sc) { return s.length * 4 * sc - sc; }
 function text(s, x, y, sc = 1, c = '#fff', sh = OUT, align = 'l') {
@@ -695,16 +698,110 @@ function teutonFore() {
 
 // ---------- dinamik ortam çizimleri ----------
 function drawLayer(L, cam) { ctx.drawImage(L.c, -R(cam * L.p), 0); }
-function drawCrowd(cam) {
-  const t = game.tick, ex = game.excite, ox = -R(cam * LSTAND.p), A = LSTAND.atlas, CW = LSTAND.CW, CH = LSTAND.CH;
-  const wave = game.wave > 0;
+// ---------- canlı seyirciler ----------
+// Her seyirci kendi bedeni, kıyafeti, şapkası ve huyuyla çizilir (6 kare: oturur, sola/sağa bakar, alkışlar,
+// tek kol kaldırır, iki kolla ayağa fırlar). Kafalar dövüşü izler, bazıları yanındakiyle konuşur, kalabalık
+// vuruşlara gecikmeli tepki verir.
+const CROWD_STYLE = {
+  rome:   { hats: ['laurel', null, null, 'scarf', null], cloth: ['#f0e8d8', '#d8c8a8', '#b83a2a', '#6a3a7a', '#e8d8b0', '#8a6a4a'] },
+  north:  { hats: ['hood', 'fur', 'fur', null, 'helm'], cloth: ['#5a4a3a', '#3a4a5a', '#6a3a2a', '#7a6a5a', '#4a3a30'] },
+  japan:  { hats: ['straw', null, 'knot', 'knot'], cloth: ['#2a2a3a', '#6a2a2a', '#3a5a6a', '#e8e0d0', '#5a4a6a'], skins: ['#f0d0b0', '#e8c0a0', '#d8b090'] },
+  teuton: { hats: ['hood', 'helm', 'hood', null], cloth: ['#5a5450', '#3a3a42', '#e8e4dc', '#6a4a2a', '#4a5a3a'] },
+  alley:  { hats: ['cap', 'cap', null, 'scarf', 'fez'], cloth: ['#3a2a2a', '#2a2a3a', '#5a4a3a', '#6a2a2a', '#4a4a3a'] },
+  hellas: { hats: ['laurel', null, null, 'scarf'], cloth: ['#f0ead8', '#c8a070', '#2a5a8a', '#8a2a2a', '#e8dcc0'] },
+  egypt:  { hats: ['nemes', 'scarf', null, null], cloth: ['#f4f0e4', '#e8dcc0', '#2a5a8a', '#c8a040'], skins: ['#a0603a', '#8a5030', '#6a3a22', '#c08050'] },
+  steppe: { hats: ['fur', 'fur', 'cap', null], cloth: ['#7a2a2a', '#2a5a6a', '#6a5a2a', '#4a3a2a', '#3a6a3a'], skins: ['#d8a878', '#c89868', '#e0b088'] },
+  ottoman:{ hats: ['turban', 'turban', 'bork', null, 'fez'], cloth: ['#b02a22', '#2a5a3a', '#e8dcc0', '#2a3a7a', '#6a2a5a'] },
+  tilt:   { hats: ['hood', 'hennin', 'hood', null, 'hennin'], cloth: ['#2a4a8a', '#8a2a3a', '#e8c050', '#3a6a3a', '#6a3a7a'] },
+  boxing: { hats: ['fedora', 'fedora', 'cap', 'bowler', null, 'fedora'], cloth: ['#2a2a30', '#3a3226', '#4a4038', '#1a1a20', '#5a4a3a', '#6a5a4a'], cigar: .18 },
+  olympus:{ hats: ['laurel', 'laurel', 'halo', null], cloth: ['#f4f0e6', '#e8c050', '#c8d8f0', '#e8b8c8', '#ffffff'], skins: ['#f0d0b0', '#e0b898', '#c89070'] },
+};
+const SKINS = ['#f0c8a0', '#e0b088', '#c8946a', '#a87050', '#7a4a30'], HAIRS = ['#1a120e', '#3a2414', '#5a3a1e', '#8a5a2a', '#c8a050', '#d8d0c8', '#2a1a12'];
+const CCW = 13, CCH = 24, CX = 6;
+function paintPerson(p, f, px) {
+  const S = !p.big, hw = S ? 2 : 3, hh = S ? 2 : 3, bw = S ? 3 : 5, bh = S ? 5 : 7;
+  const lift = f >= 4 ? (S ? 1 : 2) : 0, b0 = -Math.floor(bw / 2), b1 = b0 + bw - 1;
+  const top = -bh - lift + 1, hy = top - hh, hx = (f === 1 ? -1 : f === 2 ? 1 : 0) - Math.floor(hw / 2);
+  const C = p.cloth, CL = p.clothL, CD = p.clothD, sk = p.skin;
+  for (let y = top; y <= 0; y++) for (let x = b0; x <= b1; x++) px(x, y, x === b0 ? CL : x === b1 ? CD : (p.trim && y === top + 1 ? p.trim : C));
+  if (p.belt && !S) for (let x = b0; x <= b1; x++) px(x, top + 4, p.belt);
+  for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) px(x, y, sk);
+  if (!p.bald) { for (let x = hx; x < hx + hw; x++) px(x, hy, p.hair); if (!S) px(f === 2 ? hx : hx + hw - 1 + (f === 1 ? 0 : 0), hy + 1, p.long ? p.hair : null); }
+  if (p.long) { px(hx - 1, hy + 1, p.hair); px(hx + hw, hy + 1, p.hair); if (!S) { px(hx - 1, hy + 2, p.hair); px(hx + hw, hy + 2, p.hair); } }
+  if (!S) { const ey = hy + 1, d = f === 1 ? -1 : f === 2 ? 1 : 0; px(hx + (d < 0 ? 0 : d > 0 ? 2 : 0), ey, '#1a1010'); if (!d) px(hx + 2, ey, '#1a1010'); if (p.beard) for (let x = hx; x < hx + hw; x++) px(x, hy + 2, p.beard); if (f === 5) px(hx + 1, hy + 2, '#5a1a1a'); }
+  const hat = p.hat, hc = p.hatC;
+  if (hat === 'cap') { for (let x = hx; x < hx + hw; x++) px(x, hy - 1, hc); px(f === 1 ? hx - 1 : hx + hw, hy, hc); }
+  if (hat === 'fedora') { for (let x = hx - 1; x <= hx + hw; x++) px(x, hy, hc); for (let x = hx; x < hx + hw; x++) { px(x, hy - 1, hc); if (!S) px(x, hy - 2, hc); } if (!S) for (let x = hx; x < hx + hw; x++) px(x, hy - 1, p.band); }
+  if (hat === 'bowler') { for (let x = hx - 1; x <= hx + hw; x++) px(x, hy, hc); for (let x = hx; x < hx + hw; x++) px(x, hy - 1, hc); if (!S) px(hx + 1, hy - 2, hc); }
+  if (hat === 'hood') { for (let x = hx - 1; x <= hx + hw; x++) px(x, hy - 1, hc); px(hx - 1, hy, hc); px(hx + hw, hy, hc); if (!S) { px(hx - 1, hy + 1, hc); px(hx + hw, hy + 1, hc); } }
+  if (hat === 'fur') { for (let x = hx - 1; x <= hx + hw; x++) { px(x, hy - 1, hc); px(x, hy, x === hx - 1 || x === hx + hw ? hc : null); } if (!S) for (let x = hx; x < hx + hw; x++) px(x, hy - 2, p.band); }
+  if (hat === 'helm') { for (let x = hx; x < hx + hw; x++) { px(x, hy - 1, '#8a929c'); px(x, hy, '#a8b0ba'); } px(hx + 1, hy + 1, '#6a727c'); }
+  if (hat === 'straw') { for (let x = hx - 2; x <= hx + hw + 1; x++) px(x, hy, hc); for (let x = hx; x < hx + hw; x++) px(x, hy - 1, hc); }
+  if (hat === 'knot') px(hx + 1, hy - 1, p.hair);
+  if (hat === 'laurel') { px(hx - 1, hy, '#6a9a38'); px(hx + hw, hy, '#6a9a38'); px(hx, hy - 1, '#8aba48'); px(hx + hw - 1, hy - 1, '#8aba48'); }
+  if (hat === 'scarf' || hat === 'nemes') { const c1 = hat === 'nemes' ? '#e8c050' : hc; for (let x = hx - 1; x <= hx + hw; x++) px(x, hy - 1, c1); for (let y = hy; y < hy + hh + 1; y++) { px(hx - 1, y, c1); px(hx + hw, y, hat === 'nemes' && y % 2 ? '#2a4a9a' : c1); } }
+  if (hat === 'turban') { for (let x = hx - 1; x <= hx + hw; x++) { px(x, hy - 1, '#f0ead8'); px(x, hy, x % 2 ? '#d8cfb8' : '#f0ead8'); } if (!S) for (let x = hx; x < hx + hw; x++) px(x, hy - 2, '#f0ead8'); }
+  if (hat === 'bork') for (let y = hy - (S ? 3 : 5); y < hy; y++) for (let x = hx; x < hx + hw; x++) px(x, y, x === hx ? '#ffffff' : '#e8e0cc');
+  if (hat === 'fez') { for (let y = hy - (S ? 1 : 2); y < hy; y++) for (let x = hx; x < hx + hw; x++) px(x, y, '#b01e1e'); }
+  if (hat === 'hennin') { for (let i = 0; i < (S ? 4 : 7); i++) px(hx + Math.floor(hw / 2) + (i > 3 ? 1 : 0), hy - 1 - i, hc); px(hx, hy - 1, hc); }
+  if (hat === 'halo') for (let x = hx; x < hx + hw; x++) px(x, hy - 2, '#ffe070');
+  // kollar
+  const shY = top + 1, L = b0 - 1, Rr = b1 + 1, hand = (x, y) => px(x, y, sk);
+  const down = side => { const x = side < 0 ? L : Rr; for (let y = shY; y < shY + (S ? 3 : 4); y++) px(x, y, y === shY + (S ? 2 : 3) ? sk : CD); };
+  const up = (side, flag) => { const x = side < 0 ? L : Rr; for (let k = 0; k < (S ? 3 : 5); k++) px(x + (k > (S ? 1 : 2) ? side : 0), shY - 1 - k, k === (S ? 2 : 4) ? sk : C); if (flag && p.rag) { const fx = x + (S ? side : side), fy = shY - (S ? 4 : 6); px(fx, fy, p.rag); px(fx + side, fy, p.rag); px(fx, fy - 1, p.rag); px(fx + side, fy - 1, p.rag); } };
+  if (f <= 2) { down(-1); down(1); if (p.cup && !S) { hand(Rr, shY + 2); px(Rr + 1, shY + 1, p.cup); px(Rr + 1, shY + 2, p.cup); } }
+  if (f === 3) { px(L, shY, CD); px(Rr, shY, CD); px(L + 1, shY + 1, CD); px(Rr - 1, shY + 1, CD); hand(-1 + (S ? 1 : 0), shY + 2); hand(S ? 0 : 1, shY + 2); }
+  if (f === 4) { down(-p.side); up(p.side, false); }
+  if (f === 5) { up(-1, p.side < 0); up(1, p.side > 0); }
+}
+function reviveCrowd(id) {
+  if (!crowd.length) return;
+  const st = CROWD_STYLE[id] || CROWD_STYLE.rome, big = (LSTAND.CH || 14) >= 14;
+  crowd.sort((a, b) => a.y - b.y);
   for (const c of crowd) {
-    const x = c.x + ox; if (x < -6 || x > W + 6) continue;
-    const s = Math.sin(t * c.sp + c.ph);
-    let f = 0;
-    if (ex > 0.12 && s > 0.35 - ex * 0.3) f = ex > 0.55 && s > 0.6 ? 2 : 1;
-    if (wave && Math.sin(t * 0.09 - (c.x - ox * 0) * 0.035) > 0.75) f = 2;
-    ctx.drawImage(A, c.ax + f * CW, c.ay, CW, CH, x - 1, c.y - CH + 1, CW, CH);
+    const cloth = pick(st.cloth), female = Math.random() < .3;
+    Object.assign(c, {
+      big: big && !c.small, cloth: mix(cloth, pick(['#000000', '#ffffff']), rnd(0, .15)), skin: pick(st.skins || SKINS), hair: pick(HAIRS),
+      long: female && Math.random() < .8, bald: !female && Math.random() < .08, beard: !female && Math.random() < .3 ? pick(HAIRS) : null,
+      hat: pick(st.hats), hatC: pick(['#2a2420', '#3a3a42', '#6a4a2a', '#5a2a2a', '#e8e0d0', '#2a3a2a', cloth]), band: pick(['#1a1a1a', '#8a2a22', '#e8d8b0']),
+      trim: Math.random() < .3 ? pick(['#e8c050', '#b02a22', '#2a4a8a']) : null, belt: Math.random() < .4 ? '#3a2414' : null,
+      rag: Math.random() < .25 ? pick(['#e8e0d0', '#b02a22', '#e8c050', '#2a5a8a']) : null, cup: Math.random() < .12 ? '#b8a080' : null,
+      cigar: Math.random() < (st.cigar || 0), side: Math.random() < .5 ? -1 : 1,
+      zeal: rnd(.55, 1.45), lag: R(rnd(0, 28)), sp: rnd(.05, .17), ph: rnd(0, 6.3),
+      chat: R(rnd(260, 900)), chatDir: Math.random() < .5 ? 1 : 2, restless: Math.random() < .12,
+    });
+    c.clothL = mix(c.cloth, '#fff1d6', .25); c.clothD = mix(c.cloth, '#1a0c14', .3);
+  }
+  const PER = 60, [atlas, ag] = mkCanvas(CCW * 6 * PER, CCH * Math.max(1, Math.ceil(crowd.length / PER)));
+  crowd.forEach((p, i) => {
+    const ax = (i % PER) * CCW * 6, ay = ((i / PER) | 0) * CCH;
+    for (let f = 0; f < 6; f++) { const ox = ax + f * CCW + CX, oy = ay + CCH - 1; paintPerson(p, f, (x, y, c) => { if (c) { ag.fillStyle = c; ag.fillRect(ox + x, oy + y, 1, 1); } }); }
+    p.ax = ax; p.ay = ay;
+  });
+  LSTAND.atlas = atlas; LSTAND.CW = CCW; LSTAND.CH = CCH; LSTAND.live = true;
+}
+const exHist = new Float32Array(32);
+function drawCrowd(cam) {
+  const t = game.tick, ox = -R(cam * LSTAND.p), A = LSTAND.atlas, CW = LSTAND.CW, CH = LSTAND.CH;
+  const wave = game.wave > 0, act = (player.x + enemy.x) / 2 - cam;
+  exHist[t & 31] = game.excite;
+  for (const c of crowd) {
+    const x = c.x + ox; if (x < -8 || x > W + 8) continue;
+    const e = clamp(exHist[(t - c.lag) & 31] * c.zeal, 0, 1), s = Math.sin(t * c.sp + c.ph);
+    let f = 0, y = c.y;
+    if (wave && Math.sin(t * 0.09 - c.x * 0.035) > 0.75) f = 5;
+    else if (e > 0.68) f = s > -0.2 ? 5 : 4;
+    else if (e > 0.38) f = ((t + c.lag) >> 3) & 1 ? 3 : 0;
+    else if (e > 0.2 && s > 0.75) f = 4;
+    else {
+      const dx = act - x; f = Math.abs(dx) < 16 ? 0 : dx < 0 ? 1 : 2;
+      if ((t + c.lag * 13) % c.chat < 50) f = c.chatDir;
+      if (c.restless && (t + c.lag * 7) % 1100 < 70) f = 4;
+    }
+    if (f >= 4 && ((t + c.lag) >> 2) & 1) y -= 1;
+    ctx.drawImage(A, c.ax + f * CW, c.ay, CW, CH, x + 2 - CX, y - CH + 1, CW, CH);
+    if (c.cigar && c.big && f <= 2 && ((t + c.lag * 5) % 160) < 90) { ctx.fillStyle = (t >> 3) & 1 ? '#ff7a2a' : '#ffb040'; ctx.fillRect(x + 2 + (f === 1 ? -2 : 2), y - 8, 1, 1);
+      if (((t + c.lag) % 160) < 40) { ctx.fillStyle = '#8a827a66'; ctx.fillRect(x + 3, y - 12 - ((t >> 2) & 3), 1, 2); } }
   }
   if (game.state === 'finish' && game.fin.phase !== 'done' && LSTAND.emp) { // imparator: başparmak aşağı (pollice verso)
     const e = LSTAND.emp, ex = e.x + ox;
@@ -942,7 +1039,7 @@ function breakChain(F, result) {
 class Fighter {
   configure(s) {
     Object.assign(this, { name: s.name, kind: s.kind, helm: s.helm, body: s.body, legs: s.legs, cape: !!s.cape, capeCross: !!s.capeCross, fur: !!s.fur, weapon: s.weapon, shieldType: s.shield, emblem: s.emblem || null, manica: !!s.manica, tattoo: !!s.tattoo });
-    this.pal = PALS[s.kind]; this.reach = WEAPONS[s.weapon].reach; this.moves = MOVES[s.kind]; this.stats = this.moves.stats; this.baseShield = s.shield; this.baseWeapon = s.weapon; this._charPal = null;
+    this.pal = PALS[s.pal || s.kind]; this.reach = WEAPONS[s.weapon].reach; this.moves = this.baseMoves = s.moves || MOVES[s.kind]; this.look = s.look || null; this.title = s.title || s.name; this.bio = s.bio || null; this.variant = s.vid || null; this.stats = this.moves.stats; this.baseShield = s.shield; this.baseWeapon = s.weapon; this._charPal = null;
   }
   constructor(name, kind, weapon, shieldType) { this.name = name; this.kind = kind; this.weapon = weapon; this.shieldType = shieldType; this.pal = PALS[kind]; }
   reset(x, face) {
@@ -955,7 +1052,7 @@ class Fighter {
       lost: { w: false, s: false }, weaponHand: 'w', combo: 0, cool: 0, rage: 0, bleed: 0, burn: 0, slow: 0, guardBroken: 0, pickupT: 0, char: 0, gore: [], dent: 0, ghost: 0 });
     if (this.burnFx) { this.burnFx.stop(); this.burnFx = null; }
     this.reach = WEAPONS[this.baseWeapon].reach;
-    this.moves = MOVES[this.kind]; this.stats = this.moves.stats;
+    this.moves = this.baseMoves || MOVES[this.kind]; this.stats = this.moves.stats;
     if (this.baseShield) this.shieldType = this.baseShield; if (this.baseWeapon) this.weapon = this.baseWeapon;
   }
   set(s) {
@@ -1262,7 +1359,7 @@ class Fighter {
 
   // kol koparma: kol (ve tuttuğu silah/kalkan) savrulur, omuzdan kan fışkırır, savaş tek kolla sürer
   severArm(which, dir, by) {
-    if (this.lost[which] || (this === player && game.difficulty.id === 'easy')) return;
+    if (this.lost[which] || LV?.def.noSever || (this === player && game.difficulty.id === 'easy')) return;
     const J = this.joints(), sh = J.sh, el = which === 'w' ? J.we : J.se, hand = which === 'w' ? J.wh : J.sha;
     const holdsWeapon = (which === 'w' && this.weaponHand === 'w') || (which === 's' && this.weaponHand === 's');
     const holdsShield = which === 's' && !this.noShield && this.shieldType !== 'none';
@@ -1414,6 +1511,7 @@ class Fighter {
     const fl = this.flash > 0, type = bare ? 'bare' : this.helm;
     const face = () => { const e = at(hd, 2.5, 0.5); P(e.x, e.y, '#140c08'); };
     const beard = (c, big) => { for (const [a, b, d] of big ? [[1, -3, 4], [3, -4, 4], [1, -5, 3], [3, -6, 3], [2, -7, 2]] : [[2, -3, 3], [3, -4, 3], [2, -5, 2]]) { const q = at(hd, a, b); dot(g, q.x, q.y, d, c); } };
+    if (!bare && this.look && LOOKS[this.look]) { LOOKS[this.look](g,hd,C,(x,y)=>at(hd,x,y),this); return; }
     if (LEVELS[type]?.helmet) { LEVELS[type].helmet(g,hd,C,(x,y)=>at(hd,x,y),this); return; }
     if (type === 'bare') {
       dot(g, hd.x, hd.y, 11, OUT); dot(g, hd.x, hd.y, 9, C.skin);
@@ -2529,6 +2627,8 @@ const game = {
   },
   newMatch() { this.paused = this.list = false; this.frozen = 0; setupHazards(); this.dash = null; this.ghosts = []; this.round = 1; this.wins = [0, 0]; dcx.clearRect(0, 0, WW, H); props.length = 0; this.pools = []; player.swordBlood = enemy.swordBlood = 0; this.newRound(); },
   newRound() {
+    if (this.mode === 'quick') rollQuick();
+    this.ready = false;
     player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); ai.reset(this.round); parts.length = 0; popups.length = 0; emitters.length = 0; slashes.length = 0; for (let i = props.length - 1; i >= 0; i--) if (!(props[i].rest && (props[i].kind === 'arm' || props[i].kind === 'stone' || props[i].kind === 'head'))) props.splice(i, 1); for (const p of props) p.weapon = false; this.fin = null; this.warning = this.bolt = null; SFX.music(true);
     LV.def.reset?.();
     if (this.mode === 'practice') { player.x = WEAPONS[player.weapon].shaft ? 315 : WEAPONS[player.weapon].free ? 337 : 330; enemy.x = 361; }
@@ -2584,17 +2684,15 @@ const game = {
       this.idleAnim(); return;
     }
     if (this.state === 'complete') { if (tap('Enter')) goHome(); return; }
-    if (this.state === 'title' && tap('KeyY')) {
-      this.mode = 'road'; this.classIndex = Math.max(0,Object.keys(FIGHTERS).indexOf(road.last));
-      this.state = 'class'; return;
-    }
+    if (this.state === 'story') { stepStory(); this.idleAnim(); this.tickEvents(); return; }
+    if (this.state === 'title' && tap('KeyY')) { this.mode = 'road'; road.last = 'kum'; beginRoad(); return; }
     if (this.state === 'title' && tap('KeyT')) { this.mode = 'practice'; this.state = 'select'; return; }
     if (this.state === 'title') { if (tap('Enter', 'Space', 'KeyJ')) { SFX.gate(); this.state = 'select'; } this.idleAnim(); return; }
     if (this.state === 'select') {
       let s = this.sel, n=LEVEL_ORDER.length;
       if (tap('KeyA','ArrowLeft')) s=(s+n-1)%n;
       if (tap('KeyD','ArrowRight')) s=(s+1)%n;
-      if (tap('ArrowUp','ArrowDown')) s=(s+5)%10<n ? (s+5)%10 : s;
+      if (tap('ArrowUp','ArrowDown')) s=(s+6)%12<n ? (s+6)%12 : s;
       LEVEL_ORDER.forEach((id,i)=>{if(tap('Digit'+((i+1)%10))) s=i;});
       if (s !== this.sel) { this.sel = s; useLevel(LEVEL_ORDER[s]); dcx.clearRect(0, 0, WW, H); player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); SFX.blip(); }
       if (tap('Enter', 'KeyJ', 'Space')) { SFX.gate();
@@ -2603,14 +2701,15 @@ const game = {
       this.idleAnim(); this.tickEvents(); return;
     }
     if (this.state === 'end' && this.mode === 'road') {
-      if (tap('Enter')) beginRoad();
+      if (tap('Enter')) afterRoad();
       return;
     }
     if (tap('KeyR')) { this.newMatch(); return; }
     this.timer++;
     if (this.slowT > 0) this.slowT--; else if (this.state !== 'ko' && this.timeScale < 1) this.timeScale = Math.min(1, this.timeScale + 0.03);
     if (this.state === 'finish') { updateFinisher(); player.update({}, enemy); enemy.update({}, player); updateParts(); updateGore(); this.tickEvents(); this.excite = Math.max(0.6, this.excite - 0.002); return; }
-    if (this.state === 'intro' && this.timer > (this.mode === 'road' ? 235 : 150)) {
+    if (this.state === 'intro' && this.mode === 'road' && !this.ready) { if (tap('Enter', 'KeyJ', 'Space')) { this.ready = true; this.timer = 196; } else if (this.timer > 150) this.timer = 150; }
+    if (this.state === 'intro' && this.timer > (this.mode === 'road' ? 235 : 200)) {
       if (LV.def.ride && this.mode !== 'practice') {this.state='tilt';this.timer=1;}
       else this.state='fight';
       SFX.fight(); SFX.crowd(.25);
@@ -2806,6 +2905,7 @@ function render() {
   for (const f of fo) f.draw();
   player.drawTrail(); enemy.drawTrail(); drawSlashes();
   drawParts(false);
+  LV.def.drawFront?.();
   ctx.restore(); fxWorld.render(ctx, R(cam), 'front'); ctx.save(); ctx.translate(-R(cam), 0);
   for (const p of popups) text(p.s, p.x, p.y, 1, p.c, OUT, 'c');
   ctx.restore();
@@ -2835,9 +2935,10 @@ function render() {
   if (lb > 0) { ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, W, lb); ctx.fillRect(0, H - lb, W, lb); }
 
   if (game.paused) { drawPause(); return; }
+  if (game.state === 'story') { drawStory(); return; }
   if (game.state === 'complete') {
-    panel(38,66,404,116); center('YOL TAMAMLANDI',88,3,'#ffce64');
-    center(road.last+'   /   '+road.heroes[road.last].medals.filter(m=>m==='Altın').length+' ALTIN',123,2);
+    panel(38,66,404,116); center('KUM SAATİ KIRILDI',88,3,'#ffce64');
+    center((road.heroes[road.last]?.medals.filter(m=>m==='Altın').length || 0)+' ALTIN MADALYA',123,2);
     center('ENTER   ANA MENÜ',154); return;
   }
   if (game.mode === 'road' && (game.state === 'end' || (game.state === 'intro' && game.timer < 195))) {
@@ -2852,10 +2953,10 @@ function render() {
   if (game.state === 'title') {
     ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
     text('ARENA', W / 2, 33, 8, '#f0c060', '#4a1a12', 'c');
-    text('DÖRT DİYAR YOLU', W / 2, 84, 2, '#f3e2b0', OUT, 'c');
+    text('ON İKİ ÇAĞIN DÜELLOSU', W / 2, 84, 2, '#f3e2b0', OUT, 'c');
     panel(90,107,300,124);
     drawDifficulty(119);
-    center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2); center('Y   DÖRT DİYAR YOLU',206,2,'#ffcf73');
+    center('ENTER   HIZLI MAÇ',162,2); center('T   ANTRENMAN',184,2); center("Y   HİKAYE: ARES'İN KUM SAATİ",206,2,'#ffcf73');
     return;
   }
   if (game.state === 'select') { drawSelect(); return; }
@@ -2864,6 +2965,7 @@ function render() {
   if (game.state === 'intro') {
     if (LV.def.ride && game.mode !== 'practice' && game.timer < 110) { panel(70,79,340,70);center('MIZRAK GEÇİŞİ',94,2);center('1 KALKAN    2 GÖĞÜS    3 KASK',118);center('AÇIK HEDEFİ SEÇ    YEŞİLDE J',133); }
     else if (game.timer < 110) { text('TUR ' + game.round, W / 2, 96, 4, '#f3e2b0', '#4a1a12', 'c'); text(LV.def.rounds[game.round - 1] || '', W / 2, 126, 1, '#e0b04e', OUT, 'c'); }
+    if (game.mode === 'quick' && game.timer < 190 && player.bio) { drawBio(player, 8, 150, 'SEN'); drawBio(enemy, 252, 150, 'RAKİP'); }
     else text('DÖVÜŞ!', W / 2, 100, 5, '#ffd34d', '#7a1a12', 'c');
   }
   if (game.state === 'ko' && game.timer < 160) {
@@ -2896,6 +2998,7 @@ const WEAPONS = {
   longsword: { mid: 10, tip: 20, curve: 0, reach: 42 },
   tanto: { mid: 3, tip: 8, curve: 0, reach: 20 }, dagger: { mid: 3, tip: 9, curve: 0, reach: 20 },
 };
+const LEG = legendKit({ dot, seg, limb, poly, polyOut }), LOOKS = LEG.LOOKS;
 const SHIELD_SIZE = { scutum: [13, 3.5], parma: [8, 3], round: [11, 4], heater: [11, 4], none: [0, 0] };
 Object.assign(PALS, {
   viking:    ramp({ skin: '#e0a888', skinD: '#b87a5e', hair: '#c4622a', beard: '#c4622a', metal: '#9aa6b8', metalD: '#5e6878', cloth: '#2f4f7a', trim: '#c8a040', leather: '#5a3a22', leatherD: '#3a2414',
@@ -2913,6 +3016,7 @@ Object.assign(PALS, {
   polish:    ramp({ skin: '#dcb498', skinD: '#b48c70', metal: '#a8b0bc', metalD: '#666e7c', mail: '#828894', mailD: '#545a66', cloth: '#a82424', clothD: '#741818', cape: '#7a1a1a', capeD: '#521010',
                     shield: '#b02828', shieldD: '#7a1a1a', rim: '#2a2a30', blade: '#ccd4de', hilt: '#2a1a10', leather: '#4a2e1a', leatherD: '#2a180e', gold: '#c8a040', belt: '#4a2e1a', manica: '#888', crest: '#888' }),
 });
+Object.assign(WEAPONS, LEG.WEAPONS);
 const FIGHTERS = {
   murmillo:  { name: 'MURMILLO', kind: 'murmillo', helm: 'murmillo', body: 'bare', legs: 'greave', manica: true, weapon: 'gladius', shield: 'scutum' },
   thraex:    { name: 'THRAEX', kind: 'thraex', helm: 'thraex', body: 'bare', legs: 'greave', manica: true, weapon: 'sica', shield: 'parma' },
@@ -3032,14 +3136,16 @@ function registerRealm(d) {
     build:landscape(scene,()=>[LSKY,LFAR,LSTAND,LARENA,LAWN,LFORE],{dot,seg,poly,mix,rnd,spectators}),
     grade:GRADE(...scene.grade),shadow:{k:.75,s:.15,a:.44,c:'#271a2a'},
     fires:()=>scene.lights.map(([mod,x,y])=>({mod:FX[mod],x,y,o:{light:.8}})),
-    audio:{loops:scene.loops,step:d.step||'foot',swing:d.swing||'blade',clash:d.clash||'clash',crowdRate:.96,music:id},
+    audio:{loops:scene.loops,step:d.step||'foot',swing:d.swing||'blade',clash:d.clash||'clash',flesh:d.flesh,crowdRate:.96,music:id},
     events:[{every:[420,850],fn:()=>SFX.play(ambient,{vol:.32})}],
     chant:[d.name,'SON DARBE'],rounds:[d.teaches,'İKİNCİ TUR','SON TUR'],winMsg:'MEYDAN SENİN',loseMsg:'YENİDEN DENE'};
   SFX.style(id,beat);
   LEVEL_ORDER.push(id);
 }
 const realmKit={Q,MA,MH,MS,FX,PAL,SFX,dust,sparks,popup,game,ctx,dot,seg,limb,poly,polyOut,GROUND,WW,player,enemy,fxWorld};
-for(const realm of [alley,hellas,egypt,steppe,ottoman,tilt]) registerRealm(realm(realmKit));
+for(const realm of [alley,hellas,egypt,steppe,ottoman,tilt,boxing,olympus]) registerRealm(realm(realmKit));
+LEVELS.olympus.events.push({every:[520,1000],fn:()=>game.strike()});
+LEVELS.boxing.events.push({every:[90,240],fn:()=>{ if (game.state==='fight'||game.state==='intro') { game.flash=Math.max(game.flash,.14); SFX.play('flashbulb',{vol:.45}); } }});
 game.fists = MOVES.brawler;
 const ROAD_ORDER = [...LEVEL_ORDER].sort((a,b)=>LEVELS[a].aiProfile.power-LEVELS[b].aiProfile.power);
 const road = readRoad();
@@ -3047,10 +3153,23 @@ function beginRoad() {
   const hero = road.heroes[road.last] ||= {step:0,medals:[]};
   if (hero.step > ROAD_ORDER.length*4) { game.state = 'complete'; return; }
   const match = game.match = encounter(hero.step,ROAD_ORDER,LEVELS);
-  if (LEVELS[match.id].bossClass && match.boss) match.rival = LEVELS[match.id].bossClass;
   game.sel = LEVEL_ORDER.indexOf(match.id); useLevel(match.id);
-  player.configure(FIGHTERS[road.last]); enemy.configure(FIGHTERS[match.rival]);
+  const P = POOLS[match.id], rv = rivalFor(match.id, P.list, match.rank, match.final);
+  const seed = rng(hero.step * 7919 + 101), body = bodyFor(P.list, rv);
+  match.rival = rv.vid;
+  player.configure(incarnate(match.id, body)); enemy.configure(incarnate(match.id, rv, seed));
   game.saved = writeRoad(road); game.newMatch();
+  const ch = STORY.chapters[match.id], pages = [];
+  if (!road.prologue) { pages.push(...STORY.prologue); road.prologue = true; game.saved = writeRoad(road); }
+  if (match.final) pages.push(...STORY.final);
+  else if (match.rank === 0 && ch) pages.push(...ch.text.map(t => ({ title: LEVELS[match.id].name, sub: ch.era, text: t })));
+  if (pages.length) startStory(pages, () => { game.state = 'intro'; game.timer = 0; });
+}
+function afterRoad() {
+  const m = game.match, r = game.result;
+  if (r?.won && m.final) startStory(STORY.epilogue, () => { game.state = 'complete'; });
+  else if (r?.won && m.boss && STORY.chapters[m.id]) startStory([{ title: LEVELS[m.id].name, sub: 'DİYAR TAMAMLANDI', text: STORY.chapters[m.id].outro }], beginRoad);
+  else beginRoad();
 }
 function finishRoad(won) {
   game.result = {...score(player),won};
@@ -3058,22 +3177,26 @@ function finishRoad(won) {
   game.saved = writeRoad(road);
 }
 function drawRoad(end) {
-  const m=game.match, d=LV.def, total=ROAD_ORDER.length*4+1;
-  panel(31,52,418,128);
-  center((m.step+1)+' / '+total+'     '+d.name+'    -    '+m.name,64,2,'#ffd477');
+  const m=game.match, d=LV.def, total=ROAD_ORDER.length*4+1, ch=STORY.chapters[m.id];
   if (end) {
+    panel(31,52,418,128);
+    center((m.step+1)+' / '+total+'     '+d.name+'    -    '+m.name,64,2,'#ffd477');
     const r=game.result;
     center((r.won?'Zafer':'Yenilgi')+'   /   '+r.grade,87,2);
     center('Zamanlama %'+r.timing+'     Çeşitlilik '+r.styles+'     Alınan hasar '+r.damage,110);
+    if (!r.won) center(STORY.lose,124,1,'#ff9a7a');
     if (m.boss && r.won && !m.final) center('Teknik açıldı   '+d.unlock[1]+'   '+d.unlock[0],130,2,'#89ebbf');
     center('ENTER   '+(r.won?'Devam':'Tekrar dene')+'     ESC   Ana menü',153);
   } else {
-    center(player.name+'   /   '+enemy.name,89,2); center(d.intro,111);
-    center(['Acele etme. Rakibin hazırlığını izle.','Rakip hızlandı. Dayanıklılığını koru.',
-      'Şampiyon ikinci bir taktik kullanıyor.', 'Yarı canda saldırı dizisi değişir.'][m.rank],128);
-    center(d.teaches,149,2,'#97dfd1');
+    panel(6,30,468,168);
+    center((m.step+1)+' / '+total+'     '+d.name+'    -    '+(m.final?'SON DÜELLO':m.name),38,2,'#ffd477');
+    drawBio(player, 14, 58, 'BU DÜELLODA RUHUN BU BEDENDE');
+    drawBio(enemy, 246, 58, m.final ? 'SON RAKİP' : m.boss ? 'DİYAR EFENDİSİ' : 'RAKİP');
+    wrap(m.final ? STORY.final[0].text : ch?.rivals[m.rank] || d.intro, 104).forEach((l,i)=>center(l,142+i*10));
+    center(d.teaches+'   /   '+d.intro,166,1,'#97dfd1');
+    if (game.timer >= 150 && (game.tick >> 5) & 1) center('ENTER   DÖVÜŞ',182,2,'#ffffff');
   }
-  if (!game.saved) center('Tarayıcı kaydı kapalı. İlerleme bu sekmede kalır.',169,1,'#ff9766');
+  if (!game.saved) center('Tarayıcı kaydı kapalı. İlerleme bu sekmede kalır.',203,1,'#ff9766');
 }
 const BUILT = {};
 let LV = null;
@@ -3085,6 +3208,7 @@ function buildLevel(id) {
   LSKY = layer(0.08); LFAR = layer(0.3); LSTAND = layer(0.6); LARENA = layer(1); LAWN = layer(0.85); LFORE = layer(1.3);
   crowd = []; braziers = []; banners = [];
   for (const f of def.build) f();
+  reviveCrowd(id);
   return BUILT[id] = { id, def, LSKY, LFAR, LSTAND, LARENA, LAWN, LFORE, crowd, braziers, banners };
 }
 function useLevel(id) {
@@ -3110,16 +3234,84 @@ function drawSelect() {
   panel(8,7,464,82);
   center(game.mode==='practice'?'ANTRENMAN':'HIZLI MAÇ',14,2,'#ffcf6d');
   LEVEL_ORDER.forEach((id,i)=>{
-    const x=14+i%5*91,y=32+Math.floor(i/5)*25,on=i===game.sel;
-    ctx.fillStyle=on?'#e8b65a':'#302635';ctx.fillRect(x,y,88,21);
-    text(((i+1)%10)+'  '+LEVELS[id].name,x+44,y+8,1,on?'#221321':'#d7c9b4',null,'c');
+    const x=13+i%6*76,y=32+Math.floor(i/6)*25,on=i===game.sel;
+    ctx.fillStyle=on?'#e8b65a':'#302635';ctx.fillRect(x,y,73,21);
+    text((i<10?((i+1)%10)+' ':'')+LEVELS[id].name,x+37,y+8,1,on?'#221321':'#d7c9b4',null,'c');
   });
-  panel(23,97,434,36); center(d.sub,104,2); center(d.teaches+'    /    '+FIGHTERS[d.p].name+' - '+FIGHTERS[d.e].name,121);
+  panel(23,97,434,36); center(d.sub,104,2); center(d.teaches+'    /    '+(POOLS[LV.id]?.list.length || 2)+' FARKLI SAVAŞÇI, HER EL YENİ BEDEN',121);
   panel(0,251,W,19);center('A / D   DİYAR     ENTER   SEÇ     ESC   GERİ',258);
 }
 
 game.unlocked = road.unlocks;
 for (const [kind,M] of Object.entries(MOVES)) M.combos = makeCombos(kind,M);
+// ---------- Ares'in Kum Saati: kültüre özgü savaşçı havuzları ----------
+const POOLS = {};
+for (const [realm, P] of Object.entries(LEG.POOLS)) {
+  POOLS[realm] = { names: P.names, list: P.list.map((v, i) => {
+    const B = FIGHTERS[v.base], M = MOVES[v.base], vid = realm + ':' + i;
+    let pal = v.base;
+    if (v.pal) { const o = { ...PALS[v.base] }; for (const k in v.pal) { delete o[k + 'L']; delete o[k + 'D']; delete o[k + 'DD']; } Object.assign(o, v.pal); PALS[vid] = ramp(o); pal = vid; }
+    const pick2 = (k) => v[k] ?? B[k];
+    const spec = { ...B, kind: v.base, weapon: v.weapon, shield: v.shield ?? B.shield ?? 'none', helm: pick2('helm'), body: pick2('body'), legs: pick2('legs'),
+      cape: pick2('cape'), fur: pick2('fur'), capeCross: pick2('capeCross'), emblem: pick2('emblem'), manica: pick2('manica'), tattoo: pick2('tattoo'),
+      look: v.look || null, pal, moves: v.stats ? { ...M, stats: { ...M.stats, ...v.stats } } : M, title: v.title, vid };
+    return Object.assign(v, { vid, spec });
+  }) };
+}
+function incarnate(realm, v, rand = Math.random) {
+  const P = POOLS[realm];
+  return { ...v.spec, name: nameFor(P, v, rand), bio: bioFor(realm, v, rand) };
+}
+// hızlı maçta her el yeni iki savaşçı
+function rollQuick() {
+  const P = POOLS[LV.id]; if (!P) return;
+  const [a, b] = pairFor(P.list, game.lastPair || []);
+  game.lastPair = [a, b];
+  player.configure(incarnate(LV.id, a)); enemy.configure(incarnate(LV.id, b));
+}
+// ---------- hikâye ekranı ----------
+function wrap(s, n) {
+  const out = []; let line = '';
+  for (const w of s.split(' ')) { if ((line + ' ' + w).trim().length > n) { out.push(line.trim()); line = w; } else line += ' ' + w; }
+  if (line.trim()) out.push(line.trim()); return out;
+}
+function startStory(pages, done) { game.story = { pages, i: 0, t: 0, done }; game.state = 'story'; SFX.play('gongswell', { vol: .35 }); }
+function stepStory() {
+  const S = game.story, page = S.pages[S.i]; S.t++;
+  if (tap('Enter', 'KeyJ', 'Space')) {
+    if (S.t < page.text.length * 1.2) S.t = 9999;
+    else if (++S.i >= S.pages.length) { game.story = null; S.done(); }
+    else { S.t = 0; SFX.blip(); }
+  }
+}
+function drawStory() {
+  const S = game.story, page = S.pages[S.i];
+  ctx.fillStyle = '#07050ad8'; ctx.fillRect(0, 0, W, H);
+  // kum saati
+  const hx = W / 2, hy = 62, fall = (game.tick % 90) / 90;
+  ctx.fillStyle = '#8a6a3a'; ctx.fillRect(hx - 13, hy - 24, 27, 3); ctx.fillRect(hx - 13, hy + 22, 27, 3);
+  for (let i = 0; i < 20; i++) { const w = Math.abs(10 - i) + 1; ctx.fillStyle = '#c8b89833'; ctx.fillRect(hx - w, hy - 20 + i * 2, w * 2 + 1, 2); }
+  ctx.fillStyle = '#b02a22'; for (let i = 0; i < 6; i++) { const w = 6 - i; ctx.fillRect(hx - w, hy + 18 - i * 2, w * 2 + 1, 2); }
+  ctx.fillRect(hx, hy - 2 + R(fall * 18), 1, 2);
+  text(page.title, W / 2, 102, 3, '#ffd477', '#3a1a0a', 'c');
+  text(page.sub, W / 2, 128, 1, '#c8a878', OUT, 'c');
+  const shown = page.text.slice(0, Math.floor(S.t / 1.2));
+  wrap(shown, 92).forEach((l, i) => text(l, W / 2, 150 + i * 12, 1, '#f4e4c4', OUT, 'c'));
+  if ((game.tick >> 5) & 1) text('ENTER', W / 2, 238, 1, '#ffffff', OUT, 'c');
+  text((S.i + 1) + ' / ' + S.pages.length, W - 10, 256, 1, '#8a7a68', OUT, 'r');
+}
+// bedenin hayat kartı
+function drawBio(F, x, y, label, w = 220) {
+  ctx.fillStyle = '#140f18e6'; ctx.fillRect(x, y, w, 76); ctx.fillStyle = '#d5a454'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + 75, w, 1);
+  text(label, x + 5, y + 5, 1, '#97dfd1');
+  text(F.name, x + 5, y + 14, 2, '#ffffff');
+  text(F.title || '', x + w - 5, y + 18, 1, '#ffd477', OUT, 'r');
+  const b = F.bio; if (!b) return;
+  text('DOĞUM  ' + b.born, x + 5, y + 32, 1, '#f4e4c4');
+  text('ÖLÜM   ' + b.died, x + 5, y + 42, 1, '#f4e4c4');
+  wrap(b.cause, Math.floor((w - 10) / 4)).slice(0, 2).forEach((l, i) => text(l, x + 5, y + 54 + i * 10, 1, '#ff9a7a'));
+}
+
 for (const id of LEVEL_ORDER) buildLevel(id);
 useLevel('rome');
 player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1);
@@ -3133,7 +3325,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // ---------- opengame test sözleşmesi: window.__omGame (getState / runSelfTests / sendAction / tuning) ----------
-const PHASE = { title: 'menu', select: 'menu', class:'menu', complete:'over', tilt:'playing', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
+const PHASE = { story: 'menu', title: 'menu', select: 'menu', class:'menu', complete:'over', tilt:'playing', finish: 'playing', intro: 'playing', fight: 'playing', ko: 'playing', end: 'over' };
 const finite = o => Object.values(o).every(v => typeof v !== 'number' || Number.isFinite(v));
 window.__omGame = {
   get phase() { return PHASE[game.state]; },
@@ -3166,6 +3358,9 @@ window.__omGame = {
     r.realms = {pass: LEVEL_ORDER.every(id=>{
       const d=LEVELS[id];return d.build.length===7 && d.fin.length>=3 && d.fin.every(k=>FINISHERS[k]) && d.teaches && d.unlock && d.hazards && d.aiProfile && !!d.intro;
     }),detail:LEVEL_ORDER.join(', ')};
+    r.legends = { pass: LEVEL_ORDER.every(id => POOLS[id] && POOLS[id].list.length >= 5 && POOLS[id].list.every(v => WEAPONS[v.spec.weapon] && PALS[v.spec.pal] && MOVES[v.spec.kind] && (!v.look || LOOKS[v.look])) && STORY.chapters[id]?.rivals.length === 4 && bioFor(id, POOLS[id].list[0])),
+      detail: LEVEL_ORDER.map(id => id + ':' + (POOLS[id]?.list.length || 0)).join(' ') };
+    r.story = { pass: ROAD_ORDER[ROAD_ORDER.length - 1] === 'olympus' && !!POOLS.olympus.list.find(v => v.final) && [0,1,2,3].every(k => rivalFor('rome', POOLS.rome.list, k, false)) && new Set([0,1,2].map(k => rivalFor('rome', POOLS.rome.list, k, false))).size === 3, detail: ROAD_ORDER.length + ' diyar, final Zeus' };
     r.ready = { pass: !!LSTAND.atlas && Object.keys(BUILT).length === LEVEL_ORDER.length, detail: `${LV.id}: ${crowd.length} seyirci, ${Object.keys(BUILT).length} bölüm` };
     r.pixelfx = { pass: fxWorld.list.filter(fx => fx.meta.loop).length >= 2, detail: `${fxWorld.list.length} efekt, hava: ${fxWeather.list.length}, gök: ${fxSky.list.length}` };
     r.fighters = { pass: !!(player.helm && enemy.helm && WEAPONS[player.weapon] && PALS[enemy.kind]), detail: `${player.name} vs ${enemy.name}` };
@@ -3177,5 +3372,5 @@ window.__omGame = {
     return r;
   }
 };
-window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, ROAD_ORDER, FINISHERS, useLevel, LEVELS, get LV() { return LV; } };
+window.__game = { game, player, enemy, ai, keys, pressed, fxWorld, TUNE, MOVES, FIGHTERS, ROAD_ORDER, FINISHERS, useLevel, LEVELS, road, POOLS, beginRoad, afterRoad, get LV() { return LV; } };
 

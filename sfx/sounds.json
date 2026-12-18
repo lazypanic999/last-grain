@@ -3051,6 +3051,166 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "ringbell",
+   "event": "boxing ring bell, three dings",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.8,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ringbell.mp3",
+     "sha256": "5e5193ca8b3b7ff0045f87db4184a05cbd8869118ff0b8805f4f7fc553eaa9b7",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "flashbulb",
+   "event": "1920s flash bulb pop and camera shutter",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 0.6,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "flashbulb.mp3",
+     "sha256": "397556b5189f9dab99ce1c94b6b45a70c339ec291937450369c5901c58adaa47",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ringwhistle",
+   "event": "spectator two-finger whistle at ringside",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ringwhistle.mp3",
+     "sha256": "90e15fd4851d1bf9346b3f79ed9834e65041c7cff55e739dcf685c24646e9d36",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "heaven",
+   "event": "divine metallic swell on Olympus",
+   "kind": "ambience",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 6.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "heaven.mp3",
+     "sha256": "ed19c62648b93654203bbaa015d4e7053a3f1a1d447844321a42d58179b42348",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "olympus",
+   "event": "low brass call of the gods",
+   "kind": "stinger",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 2.8,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "olympus.mp3",
+     "sha256": "20e6ce5cf5a5e1a4f2c2dbaa479a62e02e9e5479aa4461123d95a3b0fc4a185e",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-18",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
   }
  ]
 }

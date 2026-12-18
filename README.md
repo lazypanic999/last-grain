@@ -100,3 +100,11 @@ Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlend
 ## Tarayıcı testleri
 
 Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` seçili diyarı ve kampanya verisini sınar. Python Playwright ve Chrome kuruluysa `py tests/browser.py` geçici bir profilde on diyarı dolaşır, yirmi sınıfın J K zincirini, yeni bitirişleri ve atlı geçişi dener. Kampanya kontrolü her basamağın son darbesini doğrudan uygular ve sayfayı yenileyerek kaydı doğrular. Oynamak için bu test bağımlılıkları gerekmez.
+
+
+## Ares'in Kum Saati (hikâye modu)
+Savaş tanrısı Ares, ölüm anında yakalanmış savaşçı ruhlarını kanlı bir kum saatine hapsetti. Sen adı olmayan bir tanesin: her düelloda başka bir çağın, başka bir savaşçının bedenine girersin. On iki diyarı (haydut sokağı, Kolezyum, Attika, Nil, fiyort, New York boks ringi, Kyoto, bozkır, Edirne, Marienburg, turnuva, Olimpos) geçersen Zeus'la son düelloya çıkarsın.
+- Her diyarda 6 kültüre özgü savaşçı, kendi silahları (trident, hasta, dane baltası, naginata, yari, nodachi, gürz, teber, kılıç, hopeş, keraunos...). Her el başka beden, başka silah.
+- Her düello öncesi iki savaşçının hayat kartı: doğum yılı ve yeri, ölüm yılı, yaşı ve ölüm sebebi.
+- Canlı seyirciler: dövüşü başlarıyla takip eder, sohbet eder, alkışlar, vuruşlara gecikmeli tepki verip ayağa fırlar; çağa göre şapka ve kıyafet.
+- Yeni sesler earshot (`notify/single`, `complete/shutter`, `party_popper/pop`, `whistle/person`, `swell/gong`, `brass/low`) ile üretildi, sfxwright `layer/edit/check/register/ship` ile işlendi (CLEAR).
