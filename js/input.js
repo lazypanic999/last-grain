@@ -70,29 +70,44 @@ export function makeInput({ keys, pressed }) {
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = bytes => { let c = 0xFFFFFFFF; for (const b of bytes) c = CRC_T[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 export function makeTriggers() {
-  const T = { dev: null, bt: false, seq: 0, l: [0], r: [0], dirty: false, last: 0, supported: !!navigator.hid };
-  T.connect = async () => {
-    if (!navigator.hid) return false;
-    try {
-      let [dev] = await navigator.hid.getDevices().then(ds => ds.filter(d => d.vendorId === 0x054c));
-      if (!dev) [dev] = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x054c, productId: 0x0ce6 }, { vendorId: 0x054c, productId: 0x0df2 }] });
-      if (!dev) return false;
-      if (!dev.opened) await dev.open();
-      T.dev = dev; T.bt = dev.collections.some(c => (c.outputReports || []).some(r => r.reportId === 0x31));
-      T.dirty = true; T.flush(); return true;
-    } catch (e) { console.warn('DualSense', e); return false; }
+  const T = { dev: null, bt: false, seq: 0, l: [0], r: [0], m: [0, 0], until: 0, dirty: false, last: 0, supported: !!navigator.hid, status: navigator.hid ? 'idle' : 'nohid', err: '' };
+  const open = async dev => {
+    if (!dev.opened) await dev.open();
+    T.dev = dev; T.bt = dev.collections.some(c => (c.outputReports || []).some(r => r.reportId === 0x31));
+    T.status = 'on'; T.dirty = true; T.flush();
+    dev.addEventListener?.('inputreport', () => {});
+    return true;
   };
+  // daha önce izin verildiyse sormadan bağlan
+  T.auto = async () => {
+    if (!navigator.hid || T.dev) return false;
+    try { const ds = (await navigator.hid.getDevices()).filter(d => d.vendorId === 0x054c); if (ds[0]) return await open(ds[0]); } catch (e) { T.status = 'blocked'; T.err = e.message; }
+    return false;
+  };
+  T.connect = async () => {
+    if (!navigator.hid) { T.status = 'nohid'; return false; }
+    try {
+      if (await T.auto()) return true;
+      const [dev] = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x054c, productId: 0x0ce6 }, { vendorId: 0x054c, productId: 0x0df2 }] });
+      if (!dev) { T.status = 'idle'; return false; }
+      return await open(dev);
+    } catch (e) { console.warn('DualSense', e); T.status = /permission|policy|not allowed|security/i.test(e.message) ? 'blocked' : 'error'; T.err = e.message; return false; }
+  };
+  navigator.hid?.addEventListener?.('disconnect', e => { if (e.device === T.dev) { T.dev = null; T.status = 'idle'; } });
   T.set = (side, mode) => { const cur = side === 'l' ? T.l : T.r; if (cur.join() !== mode.join()) { if (side === 'l') T.l = mode; else T.r = mode; T.dirty = true; } };
+  // kolun kendi motorları (Gamepad API'nin titreştiremediği durumlar için)
+  T.rumble = (strong, weak, ms) => { if (!T.dev) return false; T.m = [Math.round(Math.min(1, strong) * 255), Math.round(Math.min(1, weak) * 255)]; T.until = performance.now() + ms; T.dirty = true; T.last = 0; T.flush(); return true; };
   T.flush = () => {
-    if (!T.dev || !T.dirty) return; const t = performance.now(); if (t - T.last < 50) return; T.last = t; T.dirty = false;
+    if (!T.dev) return; const t = performance.now();
+    if (T.until && t > T.until) { T.m = [0, 0]; T.until = 0; T.dirty = true; }
+    if (!T.dirty || t - T.last < 30) return; T.last = t; T.dirty = false;
     const eff = m => { const a = new Uint8Array(11); a.set(m.slice(0, 11)); return a; };
-    if (!T.bt) {
-      const d = new Uint8Array(47); d[0] = 0x0c; d.set(eff(T.r), 10); d.set(eff(T.l), 21);
-      T.dev.sendReport(0x02, d).catch(() => {});
-    } else {
-      const d = new Uint8Array(77); d[0] = (T.seq++ & 0x0f) << 4; d[1] = 0x10; d[2] = 0x0c; d.set(eff(T.r), 12); d.set(eff(T.l), 23);
+    const fill = (d, o) => { d[o] = 0x0f; d[o + 2] = T.m[1]; d[o + 3] = T.m[0]; d.set(eff(T.r), o + 10); d.set(eff(T.l), o + 21); };
+    if (!T.bt) { const d = new Uint8Array(47); fill(d, 0); T.dev.sendReport(0x02, d).catch(e => { T.err = e.message; }); }
+    else {
+      const d = new Uint8Array(77); d[0] = (T.seq++ & 0x0f) << 4; d[1] = 0x10; fill(d, 2);
       const crc = crc32([0xa2, 0x31, ...d.slice(0, 73)]); d[73] = crc & 255; d[74] = crc >>> 8 & 255; d[75] = crc >>> 16 & 255; d[76] = crc >>> 24 & 255;
-      T.dev.sendReport(0x31, d).catch(() => {});
+      T.dev.sendReport(0x31, d).catch(e => { T.err = e.message; });
     }
   };
   return T;

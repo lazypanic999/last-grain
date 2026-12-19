@@ -129,6 +129,7 @@ export const SFX = (() => {
       STYLES[id]=[bpm,bar(k),bar(t),bar(a),kr,tr,acc];
     },
     get ready() { return loaded; },
+    ready() { return !!ac && ac.state === 'running'; },
     toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
     music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
     setIntensity(v) { intensity = v; if (!loopMute) setLoop('crowd', (cfg.loops.crowd || 0) * (0.9 + v * 1.1), 0.8); },

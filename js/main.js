@@ -2779,10 +2779,13 @@ addEventListener('keydown', e => {
 const ui = makeUI({ canvas: cv, W, H });
 // tıklama, Enter ile ilerleyen ekranlarda Enter sayılır
 const CLICK_ENTER = ['story', 'complete', 'class', 'intro'];
+for (const ev of ['pointerdown', 'touchstart', 'click']) addEventListener(ev, () => SFX.init(), { passive: true });
 cv.addEventListener('mousedown', () => { if (!game.paused && (CLICK_ENTER.includes(game.state) || (game.state === 'end' && game.mode !== 'career'))) pressed.Enter = true; });
 const inp = makeInput({ keys, pressed }), trig = makeTriggers();
 const padOf = F => F === player ? 0 : (game.mode === 'versus' ? 1 : 0);
-function rumble(F, s, w, ms) { if (F === enemy && game.mode !== 'versus') { s *= .45; w *= .45; } inp.rumble(padOf(F), s, w, ms); }
+function rumble(F, s, w, ms) { if (!inp.rumbleOn) return; if (F === enemy && game.mode !== 'versus') { s *= .45; w *= .45; } const i = padOf(F); if (i === 0 && trig.dev && trig.rumble(s, w, ms)) return; inp.rumble(i, s, w, ms); }
+trig.auto();
+const isDS = () => inp.pads.some(g => /dualsense|054c|wireless controller/i.test(g.id));
 const any = (...c) => c.some(k => keys[k]);
 const tap = (...c) => c.some(k => pressed[k]);
 
@@ -2855,6 +2858,7 @@ const game = {
     inp.versus = this.mode === 'versus'; inp.poll();
     { const M = inp.menu, fighting = ['fight', 'tilt'].includes(this.state) && !this.paused;
       if (M.pause) pressed.Escape = true;
+      if ((M.enter || M.pause || M.nav || M.back) && !SFX.ready()) SFX.init();
       if (!fighting) { if (M.enter) { uiIn.enter = true; pressed.Enter = true; } if (M.back) uiIn.back = true;
         if (M.nav) { uiIn.nav = M.nav; pressed[M.nav[1] < 0 ? 'ArrowUp' : M.nav[1] > 0 ? 'ArrowDown' : M.nav[0] < 0 ? 'ArrowLeft' : 'ArrowRight'] = true; } } }
     if (this.paused) {
@@ -3703,12 +3707,14 @@ function drawTitle() {
     { label: 'İKİ KİŞİLİK', color: '#97dfd1', act: () => { SFX.gate(); game.mode = 'versus'; game.state = 'select'; } },
     { label: 'ANTRENMAN', act: () => { game.mode = 'practice'; game.state = 'select'; } },
     { label: 'BUSHIDO: TEK VURUŞ', value: () => game.bushido ? 'AÇIK' : 'KAPALI', vcolor: game.bushido ? '#ff7a6a' : '#8a7a68', change: () => { game.bushido = !game.bushido; SFX.blip(); } },
-    { label: 'PS5 TETİKLERİ', value: () => trig.dev ? 'BAĞLI' : trig.supported ? 'BAĞLA' : 'YOK', vcolor: trig.dev ? '#89ebbf' : '#ffd477', act: () => { trig.connect().then(ok => popup(ok ? 'TETİKLER BAĞLANDI' : 'KOL BULUNAMADI', player.x, GROUND - 90, ok ? '#89ebbf' : '#ff7a6a')); } },
-    { label: 'TİTREŞİM', value: () => inp.rumbleOn ? 'AÇIK' : 'KAPALI', change: () => { inp.rumbleOn = !inp.rumbleOn; SFX.blip(); inp.rumble(0, .6, .6, 200); } },
+    { label: 'PS5 TİTREŞİM VE TETİK', value: () => ({ on: 'BAĞLI', idle: 'BAĞLA', nohid: 'TARAYICI DESTEKLEMİYOR', blocked: 'BU SAYFADA ENGELLİ', error: 'HATA' })[trig.status], vcolor: trig.dev ? '#89ebbf' : '#ffd477', act: () => { trig.connect().then(ok => { if (ok) { trig.rumble(1, 1, 400); } }); } },
+    { label: 'TİTREŞİM', value: () => inp.rumbleOn ? 'AÇIK' : 'KAPALI', change: () => { inp.rumbleOn = !inp.rumbleOn; SFX.blip(); if (inp.rumbleOn) { if (!trig.rumble(.7, .7, 250)) inp.rumble(0, .7, .7, 250); } } },
     { label: 'ZORLUK', value: () => LT(game.difficulty.name), vcolor: game.difficulty.color, change: d => stepDifficulty(d) },
     { label: lang() === 'en' ? 'LANGUAGE' : 'DİL', value: () => lang() === 'en' ? 'ENGLISH' : 'TÜRKÇE', change: () => { setLang(lang() === 'en' ? 'tr' : 'en'); updateHelp(); SFX.blip(); } },
   ], 110, 96, 260, 16);
   center((inp.pads.length ? inp.pads.length + ' KOL BAĞLI   -   ' : '') + 'YÖN TUŞLARI, FARE VEYA KOL   -   ENTER SEÇ', 260, 1, '#97dfd1');
+  if (!SFX.ready()) center('SES İÇİN EKRANA TIKLA YA DA BİR TUŞA BAS', 248, 1, (game.tick >> 4) & 1 ? '#ffd34d' : '#fff2c8');
+  if (isDS() && !trig.dev) { const msg = trig.status === 'blocked' ? 'PS5 KOLU: BU SAYFA TETİKLERE İZİN VERMİYOR   -   OYUNU BASLAT.BAT İLE AÇ' : trig.status === 'nohid' ? 'PS5 KOLU: TETİK İÇİN CHROME VEYA EDGE GEREKİR' : 'PS5 KOLU ALGILANDI   -   TİTREŞİM VE TETİK İÇİN MENÜDEN BAĞLA'; ctx.fillStyle = '#140e18e0'; ctx.fillRect(0, 76, W, 13); center(msg, 79, 1, (game.tick >> 4) & 1 ? '#ffd34d' : '#fff2c8'); }
 }
 
 // ============================================================

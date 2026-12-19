@@ -79,6 +79,7 @@ A/D hareket, W zıpla, S eğil, J hafif (3'lü kombo), K ağır, I özel, L (bas
 ## Girdi, iki kişilik ve kol (js/input.js)
 - `makeInput` klavye setleri (solo, p1, p2) ve Gamepad API. `inp.fighter(i)` Fighter girdisi döner; `game.mode = 'versus'` iken düşman `inp.fighter(1)` ile oynar. Menüler kol D-pad / Çarpı / Daire ile çalışır (step başında `inp.poll()`).
 - Titreşim: `rumble(F, güçlü, zayıf, ms)`; vuruş, blok, uzuv kopması, kilitlenme ve KO'da çağrılır.
+- DualSense: Chrome Gamepad API DualSense titreşimini her zaman vermiyor; WebHID bağlanınca titreşim de HID raporunun motor baytlarından gider (`trig.rumble`). Daha önce izin verilen kol `trig.auto()` ile sormadan bağlanır. Ses, AudioContext için tıklama veya tuş bekler (kol tuşu da dener). Yerel açmak için `BASLAT.bat`.
 - DualSense tetikleri: `makeTriggers` WebHID ile USB (rapor 0x02) ve Bluetooth (0x31 + CRC32) çıkış raporu yollar. `updateTriggers()` L2 kalkan direncini ve R2 ağır vuruş tıkını ayarlar.
 
 ## Düello mekanikleri
