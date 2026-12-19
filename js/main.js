@@ -2885,6 +2885,7 @@ const game = {
     if (MENU_STATES.includes(this.state)) { this.idleAnim(); this.tickEvents(); return; }
     if (this.state === 'end' && this.mode === 'career') { if (this.timer % 40 === 0) petals(this.cam, 8); this.timer++; updateParts(); updateGore(); return; }
     if (this.state === 'select') {
+      if (this.selGuard > 0) { this.selGuard--; for (const k of ['Enter', 'Space', 'KeyJ']) delete pressed[k]; }
       let s = this.sel, n=LEVEL_ORDER.length;
       if (tap('KeyA','ArrowLeft')) s=(s+n-1)%n;
       if (tap('KeyD','ArrowRight')) s=(s+1)%n;
@@ -3085,7 +3086,7 @@ function drawHUD() {
   text('VS', W / 2, 10, 1, '#c9b48d', OUT, 'c');
 }
 let uiState = '';
-function render() { const sk = game.state + game.paused + game.list; if (sk !== uiState) { uiState = sk; uiIn.enter = uiIn.back = false; uiIn.nav = null; ui.mouse.click = false; } ui.begin(uiIn); uiIn.enter = false; uiIn.nav = null; uiIn.back = false; renderScene(); ui.end(); }
+function render() { const sk = game.state + game.paused + game.list; if (sk !== uiState) { uiState = sk; uiIn.enter = uiIn.back = false; uiIn.nav = null; ui.mouse.click = false; } ui.begin(uiIn); uiIn.enter = false; uiIn.nav = null; uiIn.back = false; const before = game.state; renderScene(); ui.end(); if (game.state !== before) { for (const k of ['Enter', 'NumpadEnter', 'Space', 'KeyJ']) delete pressed[k]; game.selGuard = 12; } }
 function renderScene() {
   // travma tabanlı sarsıntı (Squirrel Eiserloh / opengame): genlik = travma², artı vuruş yönüne tepme
   const tr = game.trauma * game.trauma, sm = TUNE.shakeMax;
