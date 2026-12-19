@@ -3020,8 +3020,11 @@ function goHome() {
   useLevel(LEVEL_ORDER[game.sel]); player.reset(300,1); enemy.reset(420,-1); SFX.music(false);
 }
 function panel(x,y,w,h) {
-  ctx.fillStyle = '#110e15ed'; ctx.fillRect(x,y,w,h);
-  ctx.fillStyle = '#d5a454'; ctx.fillRect(x,y,w,1); ctx.fillRect(x,y+h-1,w,1);
+  ctx.fillStyle = '#07050af2'; ctx.fillRect(x,y,w,h);
+  const g = ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(60,10,10,.22)'); g.addColorStop(.5,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(40,6,6,.3)'); ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle = '#3a2a24'; ctx.fillRect(x,y,w,1); ctx.fillRect(x,y+h-1,w,1); ctx.fillRect(x,y,1,h); ctx.fillRect(x+w-1,y,1,h);
+  ctx.fillStyle = '#6a1a14'; ctx.fillRect(x+2,y+2,w-4,1); ctx.fillRect(x+2,y+h-3,w-4,1);
+  if (w > 40 && h > 16) for (const [rx,ry] of [[x+3,y+3],[x+w-5,y+3],[x+3,y+h-5],[x+w-5,y+h-5]]) { ctx.fillStyle = '#1a1214'; ctx.fillRect(rx,ry,2,2); ctx.fillStyle = '#8a7060'; ctx.fillRect(rx,ry,1,1); }
 }
 function center(s,y,sc=1,color='#f4e4c4') { text(s,W/2,y,sc,color,OUT,'c'); }
 function drawDifficulty(y) {
@@ -3031,7 +3034,7 @@ function drawDifficulty(y) {
 }
 function drawPause() {
   panel(26,12,428,246);
-  center(game.list ? 'HAMLE LİSTESİ' : 'DURAKLATILDI',25,2,'#ffcc6c');
+  center(game.list ? 'HAMLE LİSTESİ' : 'DURAKLATILDI',25,2,'#d8ccb4');
   if (!game.list) {
     center(player.name,52,2);
     menu('pause', [
@@ -3728,52 +3731,81 @@ function menu(id, rows, x, y, w, rh = 16, opts = {}) {
   const age = game.tick - (st.open || 0);
   // kayan altın vurgu, nabız gibi parlama, kılıç imleci
   { const hy = R(st.hy), pulse = .5 + Math.sin(game.tick * .12) * .5, kick = Math.max(0, 1 - (game.tick - (st.kick || -99)) / 10);
-    ctx.fillStyle = '#241c28d8'; for (let k = 0; k < Math.min(max, n); k++) { const off = Math.max(0, 40 - (age - k * 3) * 6); ctx.fillRect(x + off, y + k * rh, w, rh - 2); }
-    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#ffcf73'); g.addColorStop(.5, '#e8b65a'); g.addColorStop(1, '#c8903a');
+    for (let k = 0; k < Math.min(max, n); k++) { const off = Math.max(0, 40 - (age - k * 3) * 6); ctx.fillStyle = '#0d090cdd'; ctx.fillRect(x + off, y + k * rh, w, rh - 2); ctx.fillStyle = '#1e1416'; ctx.fillRect(x + off, y + k * rh + rh - 3, w, 1); }
+    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#2a0606'); g.addColorStop(.25, '#8a1810'); g.addColorStop(.75, '#6a120c'); g.addColorStop(1, '#1a0404');
     ctx.fillStyle = g; ctx.fillRect(x - kick * 3, hy, w + kick * 6, rh - 2);
-    const sx = x + ((game.tick * 3) % (w + 60)) - 30; ctx.save(); ctx.beginPath(); ctx.rect(x, hy, w, rh - 2); ctx.clip(); ctx.globalAlpha = .45; ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(sx, hy); ctx.lineTo(sx + 10, hy); ctx.lineTo(sx + 4, hy + rh); ctx.lineTo(sx - 6, hy + rh); ctx.fill(); ctx.restore();
-    ctx.globalAlpha = .25 + pulse * .25; ctx.strokeStyle = '#fff2c8'; ctx.strokeRect(x - .5 - kick * 3, hy - .5, w + 1 + kick * 6, rh - 1); ctx.globalAlpha = 1;
+    const sx = x + ((game.tick * 3) % (w + 60)) - 30; ctx.save(); ctx.beginPath(); ctx.rect(x, hy, w, rh - 2); ctx.clip(); ctx.globalAlpha = .16; ctx.fillStyle = '#ffd8b0'; ctx.beginPath(); ctx.moveTo(sx, hy); ctx.lineTo(sx + 10, hy); ctx.lineTo(sx + 4, hy + rh); ctx.lineTo(sx - 6, hy + rh); ctx.fill(); ctx.restore();
+    ctx.globalAlpha = .3 + pulse * .4; ctx.strokeStyle = '#e8502a'; ctx.strokeRect(x - .5 - kick * 3, hy - .5, w + 1 + kick * 6, rh - 1); ctx.globalAlpha = 1;
     // kılıç imleci
     const cx = x - 16 + Math.sin(game.tick * .15) * 1.5, cy = hy + (rh - 2) / 2;
     ctx.fillStyle = '#3a2418'; ctx.fillRect(R(cx), R(cy) - 1, 4, 3); ctx.fillStyle = '#d8a040'; ctx.fillRect(R(cx) + 4, R(cy) - 3, 2, 7);
     ctx.fillStyle = '#e8eef4'; ctx.fillRect(R(cx) + 6, R(cy) - 1, 8, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(R(cx) + 6, R(cy) - 1, 8, 1); ctx.fillRect(R(cx) + 14, R(cy), 1, 1);
-    for (let k = menuSparks.length - 1; k >= 0; k--) { const q = menuSparks[k]; q.x += q.vx; q.y += q.vy; q.vy += .08; if (--q.life <= 0) { menuSparks.splice(k, 1); continue; } ctx.fillStyle = q.life > 8 ? '#fff2b0' : '#ff9a2e'; ctx.fillRect(R(q.x), R(q.y), 1, 1); }
+    for (let k = menuSparks.length - 1; k >= 0; k--) { const q = menuSparks[k]; q.x += q.vx; q.y += q.vy; q.vy += .08; if (--q.life <= 0) { menuSparks.splice(k, 1); continue; } ctx.fillStyle = q.life > 8 ? '#ffb070' : '#a81a10'; ctx.fillRect(R(q.x), R(q.y), 1, 1); }
   }
   for (let k = 0; k < Math.min(max, n); k++) {
     const i = st.top + k, r = rows[i], on = i === st.sel, off = on ? 0 : Math.max(0, 40 - (age - k * 3) * 6), ry = y + k * rh, xo = x0menu;
     x = xo + off;
-    const tc = on ? '#221321' : r.dim ? '#7a6e6a' : (r.color || '#e8dcc4'), ty = ry + (rh - 2) / 2 - 3;
+    const tc = on ? '#fff0d8' : r.dim ? '#5a4e4a' : (r.color || '#a89c8c'), ty = ry + (rh - 2) / 2 - 3;
     const v = r.value ? r.value() : null;
     if (v != null) {
-      text(r.label, x + 6, ty, 1, tc, on ? null : OUT);
-      if (r.change) { text('<', x + w - 112, ty, 1, tc, on ? null : OUT); text('>', x + w - 8, ty, 1, tc, on ? null : OUT); }
-      text(v, x + w - (r.change ? 60 : 6), ty, 1, on ? '#221321' : (r.vcolor || '#ffd477'), on ? null : OUT, r.change ? 'c' : 'r');
-    } else { const big = opts.big && rh >= 20 && textW(LT(r.label), 2) < w - 8; text(r.label, x + w / 2, big ? ty - 2 : ty, big ? 2 : 1, tc, on ? null : OUT, 'c'); }
+      text(r.label, x + 6, ty, 1, tc, OUT);
+      if (r.change) { text('<', x + w - 112, ty, 1, tc, OUT); text('>', x + w - 8, ty, 1, tc, OUT); }
+      text(v, x + w - (r.change ? 60 : 6), ty, 1, on ? '#ffd8a0' : (r.vcolor || '#c89a5a'), OUT, r.change ? 'c' : 'r');
+    } else { const big = opts.big && rh >= 20 && textW(LT(r.label), 2) < w - 8; text(r.label, x + w / 2, big ? ty - 2 : ty, big ? 2 : 1, tc, OUT, 'c'); }
   }
   x = x0menu;
   if (n > max) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(x + w + 2, y, 2, max * rh); ctx.fillStyle = '#e8b65a'; ctx.fillRect(x + w + 2, y + R(st.top / n * max * rh), 2, R(max / n * max * rh)); }
   return st;
 }
-const embers = [];
+const embers = [], drips = [];
+const MOTTOS = ['SON TANE DÜŞENE KADAR', 'KUM AKAR, KILIÇ KALIR', 'HER TANE BİR CAN', 'KALABALIK UNUTUR, KUM UNUTMAZ', 'AYAKTA KALAN KAZANIR'];
+// kum saati: üst hazne boşalır, ince bir kum ipi akar, alt hazne dolar
+function drawHourglass(cx, cy, hh, t) {
+  const w = hh * .42, top = cy - hh / 2, bot = cy + hh / 2, neck = 1.5;
+  const g = ctx; g.save();
+  g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(cx, cy, 2, cx, cy, hh * .8); gl.addColorStop(0, 'rgba(255,110,40,.18)'); gl.addColorStop(1, 'rgba(255,110,40,0)'); g.fillStyle = gl; g.fillRect(cx - hh, cy - hh, hh * 2, hh * 2); g.globalCompositeOperation = 'source-over';
+  const glass = (y0, y1, wide) => { g.beginPath(); g.moveTo(cx - (wide === 'top' ? w : neck), y0); g.lineTo(cx + (wide === 'top' ? w : neck), y0); g.lineTo(cx + (wide === 'top' ? neck : w), y1); g.lineTo(cx - (wide === 'top' ? neck : w), y1); g.closePath(); };
+  g.fillStyle = 'rgba(120,140,160,.10)'; glass(top + 3, cy, 'top'); g.fill(); glass(cy, bot - 3, 'bot'); g.fill();
+  // kum
+  const k = t % 1, ht = (cy - top - 4) * (1 - k), hb = (bot - cy - 4) * k;
+  g.fillStyle = '#c8783a';
+  if (ht > 1) { const y0 = cy - ht, ww = w * (ht / (cy - top)); g.beginPath(); g.moveTo(cx - ww + 1, y0); g.lineTo(cx + ww - 1, y0); g.lineTo(cx + 1, cy - 1); g.lineTo(cx - 1, cy - 1); g.fill(); g.fillStyle = '#e8a050'; g.fillRect(R(cx - ww + 2), R(y0), R(ww * 2 - 4), 1); g.fillStyle = '#c8783a'; }
+  if (hb > 1) { const y1 = bot - 4; g.beginPath(); g.moveTo(cx - w + 2, y1); g.lineTo(cx + w - 2, y1); g.lineTo(cx + 2, y1 - hb); g.lineTo(cx - 2, y1 - hb); g.fill(); }
+  if (k < .985) { g.fillStyle = '#ffb060'; for (let y = cy; y < bot - 4 - hb; y += 2) if (((y + game.tick) >> 1) % 3) g.fillRect(R(cx), R(y), 1, 1); }
+  // çerçeve
+  g.strokeStyle = '#a8b4c0'; g.globalAlpha = .55; g.lineWidth = 1; glass(top + 3, cy, 'top'); g.stroke(); glass(cy, bot - 3, 'bot'); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = '#2a1a12'; g.fillRect(R(cx - w - 4), R(top), R(w * 2 + 8), 4); g.fillRect(R(cx - w - 4), R(bot - 4), R(w * 2 + 8), 4);
+  g.fillStyle = '#6a4a2a'; g.fillRect(R(cx - w - 4), R(top), R(w * 2 + 8), 1); g.fillRect(R(cx - w - 4), R(bot - 4), R(w * 2 + 8), 1);
+  g.fillStyle = '#3a2418'; g.fillRect(R(cx - w - 3), R(top), 2, hh); g.fillRect(R(cx + w + 1), R(top), 2, hh);
+  g.restore();
+}
 function drawTitle() {
-  ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
-  { const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 300); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  if (embers.length < 70 && Math.random() < .7) embers.push({ x: rnd(0, W), y: H + 4, vx: rnd(-.3, .3), vy: -rnd(.3, 1.1), life: R(rnd(120, 260)), ph: rnd(0, 6) });
+  // sahne karanlığa gömülür: koyu örtü, aşağıdan kızıl sis, kenarlarda gölge
+  ctx.fillStyle = '#050307'; ctx.globalAlpha = .74; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  { const g = ctx.createLinearGradient(0, 150, 0, H); g.addColorStop(0, 'rgba(90,8,8,0)'); g.addColorStop(1, 'rgba(90,8,8,.45)'); ctx.fillStyle = g; ctx.fillRect(0, 150, W, H - 150); }
+  { const g = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 290); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  if (embers.length < 60 && Math.random() < .6) embers.push({ x: rnd(0, W), y: H + 4, vx: rnd(-.3, .3), vy: -rnd(.3, 1), life: R(rnd(120, 260)), ph: rnd(0, 6) });
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = embers.length - 1; i >= 0; i--) { const e = embers[i]; e.ph += .05; e.x += e.vx + Math.sin(e.ph) * .3; e.y += e.vy; if (--e.life <= 0 || e.y < -4) { embers.splice(i, 1); continue; } const k = Math.min(1, e.life / 60); ctx.globalAlpha = k; ctx.fillStyle = e.life > 140 ? '#ffd27a' : '#ff7a2e'; ctx.fillRect(R(e.x), R(e.y), e.life % 50 < 25 ? 2 : 1, 1); }
+  for (let i = embers.length - 1; i >= 0; i--) { const e = embers[i]; e.ph += .05; e.x += e.vx + Math.sin(e.ph) * .3; e.y += e.vy; if (--e.life <= 0 || e.y < -4) { embers.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, e.life / 60) * .8; ctx.fillStyle = e.life > 140 ? '#ff8a3a' : '#a8200c'; ctx.fillRect(R(e.x), R(e.y), e.life % 50 < 25 ? 2 : 1, 1); }
   ctx.restore(); ctx.globalAlpha = 1;
-  // logonun altında kızıl ışıma, üstünde geçen ışık
-  { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(W / 2, 46, 10, W / 2, 46, 170); g.addColorStop(0, 'rgba(255,120,40,.22)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 100); ctx.restore(); }
-  text('LAST GRAIN', W / 2, 26, 8, '#f0c060', '#4a1a12', 'c');
-  { const sx = ((game.tick * 2.4) % 900) - 200; ctx.save(); ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx + 26, 20); ctx.lineTo(sx + 6, 72); ctx.lineTo(sx - 20, 72); ctx.clip(); text('LAST GRAIN', W / 2, 26, 8, '#fffbe8', null, 'c'); ctx.restore(); }
-  text('SON TANE DÜŞENE KADAR', W / 2, 76, 2, '#f3e2b0', OUT, 'c');
+  // logo: kemik rengi harfler, kızıl gölge, üstünden geçen soğuk ışık, harflerden süzülen kan
+  { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(W / 2, 48, 10, W / 2, 48, 190); g.addColorStop(0, 'rgba(160,20,10,.30)'); g.addColorStop(1, 'rgba(160,20,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 110); ctx.restore(); }
+  text('LAST GRAIN', W / 2 + 2, 28, 8, '#1a0404', null, 'c');
+  text('LAST GRAIN', W / 2, 26, 8, '#d8ccb4', '#3a0806', 'c');
+  { const sx = ((game.tick * 2) % 1000) - 200; ctx.save(); ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx + 14, 20); ctx.lineTo(sx - 6, 72); ctx.lineTo(sx - 20, 72); ctx.clip(); text('LAST GRAIN', W / 2, 26, 8, '#f4f0ff', null, 'c'); ctx.restore(); }
+  if (drips.length < 6 && Math.random() < .02) drips.push({ x: R(W / 2 + rnd(-150, 150)), y: 64, len: 0, max: rnd(4, 12), fall: 0 });
+  for (let i = drips.length - 1; i >= 0; i--) { const d = drips[i]; if (d.len < d.max) d.len += .06; else { d.fall += .25; d.y += d.fall; } ctx.fillStyle = '#8a0c0c'; ctx.fillRect(d.x, R(d.y), 1, R(d.len)); ctx.fillStyle = '#c81a14'; ctx.fillRect(d.x, R(d.y + d.len), 1, 1); if (d.y > H) drips.splice(i, 1); }
+  const motto = MOTTOS[Math.floor(game.tick / 300) % MOTTOS.length], fade = Math.min(1, (game.tick % 300) / 30, (300 - game.tick % 300) / 30);
+  ctx.globalAlpha = fade; text(motto, W / 2, 78, 1, '#b8483a', OUT, 'c'); ctx.globalAlpha = 1;
+  // iki yanda kum saatleri
+  drawHourglass(56, 168, 66, game.tick / 1800); drawHourglass(W - 56, 168, 66, game.tick / 1800 + .5);
   const c = game.career || CAR.loadCareer();
   panel(100, 90, 280, 166);
   menu('title', [
-    c ? { label: 'KARİYER: ' + c.name + '  SV ' + c.level, color: '#ffcf73', act: () => { game.career = c; enterCamp(); } }
-      : { label: 'KARİYER: KENDİ SAVAŞÇINI YARAT', color: '#ffcf73', act: () => startCreate() },
+    c ? { label: 'KARİYER: ' + c.name + '  SV ' + c.level, color: '#d89a5a', act: () => { game.career = c; enterCamp(); } }
+      : { label: 'KARİYER: KENDİ SAVAŞÇINI YARAT', color: '#d89a5a', act: () => startCreate() },
     { label: 'HIZLI MAÇ', act: () => { game.mode = 'quick'; game.state = 'select'; } },
-    { label: 'İKİ KİŞİLİK', color: '#97dfd1', act: () => { game.mode = 'versus'; game.state = 'select'; } },
+    { label: 'İKİ KİŞİLİK', act: () => { game.mode = 'versus'; game.state = 'select'; } },
     { label: 'ANTRENMAN', act: () => { game.mode = 'practice'; game.state = 'select'; } },
     { label: 'BUSHIDO: TEK VURUŞ', value: () => game.bushido ? 'AÇIK' : 'KAPALI', vcolor: game.bushido ? '#ff7a6a' : '#8a7a68', change: () => { game.bushido = !game.bushido; SFX.blip(); } },
     { label: 'PS5 TİTREŞİM VE TETİK', value: () => ({ on: 'BAĞLI', idle: 'BAĞLA', nohid: 'TARAYICI DESTEKLEMİYOR', blocked: 'BU SAYFADA ENGELLİ', error: 'HATA' })[trig.status], vcolor: trig.dev ? '#89ebbf' : '#ffd477', act: () => { trig.connect().then(ok => { if (ok) { trig.rumble(1, 1, 400); } }); } },
@@ -3781,7 +3813,7 @@ function drawTitle() {
     { label: 'ZORLUK', value: () => LT(game.difficulty.name), vcolor: game.difficulty.color, change: d => stepDifficulty(d) },
     { label: lang() === 'en' ? 'LANGUAGE' : 'DİL', value: () => lang() === 'en' ? 'ENGLISH' : 'TÜRKÇE', change: () => { setLang(lang() === 'en' ? 'tr' : 'en'); updateHelp(); SFX.blip(); } },
   ], 110, 96, 260, 16);
-  center((inp.pads.length ? inp.pads.length + ' KOL BAĞLI   -   ' : '') + 'YÖN TUŞLARI, FARE VEYA KOL   -   ENTER SEÇ', 260, 1, '#97dfd1');
+  center((inp.pads.length ? inp.pads.length + ' KOL BAĞLI   -   ' : '') + 'YÖN TUŞLARI, FARE VEYA KOL   -   ENTER SEÇ', 260, 1, '#6a5a52');
   if (!SFX.ready()) center('SES İÇİN EKRANA TIKLA YA DA BİR TUŞA BAS', 248, 1, (game.tick >> 4) & 1 ? '#ffd34d' : '#fff2c8');
   if (isDS() && !trig.dev) { const msg = trig.status === 'blocked' ? 'PS5 KOLU: BU SAYFA TETİKLERE İZİN VERMİYOR   -   OYUNU BASLAT.BAT İLE AÇ' : trig.status === 'nohid' ? 'PS5 KOLU: TETİK İÇİN CHROME VEYA EDGE GEREKİR' : 'PS5 KOLU ALGILANDI   -   TİTREŞİM VE TETİK İÇİN MENÜDEN BAĞLA'; ctx.fillStyle = '#140e18e0'; ctx.fillRect(0, 76, W, 13); center(msg, 79, 1, (game.tick >> 4) & 1 ? '#ffd34d' : '#fff2c8'); }
 }

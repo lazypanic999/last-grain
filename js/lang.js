@@ -478,6 +478,7 @@ const DUEL_PAIRS = [
   ["Bir borda çatışmasında", "In a boarding fight"], ["İskorbütten", "Of scurvy"], ["Darağacında", "On the gallows"], ["Fırtınada denize düşerek", "Washed overboard in a storm"], ["Bir top güllesiyle", "By a cannonball"],
 ];
 PAIRS.push(...DUEL_PAIRS);
+PAIRS.push(['KUM AKAR, KILIÇ KALIR', 'THE SAND RUNS, THE BLADE REMAINS'], ['HER TANE BİR CAN', 'EVERY GRAIN A LIFE'], ['KALABALIK UNUTUR, KUM UNUTMAZ', 'THE CROWD FORGETS, THE SAND DOES NOT'], ['AYAKTA KALAN KAZANIR', 'WHOEVER STANDS WINS']);
 const MAP = new Map();
 const key = s => s.toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim();
 for (const [tr, en] of PAIRS) MAP.set(key(tr), en);
