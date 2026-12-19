@@ -3758,6 +3758,518 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "ui_move",
+   "event": "ui_move",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ui_move_1.mp3",
+     "sha256": "6034ffc0206bc0894b398a20e9ecfbea46e51b896c7d543451e73bce74cff6dd",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "ui_move_2.mp3",
+     "sha256": "8f276f0eb744ee66f8186a1971ab0d58a90f65726a208382c41831b00f3e8ef5",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "ui_move_3.mp3",
+     "sha256": "0142c25d847bdd73057eaac89a635cc4055c06c8cba149b19fdaefad11336fc4",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ui_ok",
+   "event": "ui_ok",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ui_ok.mp3",
+     "sha256": "ffdae4b736c48193237db07abeeea999a26a5e55e61ece63052cc3fa325e2e66",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ui_draw",
+   "event": "ui_draw",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ui_draw.mp3",
+     "sha256": "5fcdc4832bf464c9a34d3f9c1b02a083f675fdd9ea3d25e578e87dc794e81e33",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ui_back",
+   "event": "ui_back",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ui_back.mp3",
+     "sha256": "0d7ab13a3c288ef59f4a023e8d2dc15feae37646ed0f68fbc4886201a4080b30",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ui_start",
+   "event": "ui_start",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ui_start.mp3",
+     "sha256": "e214bd9a8e4ede4c80e16c48902bdd035e7ceeb4bbc88f8b614aec4c819cc5ba",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "thump",
+   "event": "thump",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "thump_1.mp3",
+     "sha256": "9d37c5ec82e552c2f8ae80fd32126fe757d36c1c5648a8e5efbc3b3addcb9566",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "thump_2.mp3",
+     "sha256": "19e660bf4616114ee145e0da055661a9bd98daf05fca9ceeea430878199c0ffa",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "thump_3.mp3",
+     "sha256": "dec78e6ea002cc695c253e17246d8d0850b91ad6863a7516fd4451218cc4cc8f",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "ring",
+   "event": "ring",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "ring_1.mp3",
+     "sha256": "d1a53c193ce51655983339a73b8eb3c216ddf47f610b167dc3c96e852fd98000",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "ring_2.mp3",
+     "sha256": "bff63263d79f722bd66da595be6a392daec03e00fa82ba8212d799bb2d978b90",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "ring_3.mp3",
+     "sha256": "bd2ea1b68d871053d6650fb187bfb98db44a0ba0e790a12839238e986893fe01",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "sswing",
+   "event": "sswing",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "sswing_1.mp3",
+     "sha256": "1b5dd89145bf9688e77541ebf6d0fadcf8ab32efffffd7740ed7e70fa7fb39b8",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "sswing_2.mp3",
+     "sha256": "79167d2a3bb05c220906892281fc234fd9c55698539311faa534b733155c9dd8",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "sswing_3.mp3",
+     "sha256": "aa36b45306c11cb13dcd43f7d7fe42e61db2ef9c10f38ebd038cd50e27474cdc",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "hswing",
+   "event": "hswing",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "hswing_1.mp3",
+     "sha256": "c2c993ea2cb624b7dbd973ba469ae3cab913ff93f88d937d619b0fb0f4bc4e4e",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "hswing_2.mp3",
+     "sha256": "60979075116e28994ea626eea1b340b0550e1be1dd382e44426e9852e085a597",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "hswing_3.mp3",
+     "sha256": "d8bcb349775fcfd475700436083d2610161b6f141c58703b3a2ad974fe811f5e",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "slice",
+   "event": "slice",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "length_s": 1.0,
+   "loudness": "",
+   "format": "wav",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "slice_1.mp3",
+     "sha256": "7010a994cdbb9310bd481b061da4651f0b29f157edc6638a5aac6a25b220026d",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "slice_2.mp3",
+     "sha256": "5a32ca2cf4c85fdec581aeaa862dd028c74352d35f42fa9492b53f113d669f4d",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    },
+    {
+     "file": "slice_3.mp3",
+     "sha256": "5be9f31a941b0958e520fd597d883e45b0fc5a996d38ec93827b27c0c12aed13",
+     "source": {
+      "type": "library",
+      "licence": "own",
+      "library": "",
+      "title": "",
+      "author": "",
+      "url": "",
+      "date": "2026-12-19",
+      "ai_generated": false
+     },
+     "processing": [],
+     "heard": null
+    }
+   ]
   }
  ]
 }

@@ -1556,7 +1556,7 @@ class Fighter {
         game.feedback(0.44, 4, f); return;
       }
       const bj = opp.shieldType === 'none' ? oJ.mid : oJ.sha, sp = { x: bj.x + f * -2, y: clamp(hitPt.y, bj.y - 8, bj.y + 6) };
-      sparks(sp.x, sp.y, heavy ? 22 : 12, -f); SFX.clang(heavy); opp.guardFlash = 4; rumble(opp, .25, heavy ? .7 : .45, 100); rumble(this, .15, .3, 70);
+      sparks(sp.x, sp.y, heavy ? 22 : 12, -f); clashFx(sp.x, sp.y, heavy); SFX.clang(heavy); opp.guardFlash = 4; rumble(opp, .25, heavy ? .7 : .45, 100); rumble(this, .15, .3, 70);
       if (!game.lock && opp.state === 'block' && this.atk && heavy !== undefined && (WEAPONS[this.weapon] && !WEAPONS[this.weapon].free) && (WEAPONS[opp.weapon] && !WEAPONS[opp.weapon].free) && Math.random() < (heavy ? .45 : .22) && game.mode !== 'practice') { startLock(this, opp); return; }
       game.feedback(heavy ? 0.55 : 0.32, msF(TUNE.hitstopBlockMs) + (heavy ? 2 : 0), f, [this, opp]);
       fxWorld.spawn(FX.parry, { x: sp.x, y: GROUND, height: GROUND - sp.y, seed: R(rnd(1, 99)), flip: f < 0 });
@@ -1588,6 +1588,7 @@ class Fighter {
     if (game.bushido && opp.state !== 'block') dmg = Math.max(dmg, opp.hp + 1);
     opp.hp = Math.max(0, opp.hp - dmg); opp.flash = 3; opp.vx += f * a.kb;
     rumble(opp, heavy ? .95 : .5, heavy ? .7 : .4, heavy ? 230 : 120); rumble(this, .1, heavy ? .45 : .22, 80);
+    this.bladeBlood = Math.min(1, (this.bladeBlood || 0) + (heavy ? .45 : .25));
     if (a.kind === 'bash' || a.kind === 'mordhau') { opp.set('stagger'); opp.t = a.kind === 'bash' ? 10 : 0; if (a.kind === 'mordhau') { opp.dent = (opp.dent || 0) + 1; SFX.play('g_dent', { vol: 1 }); } else SFX.play('g_slam', { vol: 0.9 }); }
     else if (a.knock || (heavy && this.perks?.has('DEV'))) opp.set('down');
     else { opp.set('hit'); opp.stun = a.stun * (opp.perks?.has('YIKILMAZ') ? .5 : 1); }
@@ -2016,6 +2017,9 @@ class Fighter {
     const heavy = this.atk && this.atk.k === 'heavy';
     const cols = heavy ? ['#a8786a', '#d8b8a8', '#f4e4d8', '#ffffff'] : ['#8a9aa6', '#c4d0d8', '#e8f0f4', '#ffffff'];
     const glow = WEAPONS[this.weapon]?.glow; if (glow) { const b = this.pal.blade; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 1; i < tr.length; i++) { const p0 = tr[i - 1], p1 = tr[i]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 70) continue; ctx.globalAlpha = .55 * i / tr.length; poly(ctx, [p0.m, p0, p1, p1.m], b); } ctx.restore(); ctx.globalAlpha = 1; return; }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 1; i < tr.length; i++) { const p0 = tr[i - 1], p1 = tr[i]; if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 70) continue; ctx.globalAlpha = (heavy ? .32 : .2) * i / tr.length; poly(ctx, [p0.m, p0, p1, p1.m], heavy ? '#ffb070' : '#a8d8ff'); }
+    ctx.restore(); ctx.globalAlpha = 1;
     for (let i = 1; i < tr.length; i++) {
       const a = tr[i - 1], b = tr[i];
       if (Math.hypot(b.x - a.x, b.y - a.y) > 70) continue;
@@ -2142,6 +2146,28 @@ function blood(x, y, n, dir, spd, up) {
     parts.push({ t: 'b', x, y, vx: dir * s * rnd(0.4, 1.2) + rnd(-0.6, 0.6), vy: -rnd(0, 2.6) * up + rnd(-0.4, 0.6), c: pick(BLOODC), sz: Math.random() < 0.25 ? 2 : 1, floor: GROUND + rnd(-8, 16), life: 240 });
   }
 }
+// bıçakta gezen parıltı ve vuruştan sonra bıçağa bulaşan kan
+function bladeFx(F) {
+  if (F.dead || F.noWeapon || F.weaponHand === 'none' || !WEAPONS[F.weapon] || WEAPONS[F.weapon].free || F.weapon === 'fist' || F.weapon === 'glove') return;
+  const J = F.joints(), a = J.wh, b = J.tip;
+  F.bladeBlood = Math.max(0, (F.bladeBlood || 0) - .0007);
+  if (F.bladeBlood > .05 && !LV.def.burnCut) {
+    ctx.globalAlpha = Math.min(.85, F.bladeBlood); const m = { x: a.x + (b.x - a.x) * .45, y: a.y + (b.y - a.y) * .45 };
+    seg(ctx, m, b, 1, '#8a1010'); ctx.globalAlpha = 1;
+    if (Math.random() < F.bladeBlood * .04) drop(b.x, b.y, 0, .3, 1);
+  }
+  const ph = (game.tick + (F === player ? 0 : 90)) % 170;
+  if (ph < 18 && ['idle', 'walk', 'block'].includes(F.state)) {
+    const t = ph / 18, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, k = Math.sin(t * Math.PI);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.fillStyle = '#ffffff';
+    ctx.fillRect(R(x) - 2, R(y), 5, 1); ctx.fillRect(R(x), R(y) - 2, 1, 5); ctx.globalAlpha = k * .4; dot(ctx, x, y, 5, '#fff2c8'); ctx.restore();
+  }
+}
+function clashFx(x, y, heavy) {
+  parts.push({ t: 'ring', x, y, vx: 0, vy: 0, life: heavy ? 14 : 10, max: heavy ? 14 : 10, r: heavy ? 22 : 14 });
+  parts.push({ t: 'star', x, y, vx: 0, vy: 0, life: heavy ? 9 : 6, max: heavy ? 9 : 6, r: heavy ? 16 : 10 });
+  for (let i = 0; i < (heavy ? 10 : 5); i++) { const a = rnd(0, 6.28), s = rnd(2, heavy ? 6 : 4); parts.push({ t: 's', x, y, px: x, py: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, c: pick(['#ffffff', '#fff6c0', '#a9ebff']), life: R(rnd(6, 12)) }); }
+}
 function sparks(x, y, n, dir) {
   for (let i = 0; i < n; i++) parts.push({ t: 's', x, y, px: x, py: y, vx: dir * rnd(0.5, 3.5) + rnd(-1.5, 1.5), vy: rnd(-3, 1), c: pick(['#fff6c0', '#ffd34d', '#ff9a2e', '#ffffff']), life: R(rnd(8, 18)) });
 }
@@ -2176,6 +2202,7 @@ function updateParts() {
     else if (p.t === 'k') { p.x += p.vx; p.y += p.vy; }
     else if (p.t === 'w') { p.x += p.vx; p.y += Math.sin(p.x * 0.1) * 0.1; }
     else if (p.t === 'v') { p.x += p.vx; p.y += p.vy; }
+    else if (p.t === 'ring' || p.t === 'star') { }
     else { p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.97; }
     if (--p.life <= 0 || p.x < -20 || p.x > WW + 20) parts.splice(i, 1);
   }
@@ -2193,6 +2220,8 @@ function drawParts(fire) {
   for (const p of parts) {
     if ((p.t === 'e' || p.t === 'k') !== fire) continue;
     if (p.t === 's') { seg(ctx, { x: p.px, y: p.py }, p, 1, p.c); }
+    else if (p.t === 'ring') { const k = 1 - p.life / p.max; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - k) * .9; ctx.strokeStyle = '#fff2c8'; ctx.lineWidth = 1.5 * (1 - k) + .5; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * (.3 + k), p.r * (.3 + k) * .6, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    else if (p.t === 'star') { const k = p.life / p.max, r = p.r * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.fillStyle = '#fffbe8'; ctx.fillRect(R(p.x - r), R(p.y), R(r * 2), 1); ctx.fillRect(R(p.x), R(p.y - r * .6), 1, R(r * 1.2)); ctx.globalAlpha = k * .5; dot(ctx, p.x, p.y, R(4 + r * .4), '#ffe8a0'); ctx.restore(); }
     else if (p.t === 'd') { ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life / 20); ctx.fillRect(R(p.x), R(p.y), 1, 1); ctx.globalAlpha = 1; }
     else if (p.t === 'e') { const k = p.life / p.max; ctx.fillStyle = k > 0.7 ? '#fff2b0' : k > 0.45 ? '#ffc040' : k > 0.25 ? '#f06a20' : '#a8301a'; ctx.fillRect(R(p.x), R(p.y), k > 0.5 ? 2 : 1, k > 0.5 ? 2 : 1); }
     else if (p.t === 'k') { ctx.globalAlpha = 0.25 * p.life / 80; ctx.fillStyle = '#6a5a52'; ctx.fillRect(R(p.x), R(p.y), 2, 2); ctx.globalAlpha = 1; }
@@ -2898,7 +2927,7 @@ const game = {
       LEVEL_ORDER.forEach((id,i)=>{if(tap('Digit'+((i+1)%10))) s=i;});
       if (this.pendingSel != null) { s = this.pendingSel; this.pendingSel = null; }
       if (s !== this.sel) { this.sel = s; useLevel(LEVEL_ORDER[s]); dcx.clearRect(0, 0, WW, H); player.reset(WW / 2 - 60, 1); enemy.reset(WW / 2 + 60, -1); SFX.blip(); }
-      if (tap('Enter', 'KeyJ', 'Space')) { SFX.gate();
+      if (tap('Enter', 'KeyJ', 'Space')) { SFX.start();
         if (this.mode === 'practice') { this.state = 'class'; this.classIndex = Object.keys(FIGHTERS).indexOf(LV.def.p); }
         else this.newMatch(); }
       this.idleAnim(); this.tickEvents(); return;
@@ -3090,7 +3119,7 @@ function drawHUD() {
   text('VS', W / 2, 10, 1, '#c9b48d', OUT, 'c');
 }
 let uiState = '';
-function render() { const sk = game.state + game.paused + game.list; if (sk !== uiState) { uiState = sk; uiIn.enter = uiIn.back = false; uiIn.nav = null; ui.mouse.click = false; } ui.begin(uiIn); uiIn.enter = false; uiIn.nav = null; uiIn.back = false; const before = game.state; renderScene(); ui.end(); if (game.state !== before) { for (const k of ['Enter', 'NumpadEnter', 'Space', 'KeyJ']) delete pressed[k]; game.selGuard = 12; } }
+function render() { const sk = game.state + game.paused + game.list; if (sk !== uiState) { uiState = sk; uiIn.enter = uiIn.back = false; uiIn.nav = null; ui.mouse.click = false; } ui.begin(uiIn); uiIn.enter = false; uiIn.nav = null; uiIn.back = false; const before = game.state; renderScene(); drawWipe(); ui.end(); if (game.state !== before) { if (!['fight', 'tilt', 'ko', 'killcam', 'finish', 'lock'].includes(game.state)) wipe.t = 0; for (const k of ['Enter', 'NumpadEnter', 'Space', 'KeyJ']) delete pressed[k]; game.selGuard = 12; } }
 function renderScene() {
   // travma tabanlı sarsıntı (Squirrel Eiserloh / opengame): genlik = travma², artı vuruş yönüne tepme
   const tr = game.trauma * game.trauma, sm = TUNE.shakeMax;
@@ -3128,7 +3157,7 @@ function renderScene() {
   for (let i = game.ghosts.length - 1; i >= 0; i--) { const gh = game.ghosts[i], w = game.fin && game.fin.w; if (--gh.life <= 0 || !w) { game.ghosts.splice(i, 1); continue; } const x0 = w.x; w.x = gh.x; ctx.globalAlpha = gh.life / 22 * 0.45; w.draw(); ctx.globalAlpha = 1; w.x = x0; }
   const fo = game.fin && game.fin.type === 'impale' ? [game.fin.l, game.fin.w] : order;
   for (const f of fo) f.draw();
-  player.drawTrail(); enemy.drawTrail(); drawSlashes();
+  player.drawTrail(); enemy.drawTrail(); drawSlashes(); bladeFx(player); bladeFx(enemy);
   drawParts(false);
   LV.def.drawFront?.();
   ctx.restore(); fxWorld.render(ctx, R(cam), 'front'); ctx.save(); ctx.translate(-R(cam), 0);
@@ -3650,15 +3679,30 @@ function stepDifficulty(d) {
   SFX.blip();
 }
 // rows: {label, value?, change?(d), act?(), color?, dim?, hint?}; opts: {back, max, small}
+const menuSparks = [];
+// ekran geçişi: kılıç çizgisi çapraz geçer, arkasında karanlık açılır
+const wipe = { t: 99 };
+function drawWipe() {
+  if (wipe.t > 16) return; const k = wipe.t / 16; wipe.t++;
+  ctx.fillStyle = '#05040a'; ctx.globalAlpha = (1 - k) * .85; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const x = -80 + k * (W + 160);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k * .6;
+  ctx.fillStyle = '#ffe8b0'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 6, 0); ctx.lineTo(x - 54, H); ctx.lineTo(x - 60, H); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(R(x - 30), 0, 1, 0); ctx.beginPath(); ctx.moveTo(x + 2, 0); ctx.lineTo(x + 4, 0); ctx.lineTo(x - 56, H); ctx.lineTo(x - 58, H); ctx.fill();
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function menu(id, rows, x, y, w, rh = 16, opts = {}) {
+  const x0menu = x;
   const st = game.menus[id] ||= { sel: 0, top: 0 };
   const n = rows.length; if (!n) return st;
+  if (st.seen !== game.state + game.paused) { st.seen = game.state + game.paused; st.open = game.tick; st.hy = null; }
+  const prevSel = st.sel;
   st.sel = clamp(st.sel, 0, n - 1);
   const max = opts.max || n;
   if (ui.nav) {
     const [dx, dy] = ui.nav;
     if (dy) { st.sel = (st.sel + dy + n) % n; SFX.blip(); }
-    else if (dx && rows[st.sel].change) rows[st.sel].change(dx);
+    else if (dx && rows[st.sel].change) { rows[st.sel].change(dx); st.kick = game.tick; }
     ui.nav = null;
   }
   if (st.sel < st.top) st.top = st.sel; if (st.sel >= st.top + max) st.top = st.sel - max + 1;
@@ -3671,18 +3715,33 @@ function menu(id, rows, x, y, w, rh = 16, opts = {}) {
     const hit = m.x >= x && m.x < x + w && m.y >= ry && m.y < ry + rh - 2;
     if (hit && m.moved) { if (st.sel !== i) st.sel = i; m.moved = false; }
     if (hit && m.click) {
-      m.click = false; st.sel = i;
+      m.click = false; st.sel = i; st.kick = game.tick;
       if (r.change && m.x < x + 22) r.change(-1);
       else if (r.change && m.x > x + w - 22) r.change(1);
-      else if (r.act) r.act(); else if (r.change) r.change(1);
+      else if (r.act) { SFX.ok(); r.act(); } else if (r.change) r.change(1);
     }
   }
-  if (ui.enter) { ui.enter = false; const r = rows[st.sel]; if (r.act) r.act(); else if (r.change) r.change(1); }
-  if (ui.back && opts.back) { ui.back = false; opts.back(); }
+  if (ui.enter) { ui.enter = false; const r = rows[st.sel]; st.kick = game.tick; if (r.act) { SFX.ok(); r.act(); } else if (r.change) r.change(1); }
+  if (ui.back && opts.back) { ui.back = false; SFX.back(); opts.back(); }
+  if (st.sel !== prevSel) { st.flash = game.tick; for (let k = 0; k < 6; k++) menuSparks.push({ x: x + 4, y: y + (st.sel - st.top) * rh + rh / 2 - 1, vx: rnd(-1.6, -.2), vy: rnd(-1.2, 1.2), life: R(rnd(8, 16)) }); }
+  const ty0 = y + (st.sel - st.top) * rh; st.hy = st.hy == null ? ty0 : st.hy + (ty0 - st.hy) * .35;
+  const age = game.tick - (st.open || 0);
+  // kayan altın vurgu, nabız gibi parlama, kılıç imleci
+  { const hy = R(st.hy), pulse = .5 + Math.sin(game.tick * .12) * .5, kick = Math.max(0, 1 - (game.tick - (st.kick || -99)) / 10);
+    ctx.fillStyle = '#241c28d8'; for (let k = 0; k < Math.min(max, n); k++) { const off = Math.max(0, 40 - (age - k * 3) * 6); ctx.fillRect(x + off, y + k * rh, w, rh - 2); }
+    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#ffcf73'); g.addColorStop(.5, '#e8b65a'); g.addColorStop(1, '#c8903a');
+    ctx.fillStyle = g; ctx.fillRect(x - kick * 3, hy, w + kick * 6, rh - 2);
+    const sx = x + ((game.tick * 3) % (w + 60)) - 30; ctx.save(); ctx.beginPath(); ctx.rect(x, hy, w, rh - 2); ctx.clip(); ctx.globalAlpha = .45; ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(sx, hy); ctx.lineTo(sx + 10, hy); ctx.lineTo(sx + 4, hy + rh); ctx.lineTo(sx - 6, hy + rh); ctx.fill(); ctx.restore();
+    ctx.globalAlpha = .25 + pulse * .25; ctx.strokeStyle = '#fff2c8'; ctx.strokeRect(x - .5 - kick * 3, hy - .5, w + 1 + kick * 6, rh - 1); ctx.globalAlpha = 1;
+    // kılıç imleci
+    const cx = x - 16 + Math.sin(game.tick * .15) * 1.5, cy = hy + (rh - 2) / 2;
+    ctx.fillStyle = '#3a2418'; ctx.fillRect(R(cx), R(cy) - 1, 4, 3); ctx.fillStyle = '#d8a040'; ctx.fillRect(R(cx) + 4, R(cy) - 3, 2, 7);
+    ctx.fillStyle = '#e8eef4'; ctx.fillRect(R(cx) + 6, R(cy) - 1, 8, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(R(cx) + 6, R(cy) - 1, 8, 1); ctx.fillRect(R(cx) + 14, R(cy), 1, 1);
+    for (let k = menuSparks.length - 1; k >= 0; k--) { const q = menuSparks[k]; q.x += q.vx; q.y += q.vy; q.vy += .08; if (--q.life <= 0) { menuSparks.splice(k, 1); continue; } ctx.fillStyle = q.life > 8 ? '#fff2b0' : '#ff9a2e'; ctx.fillRect(R(q.x), R(q.y), 1, 1); }
+  }
   for (let k = 0; k < Math.min(max, n); k++) {
-    const i = st.top + k, r = rows[i], ry = y + k * rh, on = i === st.sel;
-    ctx.fillStyle = on ? '#e8b65a' : '#241c28d8'; ctx.fillRect(x, ry, w, rh - 2);
-    if (on) { ctx.fillStyle = '#fff2c8'; ctx.fillRect(x, ry, 2, rh - 2); }
+    const i = st.top + k, r = rows[i], on = i === st.sel, off = on ? 0 : Math.max(0, 40 - (age - k * 3) * 6), ry = y + k * rh, xo = x0menu;
+    x = xo + off;
     const tc = on ? '#221321' : r.dim ? '#7a6e6a' : (r.color || '#e8dcc4'), ty = ry + (rh - 2) / 2 - 3;
     const v = r.value ? r.value() : null;
     if (v != null) {
@@ -3691,20 +3750,30 @@ function menu(id, rows, x, y, w, rh = 16, opts = {}) {
       text(v, x + w - (r.change ? 60 : 6), ty, 1, on ? '#221321' : (r.vcolor || '#ffd477'), on ? null : OUT, r.change ? 'c' : 'r');
     } else { const big = opts.big && rh >= 20 && textW(LT(r.label), 2) < w - 8; text(r.label, x + w / 2, big ? ty - 2 : ty, big ? 2 : 1, tc, on ? null : OUT, 'c'); }
   }
+  x = x0menu;
   if (n > max) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(x + w + 2, y, 2, max * rh); ctx.fillStyle = '#e8b65a'; ctx.fillRect(x + w + 2, y + R(st.top / n * max * rh), 2, R(max / n * max * rh)); }
   return st;
 }
+const embers = [];
 function drawTitle() {
   ctx.fillStyle = '#0d0a0866'; ctx.fillRect(0, 0, W, H);
+  { const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 300); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  if (embers.length < 70 && Math.random() < .7) embers.push({ x: rnd(0, W), y: H + 4, vx: rnd(-.3, .3), vy: -rnd(.3, 1.1), life: R(rnd(120, 260)), ph: rnd(0, 6) });
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = embers.length - 1; i >= 0; i--) { const e = embers[i]; e.ph += .05; e.x += e.vx + Math.sin(e.ph) * .3; e.y += e.vy; if (--e.life <= 0 || e.y < -4) { embers.splice(i, 1); continue; } const k = Math.min(1, e.life / 60); ctx.globalAlpha = k; ctx.fillStyle = e.life > 140 ? '#ffd27a' : '#ff7a2e'; ctx.fillRect(R(e.x), R(e.y), e.life % 50 < 25 ? 2 : 1, 1); }
+  ctx.restore(); ctx.globalAlpha = 1;
+  // logonun altında kızıl ışıma, üstünde geçen ışık
+  { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(W / 2, 46, 10, W / 2, 46, 170); g.addColorStop(0, 'rgba(255,120,40,.22)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 100); ctx.restore(); }
   text('LAST GRAIN', W / 2, 26, 8, '#f0c060', '#4a1a12', 'c');
+  { const sx = ((game.tick * 2.4) % 900) - 200; ctx.save(); ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx + 26, 20); ctx.lineTo(sx + 6, 72); ctx.lineTo(sx - 20, 72); ctx.clip(); text('LAST GRAIN', W / 2, 26, 8, '#fffbe8', null, 'c'); ctx.restore(); }
   text('SON TANE DÜŞENE KADAR', W / 2, 76, 2, '#f3e2b0', OUT, 'c');
   const c = game.career || CAR.loadCareer();
   panel(100, 90, 280, 166);
   menu('title', [
     c ? { label: 'KARİYER: ' + c.name + '  SV ' + c.level, color: '#ffcf73', act: () => { game.career = c; enterCamp(); } }
       : { label: 'KARİYER: KENDİ SAVAŞÇINI YARAT', color: '#ffcf73', act: () => startCreate() },
-    { label: 'HIZLI MAÇ', act: () => { SFX.gate(); game.mode = 'quick'; game.state = 'select'; } },
-    { label: 'İKİ KİŞİLİK', color: '#97dfd1', act: () => { SFX.gate(); game.mode = 'versus'; game.state = 'select'; } },
+    { label: 'HIZLI MAÇ', act: () => { game.mode = 'quick'; game.state = 'select'; } },
+    { label: 'İKİ KİŞİLİK', color: '#97dfd1', act: () => { game.mode = 'versus'; game.state = 'select'; } },
     { label: 'ANTRENMAN', act: () => { game.mode = 'practice'; game.state = 'select'; } },
     { label: 'BUSHIDO: TEK VURUŞ', value: () => game.bushido ? 'AÇIK' : 'KAPALI', vcolor: game.bushido ? '#ff7a6a' : '#8a7a68', change: () => { game.bushido = !game.bushido; SFX.blip(); } },
     { label: 'PS5 TİTREŞİM VE TETİK', value: () => ({ on: 'BAĞLI', idle: 'BAĞLA', nohid: 'TARAYICI DESTEKLEMİYOR', blocked: 'BU SAYFADA ENGELLİ', error: 'HATA' })[trig.status], vcolor: trig.dev ? '#89ebbf' : '#ffd477', act: () => { trig.connect().then(ok => { if (ok) { trig.rumble(1, 1, 400); } }); } },
@@ -3971,7 +4040,7 @@ const CAREER_DRAW = { create: drawCreate, camp: drawCamp, skills: drawSkills, sh
 
 // ---------- kariyer dövüşü ----------
 function beginCareerFight() {
-  const c = game.career, nf = nextFightInfo(c); if (nf.done) return;
+  const c = game.career, nf = nextFightInfo(c); if (nf.done) return; SFX.start();
   const realm = nf.realm, P = POOLS[realm], rank = [0, 1, 3][c.step];
   game.mode = 'career'; game.match = null; game.sel = LEVEL_ORDER.indexOf(realm); useLevel(realm);
   let v = rivalFor(realm, P.list, rank, false);
