@@ -1,116 +1,177 @@
-# Arena — 2D pixel art 1v1 düello
+<h1 align="center">LAST GRAIN</h1>
+<p align="center"><b>On altı diyarda geçen pixel art silah düellosu: antik Mısır'dan 3077'deki bir yörünge istasyonuna.</b><br>
+Flamma, Tomoe Gozen, Jeanne d'Arc ya da Karasakal olarak dövüş. Tarayıcıda çalışır, kurulum yok.</p>
 
-Tarayıcıda çalışan, yapay zekâya karşı 1v1 silah dövüşü. On diyar ve yirmi sınıf var. Hızlı Maç ve Antrenman seçim ekranında 1–9 ve 0 tuşları şu sırayı izler.
+<p align="center"><img src="docs/media/hero.gif" alt="Kolezyum, Kyoto, neon çatı, fiyort ve Plazma Dojosu'nda dövüşler" width="720"></p>
 
-| # | Bölüm | Savaşçılar | Atmosfer | pixelfx | Ortam sesi (earshot) |
-|---|---|---|---|---|---|
-| 1 | Kolezyum | Murmillo (gladius, scutum) vs Thraex (sica, parma) | Roma, gün batımı, 1.400 seyirci | brazier, god-rays | stadyum kalabalığı, ateş, rüzgâr |
-| 2 | Kuzey | Ulfr (balta, yuvarlak kalkan) vs Bjorn (kurt postlu berserker) | fiyort, gece, kuzey ışıkları, kar | aurora, snow, campfire, ay huzmeleri | dağ rüzgârı, büyük ateş, kurt uluması, buz çatlaması |
-| 3 | Samuray | Kenji (kabuto, lake zırh, katana) vs Ronin | Kyoto, sakura alacakaranlığı, Fuji | cherry-blossoms, candle, pembe huzmeler | ağaçlarda rüzgâr, cırcır böcekleri, gong |
-| 4 | Töton | Konrad (Cermen şövalyesi, varil miğfer) vs Jan (Polonyalı şövalye, bascinet) | Marienburg, fırtına, yıldırım | rain, torch | yağmur, gök gürültüsü, karga, at |
-| 5 | Haydutlar | Külhan ve Çakal | Gece, meyhane arkası | torch, fireflies | meyhane ve kadehler |
-| 6 | Yunan | Hoplit ve Spartalı | Akropolis kıyısı | brazier, bird | kıyı ve tef |
-| 7 | Mısır | Medjay ve Muhafız | Nil tapınağı | torch, rays | çıngırak ve çerçeve davul |
-| 8 | Moğol | Keşik ve Mergen | Yurtlar, bozkır | campfire, bird | at sürüsü ve kamçı |
-| 9 | Yeniçeri | Yeniçeri ve Akıncı | Talim meydanı | torch, ground-slam | davul ve zil |
-| 0 | Turnuva | Alp ve Mareşal | Çadırlar, tribün | torch, heavy-landing | nal ve trampet |
+<p align="center">
+  <img alt="16 diyar" src="https://img.shields.io/badge/diyar-16-c8a040">
+  <img alt="127 savaşçı" src="https://img.shields.io/badge/sava%C5%9F%C3%A7%C4%B1-127-b02a22">
+  <img alt="22 tarihi düello" src="https://img.shields.io/badge/tarihi%20d%C3%BCello-22-2a5a8a">
+  <img alt="Türkçe ve İngilizce" src="https://img.shields.io/badge/dil-TR%20%7C%20EN-3a6a3a">
+  <img alt="Derleme adımı yok" src="https://img.shields.io/badge/derleme-yok%2C%20saf%20JS-555">
+</p>
 
-Her bölümün kendi infaz isimleri ve davul deseni var (Kuzey: kalkan duvarı ritmi, Samuray: taiko, Töton: yürüyüş marşı). Samuray bölümüne özel infaz: **IAI-GIRI** (tek çekişte rakibin içinden geçer, sessizlik, sonra kan).
+> Yıl 3077. Dünyanın üstünde **ARES** adlı bir istasyon dönüyor. İçindeki makine, tarihin büyük savaşçılarını kayıtlardan yeniden kuruyor. Milyarlarca insan her gece onları izliyor.
+>
+> Sen o makineye bağlanmış gerçek bir insansın. Ustan **Varro**, oradan aklı yerinde dönen tek şampiyon, ama bir kolunu içeride bıraktı. İleride sistemin kendi şampiyonu **Severus** bekliyor.
 
-Yerelde çalıştırmak için (ES modülleri ve ses dosyaları yüzünden bir sunucu gerekir):
+*English: [README.md](README.md)*
+
+<img src="docs/media/title.png" alt="Arkasında canlı dövüş olan ana menü">
+
+## Oynamak için
+
+Derleme adımı yok ama yerel bir sunucu gerekir (ES modülleri `file://` ile açılmaz).
+
+- **Windows:** `BASLAT.bat` dosyasına çift tıkla. Sunucuyu başlatır ve tarayıcıyı açar. Python ya da Node.js kurulu olmalı.
+- **Diğer sistemler:**
 
 ```bash
-python3 -m http.server 8765   # sonra http://localhost:8765
+python3 -m http.server 8765
+# sonra http://localhost:8765
 ```
 
-## Kullanılan açık kaynak repolar
+Oyun İngilizce ve Kolay zorlukta açılır. Türkçe için **Options > Settings > Language**. Zorluk, müzik sesi ve Bushido da aynı ekranda.
 
-| Repo | Oyunda ne yapıyor |
+## Gerçek insanlar, gerçek sözler
+
+Savaşçıların çoğu tarihten ya da efsanelerden. Dövüşten önce yüzünü, hayatını, nasıl öldüğünü ve söylediği ya da hakkında yazılmış bir sözü görürsün. Her sözün kaynağı yazar. Şüpheli olanlar *rivayet* diye işaretlidir, kaynağı bulunamayan savaşçının sözü yoktur.
+
+<table>
+<tr>
+<td><img src="docs/media/flamma.png" alt="Flamma sayfası"><br><sub><b>Flamma</b>, onu yalnız mezar taşından tanıyoruz</sub></td>
+<td><img src="docs/media/yukimura.png" alt="Sanada Yukimura sayfası"><br><sub><b>Sanada Yukimura</b>, sözü rivayet olarak işaretli</sub></td>
+</tr>
+</table>
+
+## Modlar
+
+| Mod | Ne var |
 |---|---|
-| [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | `vendor/pixelfx/`: mangallar (`fire/brazier`), kalkan çarpışması (`impacts/parry`), vuruş kıvılcımı (`impacts/hit-spark`, kan paletiyle), ağır/kritik/KO patlaması (`impacts/crit-hit`), düşüş tozu (`impacts/blunt-hit`). `fx/arena-rays.js` pixelfx `weather/god-rays`'ten 480×270 ve şeffaf hava için uyarlandı. |
-| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT) | `sfx/` içindeki tüm sesler earshot ile üretildi: kılıç savurma, kılıç çarpışması, kalkan, kesik, kritik vuruş, düşüş, kalabalık tezahürat/yuhalama/alkış, boru, timpani, davul ruloları, gong, kum adımı, kapı; ortam döngüleri (kalabalık uğultusu, ateş, rüzgâr). Savaş davulları da earshot timpanisinden çalınıyor. |
-| [m4bwav/sfxwright](https://github.com/m4bwav/sfxwright) (MIT) | Sesleri kırptı, fade verdi, pitch indirdi, ortam seslerini dikişsiz döngüye çevirdi (`loop`), seviyeledi (`level`), kontrol etti (`check`), webe hazırladı (`finish`). `sfx/sounds.json` sfxwright listesi; `ship` sonucu: **CLEAR**. |
-| [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Oyun hissi kuralları `skills-v2/game/references/game-feel-craft.md`'den: travma tabanlı kamera sarsıntısı, aktöre özel vuruş donması (45–120 ms), donmada girdi tamponu, `tuning.json` ile canlı ayar. `window.__omGame` (getState / runSelfTests / sendAction / tuning) opengame playtest sözleşmesi. |
-| [WordPress/openverse](https://github.com/WordPress/openverse) | Henüz kullanılmadı: api.openverse.org bu geliştirme ortamının ağ izinlerinde kapalı. |
+| **Ölüm Yolu** | On beş rakip, tek can. Canın sonraki dövüşe taşınır, her zafer bir nimet verir, bazılarının bedeli vardır. Yol ayrımında güvenli rakibi ya da ödül koruyan bir diyar efendisini seçersin. |
+| **Kariyer** | Kendi savaşçını yarat, on altı diyarın her birinde üç dövüş yap. Seviye atla, eşya al, yendiğin ustalardan dövüş okulu öğren, kampta kararlar ver. Kimi bağışlayıp kimi öldürdüğün hikâyeyi, son dövüşü ve üç sondan hangisini göreceğini değiştirir. |
+| **Tarihi Düellolar** | Mısır'da Sinuhe'den 1909'daki Ketchel ve Jack Johnson maçına yirmi iki düello. Tarafını seç, o düellonun özel kuralıyla dövüş, sonra gerçekte ne olduğunu oku. Biri, Athena ile Ares, efsanedir. |
+| **Hızlı Maç** | Diyar seç. Her raunt iki yeni savaşçı gelir. |
+| **İki Kişilik** | Tek klavyede ya da kollarla karşılıklı dövüş. |
+| **Antrenman** | Hamleleri ve zincirleri rahatça dene. |
+| **Bugün** | Herkese aynı üç rakiple günün düellosu ve üç günlük yemin. Tutulan yemin kan mührü kazandırır, mühürle Ölüm Yolu'na bir nimetle başlarsın. |
+| **Savaşçılar Salonu** | Yendiğin herkes, diyar diyar. Bağışladığın rakip yoldaşın olarak ya da intikam için geri dönebilir. |
 
-## İnfazlar (maçı bitiren darbede rastgele)
-- **BAŞ KESME!** — yatay savuruş, kafa uçar, boyundan nabız gibi kan fışkırır
-- **SAPLAMA!** — dizüstündeki rakibi göğsünden delip geçer, kılıç sırtından çıkar
-- **SKULL SPLIT!** — baş üstünden inen darbe, kask uçar
-- **PINNED!** — kalkanla yere serer, kılıcı yukarıdan göğsüne saplar
+Ayarlardaki **Bushido** her temiz vuruşu öldürücü yapar.
 
-Kaybeden dizüstü çöker, imparator başparmağını aşağı indirir (IUGULA!), kamera yakın çekime girer.
+<img src="docs/media/duels.png" alt="Tarihi Düellolar listesi">
 
-## Kalabalık sesi
-`sfx/crowd_*.mp3` ve `sfx/amb_stadium.wav`: earshot kayıtlarının sfxwright `vary` ile 6'şar perde/ses varyantı, `scene` ile 30 kaynaklık stereo bir stadyum sahnesine (yankı süresi 2,4 s) yerleştirilip `level`/`loop`/`finish` ile hazırlandı.
+## Diyarlar
 
-## Zorluk
+<table>
+<tr>
+<td><img src="docs/media/rome.png" alt="Kolezyum"><br><sub><b>Kolezyum</b>, Roma MS 80</sub></td>
+<td><img src="docs/media/japan.png" alt="Samuray"><br><sub><b>Samuray</b>, Kyoto 1600</sub></td>
+<td><img src="docs/media/north.png" alt="Kuzey"><br><sub><b>Kuzey</b>, fiyort MS 870</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/egypt.png" alt="Mısır"><br><sub><b>Mısır</b>, Nil tapınağı MÖ 1200</sub></td>
+<td><img src="docs/media/ottoman.png" alt="Yeniçeri"><br><sub><b>Yeniçeri</b>, surlarda mehter</sub></td>
+<td><img src="docs/media/pirate.png" alt="Korsan Güvertesi"><br><sub><b>Korsan Güvertesi</b>, Karayipler 1715</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/cyber.png" alt="Neon Çatı"><br><sub><b>Neon Çatı</b>, Neo İstanbul 2077</sub></td>
+<td><img src="docs/media/plasma.png" alt="Plazma Dojosu"><br><sub><b>Plazma Dojosu</b>, yörünge istasyonu 3077</sub></td>
+<td><img src="docs/media/mercy.png" alt="İnfaz ya da bağışla"><br><sub>Yenilen rakip bekliyor: infaz et ya da bağışla</sub></td>
+</tr>
+</table>
 
-Ana menüde veya **Esc** ile duraklatınca **A/D** ya da **←/→** ile değiştir. Seçim hemen uygulanır ve kampanyadan bağımsız kaydedilir. Antrenman da seçtiğin kombo süresini kullanır.
+| Diyar | Kimlerle karşılaşırsın | Farkı ne |
+|---|---|---|
+| Haydutlar | Kasap Bill Poole, Tom Cribb, Koca Yusuf | Kılıç yok: tutuş, şişe, sopa, sandık |
+| Kolezyum | Flamma, Spartaküs, Commodus | Coşturulacak bir tribün |
+| Yunan | Leonidas, Büyük İskender, Dioksippos | Mızraklar ve kalkan duvarı |
+| Mısır | II. Ramses, Sinuhe, Ebana oğlu Ahmose | Kalkanı çengelle aç, kum yavaşlatır |
+| Korsan Güvertesi | Karasakal, Anne Bonny, Mary Read | Güverte dalgayla sallanır |
+| Kuzey | Egil Skallagrimsson, Harald Hardrada, Freydis | Kaygan buz, tipi |
+| Boks | Jack Johnson, Joe Louis, Sugar Ray Robinson | Eldiven, ipler ve nakavt sayımı |
+| Samuray | Miyamoto Musashi, Tomoe Gozen, Uesugi Kenshin | Savuşturma süresi yarı yarıya |
+| Moğol | Cengiz Han, Kutulun, Tomris | Uzaktan ok |
+| Bambu Gecesi | Hattori Hanzo, Nakano Takeko, İshikawa Goemon | Bambuların arasında gece dövüşü |
+| Yeniçeri | Kazıklı Voyvoda Vlad, İskender Bey, Köroğlu | Mehterin vuruşuna denk gelen isabet daha sert |
+| Neon Çatı | Julie d'Aubigny, Chevalier d'Éon, Fiore dei Liberi | Islak çatı ve enerji kılıçları |
+| Töton | Jan Žižka, Kara Zawisza, Götz von Berlichingen | Zırh aralıkları, yıldırım |
+| Turnuva | William Marshal, Jeanne d'Arc, Robert Bruce | Önce at üstünde mızrak, sonra yaya kılıç |
+| Plazma Dojosu | Yagyu Jubei, Tsukahara Bokuden, Yagyu Munenori | Plazma her kesiği dağlar |
+| Olimpos | Herakles, Akhilleus, Athena, Ares, Zeus | Tanrılar ve makinenin çekirdeği |
 
-| Seçim | Rakip saldırı hasarı | Kombo aralığı | Dayanıklılık yenilenmesi |
-|---|---|---|---|
-| Kolay (varsayılan) | %50 | 80–300 ms | 1,5 kat |
-| Normal | %75 | 80–250 ms | 1,2 kat |
-| Zor (önceki ayarlar) | %100 | 80–200 ms | 1 kat |
+## Dövüş
 
-Kolay'da ünlem rakibin saldırıya hazırlandığını gösterir. Rakip daha seyrek savunur, ıskaları daha az cezalandırır ve kolunu koparamaz. Çevre tehlikeleri tüm seviyelerde aynı hasarı verir.
+- **Tuşa abanmak değil, zamanlama.** Ayağının altındaki çizgi yeşilken ikinci vuruşu bas, zincir kurulur. Erken basarsan kopar. Aynı hamleyi tekrarlamak onu zayıflatır, nefesin de biter.
+- **Mesafe önemli.** Her silahın en sert vurduğu bir mesafe var. Boşa savurursan silahın ağırlığı seni öne sürükler ve açık kalırsın.
+- **Her silahın huyu başka.** Balta kalkanı çengelleyip açar, eğri kılıcın açtığı yara kanamaya devam eder, kısa kılıç yakında güçlüdür.
+- **Yaralar dövüşü değiştirir.** Yaralı bacak yavaşlatır, yaralı kol vuruşu zayıflatır, kafa yarası nefesini keser. Uzuvlar kopabilir ve dövüş onlarsız sürer.
+- **Arenayı kullan.** Mangalı tekmele, kum at, silahını fırlat, yerde ne varsa al. Hava dövüşün ortasında değişebilir.
+- **İnfaz et ya da bağışla.** Yenilen rakip diz çöker ve son sözünü söyler. Kararı sen verirsin, oyun unutmaz.
+- **Dövüşü izleyen müzik.** Her diyarın kendi ezgisi var, can azaldıkça sertleşir ve son darbede kapanır.
+
+<table>
+<tr>
+<td><img src="docs/media/japan-finisher.png" alt="Kaishaku"><br><sub>Kaishaku</sub></td>
+<td><img src="docs/media/north-finisher.png" alt="Valhalla"><br><sub>Valhalla</sub></td>
+</tr>
+</table>
 
 ## Kontroller
-A/D hareket · W zıpla · S eğil · J hafif · K ağır · L kalkan (basılı) · Space geri kaçış · Enter başla · R yeniden · M ses. Bütün menüler yön tuşları ya da fareyle kullanılır.
 
-## Dört Diyar Yolu
-
-41 düellonun sırası Haydutlar → Roma → Yunan → Mısır → Kuzey → Japonya → Moğol → Yeniçeri → Cermen → Turnuva → final. Her basamak tek düello, Hızlı Maç iki tur kazananın.
-
-- Haydutlar’da silahlar bırakılır. U yakın rakibi tutar, tutulduğunda kurtarır. Uzakta şişe veya sopa üstünde U ile al. Fıçı ve sandığa çarpma ek hasar verir.
-- Roma’da hareketlerini değiştir. Dolu coşku 3,5 saniye boyunca %18 ek hasar verir.
-- Mızrak ucunu geçmek için 34 birimden yakına gir. Hoplit olarak L ile duvar kur, I ile geri it.
-- Mısır’da U ile çengel at. Blokta kalkan açılır, açık isabette silah geçici olarak düşer.
-- Kuzey’de kaymayı hesaba kat, ileri K ile bloğu kır. Japonya’da L zamanlaması daha dardır.
-- Moğol’da 76 birimden uzakta U ile yay ger. Mergen 6, diğerleri 4 ok taşır. J ile savuştur veya L ile karşıla.
-- Yeniçeri’de mehterin ana vuruşlarına denk gelen bağlantılar %12 ek hasar verir. Topun işaretlediği alandan çık.
-- Cermen’de geri K veya K J ile zırh aralığını hedefle. Yıldırımın aydınlattığı noktadan uzaklaş.
-- Turnuva’da 1 kalkan, 2 göğüs, 3 kask seçer. Gösterge yeşile geldiğinde J ile tek hamle yap. En az 4 puanlık fark rakibi düşürür. Ardından iki savaşçı da kılıçla yaya devam eder. Antrenman doğrudan yaya başlar.
-
-Ana menüde **Y** ile sınıf seç. Her diyarda Çaylak, Usta, Şampiyon ve Diyar Efendisi ile birer düello yap. Efendi yarı canda ikinci faza geçer. Kazandığın teknikler tüm sınıflara açılır. Finalde güç puanı en yüksek efendi geri döner. Kayıt tarayıcıda sınıf başına tutulur. Depolama kapalıysa sekmeyi kapatana kadar oynayabilirsin.
-
-**Enter** Hızlı Maç, **T** Antrenman, **Esc** duraklat, ardından **H** Hamle Listesi, **Q** ana menü. **A/D** hareket, **J/K/I** hafif, ağır, özel, **L** blok, **Boşluk** kaçış.
-
-İlk isabetten sonra, ayaklarının altındaki çizgi yeşilken ikinci tuşa bas. J K yere düşürür, K J zırh deler. Bloktan sonra J, son anda L ile savdıktan veya kaçtıktan sonra K kullan. Bloklanan saldırı zinciri keser. Tekrarlanan hamle %100, %70, ardından %40 hasar verir. Iska 10 ek dayanıklılık harcar. Yorgunluk 24 dayanıklılıkta geçer. Puan için farklı hamleleri isabet ettir, kusursuz bağlantılar yap ve hasardan kaçın.
-
-## Savaşçıya özel dövüş (v5)
-Her sınıfın kendi tutuşu, kombo dizisi, ağır vuruşu ve **I** tuşuyla özel hareketi var:
-| Sınıf | Tarz | Özel (I) |
+| Tuş | Hareket | Kol (PS5) |
 |---|---|---|
-| Murmillo | kalkan arkasından gladius saplama | Kalkan darbesi (sersemletir) |
-| Thraex | eğri sica, alçak kesikler | Diz arkası (yavaşlatır) |
-| Viking | balta+yuvarlak kalkan, geniş savuruş | Kalkan çengeli (kalkanı açar) |
-| Berserker | iki el, hızlı ama zırhsız | Öfke (hasar↑, savunma↓) |
-| Samuray | iki elli kamae, hızlı çekiş | İai atılışı |
-| Ronin | alçak duruş | Karşı duruş (parry→kesik) |
-| Cermen şövalyesi | yarım kılıç / uzun kılıç | Mordhau (kabzayla vurur) |
-| Polonyalı | mızrak benzeri delici | Delici hamle |
+| A / D | Yürü | Sol çubuk |
+| W / S | Zıpla / eğil | Çarpı / çubuk aşağı |
+| J | Hafif saldırı | Kare |
+| K | Ağır saldırı | R2 |
+| I | Özel hareket | Üçgen |
+| L (basılı) | Kalkan; vuruştan hemen önce basarsan savuşturur | L2 |
+| Boşluk | Kaçış | Daire |
+| U | Diyar tekniği (tutuş, çengel, yay...) | L1 |
+| O | Silahını fırlat | R1 |
+| L + O | Tekme | |
+| S + O | Kum at | |
+| T | Meydan oku | |
+| Esc | Duraklat (orada H hamle listesini açar) | Options |
+| F / M | Tam ekran / ses | |
 
-**Parçalanma:** ağır/kritik vuruşlar kolu koparabilir; kılıç kolu kopan dövüşçü yere düşen silahı diğer eliyle alıp tek kol devam eder. Kanama, yanma, sakatlık durumları HUD'da.
-**Savaş alanı:** mangallar/şenlik ateşi/fenerler devrilir ve yakar, buzda kayılır, duvarlara kan sıçrar, Cermen bölümünde yıldırım düşer, kuşlar havalanır.
-**Yeni finişerler:** iugulatio, kalkanla ezme, balta fırlatma, şenlik ateşi, seppuku (kaybeden samuray), mordhau, misericorde.
-Yeni sesler earshot ile üretildi, sfxwright `layer/edit/check/ship` ile işlendi (sounds.json → CLEAR). Yeni pixelfx efektleri: weather/fireflies, status/burning, impacts/ground-slam.
+Tek kişilikte yön tuşları ve Z X B C V de çalışır. Menülerde klavye, fare ya da kol kullanılır.
 
-## Tarayıcı testleri
+**İki kişilik.** 1. oyuncu yukarıdaki tuşları kullanır. 2. oyuncu yön tuşları ve Numpad ile oynar: 1 hafif, 2 ağır, 3 kalkan, 4 özel, 5 teknik, 6 fırlat, 0 kaçış (ya da aynı sırayla M , . N H ' /). İki kol varsa her oyuncuya biri düşer.
 
-Yerel sunucuyu 8765 portunda çalıştır. Konsolda `__omGame.runSelfTests()` seçili diyarı ve kampanya verisini sınar. Python Playwright ve Chrome kuruluysa `py tests/browser.py` geçici bir profilde on diyarı dolaşır, yirmi sınıfın J K zincirini, yeni bitirişleri ve atlı geçişi dener. Kampanya kontrolü her basamağın son darbesini doğrudan uygular ve sayfayı yenileyerek kaydı doğrular. Oynamak için bu test bağımlılıkları gerekmez.
+**DualSense.** Chrome ya da Edge'de Ayarlar'daki *PS5 Tetik* kolu WebHID ile bağlar, kalkan ve ağır saldırı tetiklerde direnç yapar.
 
+## Kullanılan projeler
 
-## Kariyer modu
-Kendi savaşçını yaratırsın: isim, köken (Roma, Yunan, Mısır, Kuzey, Japonya, Bozkır, Osmanlı, Germen), dövüş stili, ten, saç, sakal, renkler ve neden dövüştüğün (borç, intikam, şan, özgürlük). Tek kollu eski şampiyon Usta Varro seni sokak kavgalarından alır; her diyarda üç dövüş, yolda ezeli rakip Severus ve sonunda Olimpos oyunları.
-- Seviye ve yetenek ağacı: Güç, Çeviklik, Dayanıklılık, Teknik; 3, 6 ve 9. puanda yetenekler (Kasap, Kalkan Kıran, Son Nefes, Usta Zincir...).
-- Altın ve dükkân: silah (Paslı → Efsanevi), zırh, miğfer, kalkan. Patronlar daha iyi silah düşürür; her silah kendi dövüş tarzını getirir.
-- Ün, lakaplar ve kalıcı yara izleri.
-- Değişken hava (yağmur, fırtına, sis, kar, tipi, kum fırtınası) ve canlı haritalar (Kolezyumda kafesli aslanlar, sokakta köpek, fiyortta kurt ulumaları).
+| Proje | Burada ne yapıyor |
+|---|---|
+| [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | Ateş, darbe, hava ve diğer piksel efektler |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT) | Ses efektlerinin çoğunu üretti |
+| [m4bwav/sfxwright](https://github.com/m4bwav/sfxwright) (MIT) | Sesleri katmanladı, döngüye aldı, seviyeledi ve denetledi |
+| [nexu-io/opengame](https://github.com/nexu-io/opengame) (Apache-2.0) | Oyun hissi kuralları ve oyun içi test sözleşmesi |
+| [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0 içerik) | Piksel portrelerin altındaki kafa biçimleri |
+| MuseScore_General SoundFont (MIT) | Diyar müziklerinin çalgıları |
+| Cinzel, EB Garamond, Literata, Roboto Serif, Yuji Boku (OFL 1.1) | Piksel harflerin kaynağı |
 
-## Eski hikâye modu notları
-- Her diyarda 6 kültüre özgü savaşçı, kendi silahları (trident, hasta, dane baltası, naginata, yari, nodachi, gürz, teber, kılıç, hopeş, keraunos...). Her el başka beden, başka silah.
-- Her düello öncesi iki savaşçının hayat kartı: doğum yılı ve yeri, ölüm yılı, yaşı ve ölüm sebebi.
-- Canlı seyirciler: dövüşü başlarıyla takip eder, sohbet eder, alkışlar, vuruşlara gecikmeli tepki verip ayağa fırlar; çağa göre şapka ve kıyafet.
-- Yeni sesler earshot (`notify/single`, `complete/shutter`, `party_popper/pop`, `whistle/person`, `swell/gong`, `brass/low`) ile üretildi, sfxwright `layer/edit/check/register/ship` ile işlendi (CLEAR).
+Ayrıntılar: [ses kaynakları](sfx/CREDITS-sounds.md), [pixelfx bildirimi](vendor/pixelfx/NOTICE.md), [yazı tipleri](vendor/fonts/README.md), [portreler](vendor/faces/README.md), [müzik](vendor/score/README.md).
+
+## Geliştirme
+
+Saf JavaScript ve tek canvas. Kaynak metinler Türkçe, İngilizceleri `js/lang.js` içinde ve yeni özelliklerin kendi dosyalarında.
+
+| Dosya | İçinde ne var |
+|---|---|
+| `js/main.js` | Oyun döngüsü, dövüşçüler, dövüş, yapay zekâ, menüler |
+| `js/legends.js`, `js/heroes.js`, `js/duels.js` | Savaşçı havuzları, hayatlar ve sözler, tarihi düellolar ve okullar |
+| `js/career.js`, `js/conscience.js`, `js/events.js` | Kariyer, bağışla ya da öldür hikâyesi, kamp olayları |
+| `js/gauntlet.js`, `js/hall.js`, `js/oath.js` | Ölüm Yolu ve günün düellosu, Savaşçılar Salonu, yeminler |
+| `js/motion.js`, `js/body.js`, `js/weight.js`, `js/brutal.js` | Hareket, beden fiziği, silah ağırlığı, vuruşlar |
+| `js/scenery.js`, `js/figure.js`, `js/flesh.js`, `js/portrait.js` | Diyarlar, dövüşçüler, portreler |
+| `js/score.js`, `js/audio.js` | Müzik ve ses |
+| `tuning.json` | Canlı ayar değerleri |
+
+- `bash tools/setup.sh` araç repolarını `tools/` altına indirir.
+- Tarayıcı konsolunda `__omGame.runSelfTests()` çalıştır, hepsi geçmeli.
+- Kodun tam rehberi: [AGENTS.md](AGENTS.md).
