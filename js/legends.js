@@ -79,57 +79,6 @@ export function legendKit({ dot, seg, limb, poly, polyOut }) {
       seg(g, A(-2, -2), A(-2, 2), 2, '#f4ece0'); } },
   };
 
-  // ---------------- kafa görünümleri ----------------
-  const head = (g, p, C, A, hair, beard) => {
-    dot(g, p.x, p.y, 11, OUTC); dot(g, p.x, p.y, 9, C.skin);
-    if (hair) dot(g, A(-1.5, 1.5).x, A(-1.5, 1.5).y, 7, hair);
-    if (beard) for (const [a, b, d] of [[1, -3, 4], [3, -4, 4], [1, -5, 3], [2, -6, 2]]) dot(g, A(a, b).x, A(a, b).y, d, beard);
-    const e = A(2.5, 0.5); g.fillStyle = '#140c08'; g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1);
-  };
-  const crest = (g, A, c, big) => { for (let i = 0; i < (big ? 9 : 6); i++) { const t = i / (big ? 8 : 5); dot(g, A(-6 + t * 10, 5 + Math.sin(t * 3.1) * (big ? 5 : 3)).x, A(-6 + t * 10, 5 + Math.sin(t * 3.1) * (big ? 5 : 3)).y, big ? 4 : 3, c); } };
-  const corinth = (g, p, C, A, metal, plume, big) => {
-    crest(g, A, plume, big);
-    polyOut(g, [A(-6, 4), A(3, 6), A(6, 2), A(5, -3), A(2, -6), A(-1, -4), A(-6, -3)], metal);
-    seg(g, A(1, 0.5), A(5, 0.5), 1, '#1a1010'); seg(g, A(2, 0), A(2, -5), 1, '#1a1010');
-    seg(g, A(-5, 3), A(2, 5), 1, '#fff2c8');
-  };
-  const LOOKS = {
-    hair(g, p, C, A) { head(g, p, C, A, C.hair || '#2a1a12', C.beard); },
-    laurel(g, p, C, A) { head(g, p, C, A, C.hair || '#3a2414'); for (let i = 0; i < 6; i++) dot(g, A(-4 + i * 1.4, 3.6 - Math.abs(i - 2.5) * 0.3).x, A(-4 + i * 1.4, 3.6).y, 3, i % 2 ? '#6a9a38' : '#d4b040'); },
-    pelt(g, p, C, A) {
-      head(g, p, C, A, '#2a1a12', '#3a2414');
-      polyOut(g, [A(-8, -6), A(-8, 4), A(-3, 8), A(4, 7), A(6, 3), A(3, 4), A(-2, 3), A(-4, -2)], '#c89a4a');
-      dot(g, A(4, 7).x, A(4, 7).y, 3, '#7a5222'); dot(g, A(-6, -4).x, A(-6, -4).y, 4, '#a07432'); seg(g, A(-1, 6), A(3, 6), 1, '#f0d090');
-    },
-    corinth(g, p, C, A) { head(g, p, C, A); corinth(g, p, C, A, C.metal, C.crest || '#b02a22'); },
-    athena(g, p, C, A) { head(g, p, C, A, '#3a2414'); corinth(g, p, C, A, '#e8c050', '#2a5aa8', true); },
-    ares(g, p, C, A) { head(g, p, C, A, '#140c0c', '#2a1410'); corinth(g, p, C, A, '#a8582a', '#d21e1a', true); },
-    hades(g, p, C, A) { head(g, p, C, A, '#0c0810', '#1c1420'); corinth(g, p, C, A, '#2a2232', '#0c0810', true); dot(g, A(3, 0.5).x, A(3, 0.5).y, 2, '#9a6cff'); },
-    zeus(g, p, C, A) {
-      head(g, p, C, A, '#e8e8f0'); for (const [a, b, d] of [[1, -3, 5], [3, -5, 5], [1, -6, 4], [2, -8, 3], [-1, -4, 4]]) dot(g, A(a, b).x, A(a, b).y, d, '#f4f4fa');
-      for (let i = 0; i < 6; i++) dot(g, A(-4 + i * 1.4, 4).x, A(-4 + i * 1.4, 4).y, 3, '#ffd84a');
-      const e = A(2.5, 0.5); g.fillStyle = '#4ab0ff'; g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1);
-    },
-    poseidon(g, p, C, A) {
-      head(g, p, C, A, '#1e5a5a', '#2a7a72'); for (const m of [-3, 0, 3]) seg(g, A(-1 + m * 0.6, 4), A(-1 + m * 0.6, 8), 1, '#ffd84a');
-      seg(g, A(-4, 4), A(3, 4), 2, '#e8b830');
-    },
-    hephaistos(g, p, C, A) {
-      head(g, p, C, A, null, '#2a1a12'); for (const [a, b, d] of [[2, -6, 4], [0, -7, 4]]) dot(g, A(a, b).x, A(a, b).y, d, '#2a1a12');
-      polyOut(g, [A(-5, 2), A(-4, 6), A(3, 6), A(4, 3)], '#6a4024');
-    },
-    nemes(g, p, C, A) {
-      head(g, p, C, A); polyOut(g, [A(-7, -8), A(-6, 5), A(1, 6), A(4, 3), A(-1, 2), A(-3, -8)], '#e8c050');
-      for (let i = 0; i < 4; i++) seg(g, A(-6 + i * 0.3, 4 - i * 3), A(-1 - i * 0.6, 5 - i * 3), 1, '#2a4a9a');
-    },
-    jingasa(g, p, C, A) { head(g, p, C, A, '#141014'); polyOut(g, [A(-9, 3), A(0, 8), A(9, 3)], '#2a2228'); seg(g, A(-8, 3), A(8, 3), 1, '#a82020'); },
-    hood(g, p, C, A) { head(g, p, C, A); polyOut(g, [A(-7, -6), A(-6, 5), A(2, 7), A(5, 4), A(1, 3), A(-1, -2), A(2, -5)], '#eae6dc'); seg(g, A(-5, 4), A(1, 6), 1, '#bab4a8'); },
-    turban(g, p, C, A) { head(g, p, C, A, null, C.beard || '#2a1a12'); for (let i = 0; i < 3; i++) limb(g, A(-5, 3 + i * 1.6), A(4, 3.5 + i * 1.6), 3, i % 2 ? '#e8e0d0' : '#c8b898'); dot(g, A(0, 8).x, A(0, 8).y, 3, '#b02a22'); },
-    fur(g, p, C, A) { head(g, p, C, A, null, C.beard || '#5a3a22'); polyOut(g, [A(-6, 2), A(-5, 7), A(3, 7), A(5, 3)], '#5a4a3a'); seg(g, A(-6, 3), A(5, 3), 2, '#d8c8a8'); },
-    boxer(g, p, C, A) { head(g, p, C, A, C.hair || '#1a1210'); seg(g, A(-4, 4), A(2, 4.5), 2, C.hair || '#1a1210'); },
-    braids(g, p, C, A) { head(g, p, C, A, C.hair || '#d8a040'); limb(g, A(-3, 1), A(-6, -8), 2, C.hair || '#d8a040'); },
-  };
-
   // ---------------- kültüre özgü savaşçılar ----------------
   // base: hareket setini veren sınıf. side: 'p' sadece oyuncu bedeni, 'e' sadece rakip. boss: diyar efendisi.
   const V = (title, base, weapon, o = {}) => ({ title, base, weapon, ...o });
@@ -145,7 +94,7 @@ export function legendKit({ dot, seg, limb, poly, polyOut }) {
     rome: { names: ['MARCUS', 'GAIUS', 'FLAVIUS', 'CASSIUS', 'TITUS', 'SEXTUS', 'DECIMUS', 'LUCIUS', 'QUINTUS', 'AULUS', 'VARRO', 'PRISCUS'], list: [
       V('MURMILLO', 'murmillo', 'gladius', { shield: 'scutum', helm: 'murmillo' }),
       V('THRAEX', 'thraex', 'sica', { shield: 'parma', helm: 'thraex' }),
-      V('SECUTOR', 'murmillo', 'gladius', { shield: 'scutum', helm: 'murmillo', pal: { metal: '#c8d0d8', crest: '#c8d0d8', shield: '#2a4a8a' }, stats: { speed: 0.94, armor: 0.24 } }),
+      V('SECUTOR', 'murmillo', 'gladius', { shield: 'scutum', helm: 'murmillo', pal: { metal: '#c8d0d8', crest: '#3a62b0', shield: '#2a4a8a' }, stats: { speed: 0.94, armor: 0.24 } }),
       V('HOPLOMACHUS', 'hoplite', 'hasta', { shield: 'parma', helm: 'thraex', body: 'bare', legs: 'greave', manica: true, pal: { shield: '#c8a040', crest: '#2a6a5a' } }),
       V('RETIARIUS', 'hoplite', 'trident', { shield: 'none', helm: 'bare', body: 'bare', legs: 'greave', manica: true, look: 'hair', pal: { metal: '#b8c0c8' }, stats: { speed: 1.18, armor: 0 } }),
       V('ARENA ŞAMPİYONU', 'murmillo', 'gladius', { boss: true, shield: 'scutum', helm: 'murmillo', pal: { metal: '#e8c050', crest: '#d21e1a', shield: '#8a1a1a' }, stats: { armor: 0.26 } }),
@@ -235,7 +184,7 @@ export function legendKit({ dot, seg, limb, poly, polyOut }) {
       V('ZEUS', 'god', 'keraunos', { side: 'e', final: true, shield: 'none', look: 'zeus', pal: { cloth: '#f4f0e6', metal: '#ffd84a', skin: '#e0b898' }, stats: { armor: 0.3, dmg: 1.3, speed: 1.08 }, name: 'ZEUS' }),
     ] },
   };
-  return { WEAPONS, LOOKS, POOLS };
+  return { WEAPONS, POOLS };
 }
 
 // ---------------- havuzdan seçim ----------------

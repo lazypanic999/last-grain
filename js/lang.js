@@ -1,5 +1,10 @@
 // LAST GRAIN dil desteği. Kaynak metinler Türkçe yazılır; İngilizce modda L() onları buradan çevirir.
 // Çok boşluklu ya da " / " ve " - " ile ayrılmış arayüz satırları parça parça çevrilir.
+import { BRUTAL_PAIRS } from './brutal.js';
+import { HERO_PAIRS } from './heroes.js';
+import { DUELS_PAIRS } from './duels.js';
+import { CONSCIENCE_PAIRS } from './conscience.js';
+import { EVENT_PAIRS } from './events.js';
 const PAIRS = [
   // ---------- arayüz ----------
   ["HEDEF", "TARGET"], ["Alınan hasar", "Damage taken"], ["Ana menü", "Main menu"], ["Kombo", "Combo"], ["Çeşitlilik", "Variety"],
@@ -19,7 +24,7 @@ const PAIRS = [
   ["Bozkır yayı", "Steppe bow"], ["Bronz", "Bronze"], ["Bronz hilal", "Bronze crescent"], ["Buz baltası", "Ice axe"], ["Buz kıran", "Ice breaker"],
   ["BÜYÜK USTA", "GRAND MASTER"], ["Büyük yarma", "Great cleave"], ["CELIK VE INANC", "STEEL AND FAITH"], ["COŞKU", "CROWD"], ["Cam kırığı", "Broken glass"],
   ["DAİMYO KILICI", "DAIMYO'S BLADE"], ["DELDI", "PIERCED"], ["DELİ", "DELI"], ["DETROİTLİ İŞÇİ", "DETROIT WORKER"], ["DEUS VULT!", "DEUS VULT!"],
-  ["DORY", "DORY"], ["ADIM", "PACES"], ["YAKINDA I İTİŞ", "CLOSE: I SHOVE"], ["DOĞUM", "BORN"], ["DURAKLATILDI", "PAUSED"], ["DUVARA!", "INTO THE WALL!"],
+  ["DORY", "DORY"], ["61 ADIM", "61 PACES"], ["KUNAI GİBİ FIRLAT", "THROW LIKE A KUNAI"], ["ADIM", "PACES"], ["YAKINDA I İTİŞ", "CLOSE: I SHOVE"], ["DOĞUM", "BORN"], ["DURAKLATILDI", "PAUSED"], ["DUVARA!", "INTO THE WALL!"],
   ["Davul vuruşu", "Drum beat"], ["Demir yumruk", "Iron fist"], ["Devam", "Continue"], ["Diyar Efendisi", "Realm Lord"], ["Diz", "Knee"], ["Diz kesiği", "Hamstring slash"],
   ["Dory", "Dory"], ["Duvar", "Wall"], ["DÖVÜŞ!", "FIGHT!"], ["DÖVÜŞ", "FIGHT"], ["DÜNYA ŞAMPİYONU", "WORLD CHAMPION"], ["Dönen kesik", "Spinning cut"],
   ["Düz sapla", "Straight thrust"], ["Düz sağ", "Straight right"], ["Düşen kesik", "Falling cut"], ["Düşen yay", "Falling arc"], ["DİYAR EFENDİSİ", "REALM LORD"],
@@ -51,11 +56,11 @@ const PAIRS = [
   ["Kiri-age", "Kiri-age"], ["Kol kes", "Arm cut"], ["Kolay", "Easy"], ["Koşarak saplama", "Running thrust"], ["Kroşe", "Hook"], ["Kum mezarı", "Sand grave"],
   ["Kurt kesiği", "Wolf cut"], ["Kurt pençesi", "Wolf claw"], ["Kurt öfkesi", "Wolf fury"], ["KÜLHAN", "ROWDY"], ["KÜLHANBEYİ", "STREET TOUGH"], ["KİRİŞ KES", "CUT THE STRING"],
   ["Kısa doğrama", "Short chop"], ["Kısa kes", "Short cut"], ["Kıvrım", "Curl"], ["Kıyamet", "Doom"], ["Kıyı itişi", "Shore shove"], ["L BLOK", "L BLOCK"], ["J SAVUŞTUR", "J DEFLECT"],
-  ["LİMAN HAMALI", "DOCK PORTER"], ["MANGAL DEVRİLDİ!", "BRAZIER TOPPLED!"], ["MAREŞAL", "MARSHAL"], ["FIRTINA", "STORM"], ["MAVİ ŞÖVALYE", "BLUE KNIGHT"], ["MEHTER", "MEHTER"],
+  ["LİMAN HAMALI", "DOCK PORTER"], ["MANGAL DEVRİLDİ!", "BRAZIER TOPPLED!"], ["YERDE TEKME", "GROUND KICK"], ["MAREŞAL", "MARSHAL"], ["FIRTINA", "STORM"], ["MAVİ ŞÖVALYE", "BLUE KNIGHT"], ["MEHTER", "MEHTER"],
   ["MERGEN", "MERGEN"], ["MERHAMET YOK", "NO MERCY"], ["MEYDAN SENİN", "THE FIELD IS YOURS"], ["MEYHANE ARKASI", "BEHIND THE TAVERN"], ["GECE", "NIGHT"],
   ["MISERICORDE", "MISERICORDE"], ["MISIR", "EGYPT"], ["MIZRAK GEÇİŞİ", "THE LANCE PASS"], ["MIZRAK İNDİ", "LANCE LOWERED"], ["MIZRAKLI", "LANCER"], ["MIZRAKÇI", "SPEARMAN"],
   ["MORDHAU!", "MORDHAU!"], ["MOĞOL", "MONGOL"], ["MUHAFIZ", "GUARD"], ["Mehter ritmi", "Mehter rhythm"], ["Mesafe ve ok savuşturma", "Range and arrow deflection"],
-  ["Miğfer yarığı", "Helm splitter"], ["MİTLER ÇAĞI", "AGE OF MYTH"], ["MİĞFER YARILDI!", "HELM SPLIT!"], ["Mızrak", "Spear"], ["Mızrak menzili", "Spear reach"],
+  ["Miğfer yarığı", "Helm splitter"], ["MİTLER ÇAĞI", "AGE OF MYTH"], ["MİĞFER YARILDI!", "HELM SPLIT!"], ["MİĞFER UÇTU!", "HELM KNOCKED OFF!"], ["Mızrak", "Spear"], ["Mızrak menzili", "Spear reach"],
   ["Mızrak ucu", "Spear point"], ["NAKAVT", "KNOCKOUT"], ["NOYAN", "NOYAN"], ["NUBYALI OKÇU", "NUBIAN ARCHER"], ["Nal altında", "Under the hooves"], ["Nil yayı", "Nile bow"],
   ["Nil çengeli", "Nile hook"], ["Normal", "Normal"], ["NİL KIYISI", "NILE BANKS"], ["NİL TAPINAĞI", "NILE TEMPLE"], ["NİŞAN", "AIM"], ["ODAÇİ USTASI", "ODACHI MASTER"],
   ["ODIN IZLIYOR", "ODIN IS WATCHING"], ["KANINI SUNA DOK", "SPILL YOUR BLOOD"], ["OLİMPOS", "OLYMPUS"], ["ZAMANIN DIŞINDA", "OUTSIDE OF TIME"], ["ON İKİ ÇAĞIN DÜELLOSU", "A DUEL THROUGH TWELVE AGES"],
@@ -387,7 +392,7 @@ const CAREER_PAIRS = [
   ["ZIRH", "ARMOR"], ["HIZ", "SPEED"], ["HASAR", "DAMAGE"], ["MİĞFER", "HELM"], ["SİLAHLAR", "WEAPONS"], ["BÖLÜM", "SECTION"], ["KUŞANDIN", "EQUIPPED"], ["KUŞAN", "EQUIP"], ["ALTIN YETMİYOR", "NOT ENOUGH GOLD"],
   ["Yeni silah yeni bir dövüş tarzı getirir.", "A new weapon brings a new fighting style."], ["İki elli silah: kalkan taşınmaz.", "Two-handed weapon: no shield."], ["SOL / SAĞ  BÖLÜM DEĞİŞTİR", "LEFT / RIGHT  CHANGE SECTION"], ["SOL", "LEFT"], ["SAĞ", "RIGHT"], ["BÖLÜM DEĞİŞTİR", "CHANGE SECTION"],
   ["GLADIUS", "GLADIUS"], ["MIZRAK", "SPEAR"], ["KILIÇ", "SWORD"], ["BALTA", "AXE"], ["GÜRZ", "MACE"], ["HOPEŞ", "KHOPESH"], ["YATAĞAN", "YATAGHAN"], ["NAGİNATA", "NAGINATA"], ["KOPİS", "KOPIS"], ["NODAÇİ", "NODACHI"], ["TEBER", "POLEAXE"], ["PALA", "KILIJ"], ["YARİ", "YARI"],
-  ["SİCA", "SICA"], ["DORY", "DORY"], ["KSİFOS", "XIPHOS"], ["FALKATA", "FALCHION"], ["ÜÇ DİŞLİ", "TRIDENT"], ["ÇEKİÇ", "HAMMER"], ["VİKİNG KILICI", "VIKING SWORD"], ["CİDA", "JIDA"], ["MISIR BALTASI", "EGYPTIAN AXE"], ["ŞÖVALYE KILICI", "ARMING SWORD"], ["TOPUZ", "TOPKNOT"], ["HARPE", "HARPE"], ["İKİ DİŞLİ", "BIDENT"],
+  ["SİCA", "SICA"], ["DORY", "DORY"], ["61 ADIM", "61 PACES"], ["KUNAI GİBİ FIRLAT", "THROW LIKE A KUNAI"], ["KSİFOS", "XIPHOS"], ["FALKATA", "FALCHION"], ["ÜÇ DİŞLİ", "TRIDENT"], ["ÇEKİÇ", "HAMMER"], ["VİKİNG KILICI", "VIKING SWORD"], ["CİDA", "JIDA"], ["MISIR BALTASI", "EGYPTIAN AXE"], ["ŞÖVALYE KILICI", "ARMING SWORD"], ["TOPUZ", "TOPKNOT"], ["HARPE", "HARPE"], ["İKİ DİŞLİ", "BIDENT"],
   ["Her puan %5 hasar", "Each point: +5% damage"], ["Her puan %2.5 hız", "Each point: +2.5% speed"], ["Her puan zırh ve soluk", "Each point: armor and stamina"], ["Her puan daha geniş kombo penceresi", "Each point: a wider combo window"],
   ["KASAP", "BUTCHER"], ["KALKAN KIRAN", "SHIELD BREAKER"], ["DEV", "GIANT"], ["RÜZGÂR", "WIND"], ["AKROBAT", "ACROBAT"], ["GÖLGE", "SHADOW"], ["DEMİR DERİ", "IRON SKIN"], ["SON NEFES", "LAST BREATH"], ["YIKILMAZ", "UNBREAKABLE"], ["USTA ZİNCİR", "MASTER CHAIN"], ["EFSANE", "LEGEND"],
   ["Uzuv koparma şansı %50 artar", "50% more chance to sever limbs"], ["Kalkana %50 daha fazla hasar", "50% more damage to shields"], ["Ağır vuruşlar her zaman yere serer", "Heavy hits always knock down"],
@@ -426,7 +431,7 @@ const DUEL_PAIRS = [
   ["OYUNCU 1", "PLAYER 1"], ["OYUNCU 2", "PLAYER 2"], ["KLAVYE", "KEYBOARD"], ["KOL", "PAD"], ["O FIRLAT", "O THROW"], ["OKLAR", "ARROWS"],
   ["KILITLENME!", "BLADE LOCK!"], ["KİLİTLENME", "BLADE LOCK"], ["SALDIRI TUŞUNA HIZLI BAS", "MASH ATTACK"], ["J TUŞUNA HIZLI BAS", "MASH J"], ["KİLİDİ KIRDIN!", "LOCK BROKEN!"], ["KİLİT KIRILDI", "LOCK LOST"],
   ["SEKTİ", "DEFLECTED"], ["FIRLATMA!", "THROWN!"], ["SİLAHINI KAPTI", "WEAPON RECOVERED"], ["GEL!", "COME ON!"], ["HADİ!", "BRING IT!"], ["BU MU?", "THAT'S IT?"], ["KORKTUN MU?", "SCARED?"], ["SON DARBE", "FINAL BLOW"],
-  ["SAĞDAKİ SAYI HASAR", "NUMBER ON THE RIGHT IS DAMAGE"], ["GRİ HAMLELER KİLİTLİ", "GREY MOVES ARE LOCKED"], ["T MEYDAN OKU", "T TAUNT"], ["MEYDAN OKU", "TAUNT"], ["FIRLAT", "THROW"],
+  ["SAĞDAKİ SAYI HASAR", "NUMBER ON THE RIGHT IS DAMAGE"], ["GRİ HAMLELER KİLİTLİ", "GREY MOVES ARE LOCKED"], ["T MEYDAN OKU", "T TAUNT"], ["MEYDAN OKU", "TAUNT"], ["TEKME  /  KUM AT", "KICK  /  THROW SAND"], ["FIRLAT", "THROW"],
   ["Ezici final", "Crushing finale"], ["Yarım ay", "Half moon"], ["Hücum serisi", "Charge flurry"], ["Geri sıçrama", "Leap back"], ["Diz biçen", "Knee reaper"], ["Hava serisi", "Air flurry"], ["Kaçış kesiği", "Evade cut"],
   ["Sav ve kes", "Parry and cut"], ["Kalkan kır", "Guard breaker"], ["Kasırga", "Whirlwind"],
   ["PLAZMA DOJOSU", "PLASMA DOJO"], ["YÖRÜNGE İSTASYONU - 3077", "ORBITAL STATION - 3077"], ["YÖRÜNGE İSTASYONU", "ORBITAL STATION"], ["NEON ÇATI", "NEON ROOFTOP"], ["NEO İSTANBUL - 2077 GECE", "NEO ISTANBUL - 2077 NIGHT"], ["NEO İSTANBUL - 2077", "NEO ISTANBUL - 2077"],
@@ -479,11 +484,115 @@ const DUEL_PAIRS = [
 ];
 PAIRS.push(...DUEL_PAIRS);
 PAIRS.push(['KUM AKAR, KILIÇ KALIR', 'THE SAND RUNS, THE BLADE REMAINS'], ['HER TANE BİR CAN', 'EVERY GRAIN A LIFE'], ['KALABALIK UNUTUR, KUM UNUTMAZ', 'THE CROWD FORGETS, THE SAND DOES NOT'], ['AYAKTA KALAN KAZANIR', 'WHOEVER STANDS WINS']);
+// ---------- kontroller ekranı ve başlık menüsü ----------
+PAIRS.push(['KONTROLLER', 'CONTROLS'], ['HAREKET', 'MOVE'], ['ZIPLA', 'JUMP'], ['EĞİL', 'CROUCH'],
+  ['HAFİF SALDIRI', 'LIGHT ATTACK'], ['AĞIR SALDIRI', 'HEAVY ATTACK'], ['ÖZEL HAREKET', 'SPECIAL MOVE'], ['L (BASILI)', 'L (HOLD)'], ['GERİ KAÇIŞ', 'BACKSTEP EVADE'], ['DİYAR TEKNİĞİ', 'REALM TECHNIQUE'], ['SİLAH FIRLAT', 'THROW WEAPON'], ['DURAKLAT', 'PAUSE'],
+  ['SES', 'SOUND'], ['TAM EKRAN', 'FULLSCREEN'], ['SOL ÇUBUK', 'LEFT STICK'], ['ÇARPI', 'CROSS'], ['KARE', 'SQUARE'],
+  ['ÜÇGEN', 'TRIANGLE'], ['DAİRE', 'CIRCLE'], ['1. OYUNCU: WASD, J K I L', 'PLAYER 1: WASD, J K I L'], ['2. OYUNCU: YÖN TUŞLARI, NUMPAD 1-6', 'PLAYER 2: ARROW KEYS, NUMPAD 1-6'],
+  ['İSABETTEN SONRA ÇİZGİ YEŞİLKEN İKİNCİ TUŞA BAS: ZİNCİR KURULUR. ERKEN BASARSAN KOPAR.', 'AFTER A HIT, PRESS THE NEXT KEY WHILE THE LINE IS GREEN TO CHAIN. TOO EARLY BREAKS IT.'],
+  ['AYNI HAMLEYİ TEKRARLAMAK ONU ZAYIFLATIR. AĞIR SALDIRI KALKANI YORAR.', 'REPEATING THE SAME MOVE WEAKENS IT. HEAVY ATTACKS TIRE A SHIELD.'],
+  ['EFEKTLER: PIXELFX', 'EFFECTS: PIXELFX'], ['SESLER: EARSHOT VE SFXWRIGHT', 'SOUNDS: EARSHOT AND SFXWRIGHT'], ['OYUN HİSSİ: OPENGAME', 'GAME FEEL: OPENGAME'],
+  ['PS5 TİTREŞİM VE TETİK', 'PS5 RUMBLE AND TRIGGERS'], ['KOL TİTREŞİMİ', 'CONTROLLER RUMBLE'], ['SES İÇİN EKRANA TIKLA YA DA BİR TUŞA BAS', 'CLICK OR PRESS ANY KEY FOR SOUND'],
+  ['TIKLA', 'CLICK'], ['TARAYICI DESTEKLEMİYOR', 'BROWSER NOT SUPPORTED'], ['BU SAYFADA ENGELLİ', 'BLOCKED ON THIS PAGE'], ['HATA', 'ERROR'],
+  ['PS5 KOLU: BU SAYFA TETİKLERE İZİN VERMİYOR', 'PS5 PAD: THIS PAGE BLOCKS THE TRIGGERS'], ['OYUNU BASLAT.BAT İLE AÇ', 'OPEN THE GAME WITH BASLAT.BAT'],
+  ['PS5 KOLU: TETİK İÇİN CHROME VEYA EDGE GEREKİR', 'PS5 PAD: TRIGGERS NEED CHROME OR EDGE'], ['PS5 KOLU ALGILANDI', 'PS5 PAD DETECTED'],
+  ['TİTREŞİM VE TETİK İÇİN MENÜDEN BAĞLA', 'CONNECT FROM THE MENU FOR RUMBLE AND TRIGGERS']);
+// Son Arena hikayesi (kariyer)
+const STORY_PAIRS = [
+  ["Makine seni ilk kez Subura'nın dar sokaklarında uyandırdı. Arenanın sesi duvarların içinden geliyordu.", "The machine first woke you in the narrow streets of Subura. The roar of the arena came through the walls."],
+  ["İlk uyanışın Pire limanındaydı, elinde balıkçı ağları. Gymnasiondan bağırışlar geliyordu.", "You first woke in the port of Piraeus, fishing nets in your hands. Shouts drifted down from the gymnasium."],
+  ["Makine sana Teb pazarında bir sakanın bedenini verdi. Tapınak muhafızlarının talimini gizlice izledin.", "The machine gave you the body of a water carrier in the Theban market. You secretly watched the temple guards drill."],
+  ["Hedeby'nin buzlu iskelesinde uyandın. Soğuk sahteydi ama ellerin yine de dondu.", "You woke on the icy pier of Hedeby. The cold was fake, but your hands froze all the same."],
+  ["Sakai'de bir demircinin çırağı olarak uyandın. Kılıç dövmeyi biliyorsun, kullanmayı değil.", "You woke as a smith's apprentice in Sakai. You know how to forge a sword, not how to use one."],
+  ["Kerulen kıyısında at sürülerinin arasında uyandın. Sana bir yay ve bir bıçaktan başka bir şey verilmedi.", "You woke among the horse herds on the Kerulen. You were given nothing but a bow and a knife."],
+  ["Makine seni Edirne çarşısında bir hamal yaptı. Pehlivan güreşlerinde kimse sırtını yere getiremedi.", "The machine made you a porter in the Edirne bazaar. No wrestler could ever pin your back to the ground."],
+  ["Lübeck'te bir zırhçının yanında uyandın. Çeliği tanırsın, nereden kırılacağını bilirsin.", "You woke beside an armorer in Lübeck. You know steel, and you know where it breaks."],
+  ["Baban istasyona borçlu öldü. Borç şimdi senin ve faizi her gün büyüyor. Kardeşin borç karşılığı bir kapsülde uyutuluyor.", "Your father died owing the station. The debt is yours now and the interest grows every day. Your sibling sleeps in a pod as collateral."],
+  ["Ağabeyin makineye bağlandı ve bir daha uyanmadı. Onu simülasyonda yenen savaşçının adı şimdi her ekranda: SEVERUS.", "Your brother was plugged into the machine and never woke up. The fighter who beat him in the simulation is now on every screen: SEVERUS."],
+  ["Milyarlarca ekran var. Bir gün hepsinde senin yüzün olacak ve çocuklar senin hareketlerini taklit edecek.", "There are billions of screens. One day your face will be on all of them and children will copy your moves."],
+  ["İstasyonda borç kölesi olarak doğdun. Şirket sözleşmeni elinde tutuyor: yeterince izleyici getirirsen serbestsin.", "You were born a debt slave on the station. The company holds your contract: bring in enough viewers and you go free."],
+  ["ARES İSTASYONU", "ARES STATION"],
+  ["YIL 3077", "YEAR 3077"],
+  ["Dünyanın üstünde dönen istasyonun adı ARES. İçinde bir makine var: tarihteki bütün büyük savaşçıları kayıtlardan yeniden kuruyor. Milyarlarca insan her gece onları dövüşürken izliyor.", "The station circling the Earth is called ARES. Inside it is a machine that rebuilds every great warrior in history from old records. Billions of people watch them fight every night."],
+  ["Varro makineye bağlanıp aklı yerinde dönen tek şampiyon. Kolunu orada bıraktı. Kabloları enseine takarken fısıldadı: İçerideki acı gerçek. Ama içerideki her şey gerçek değil.", "Varro is the only champion who came back from the machine with his mind intact. He left his arm in there. Plugging the cables into your neck, he whispered: The pain inside is real. But not everything inside is."],
+  ["SİSTEM", "SYSTEM"],
+  ["BAĞLANTI KURULDU. Hoş geldin aday. Kazanırsan ödülün senin. Kaybedersen bir sonraki dövüşe kadar uyanmazsın.", "CONNECTION ESTABLISHED. Welcome, candidate. Win and the prize is yours. Lose and you will not wake until the next fight."],
+  ["İlk simülasyon: bir meyhanenin arkası, yağmur ve çamur. Varro'nun sesi kulağında: Makine seni önce sokakta dener. Sokakta ayakta kalanı arenaya alır.", "First simulation: the back of a tavern, rain and mud. Varro's voice in your ear: The machine tests you on the street first. Whoever stays standing there goes to the arena."],
+  ["Çete başı yerde. Bir an her şey dondu, yağmur damlaları havada asılı kaldı. SİSTEM: ADAY ONAYLANDI. Varro'nun sesinde ilk kez bir gülümseme vardı.", "The gang boss is down. For a moment everything froze, raindrops hanging in the air. SYSTEM: CANDIDATE APPROVED. For the first time there was a smile in Varro's voice."],
+  ["Kolezyum. Tribündeki her yüz bir izleyicinin avatarı. Bir lanista seni süzdü: Varro'nun öğrencisi mi? Bakalım kaç dövüş dayanacak.", "The Colosseum. Every face in the stands is a viewer's avatar. A lanista sized you up: Varro's pupil? Let's see how many fights this one lasts."],
+  ["Kalabalık adını haykırıyor. Tribünlerin en üstünde siyah zırhlı biri kıpırdamadan seni izliyor. Yüzü bir an karıncalandı: Severus.", "The crowd is chanting your name. At the top of the stands, someone in black armor watches you without moving. For a moment his face flickered like static: Severus."],
+  ["Attika kıyısı. Hoplitlerin kalkan duvarı karşında. Varro: Bunlar gerçekten yaşamış adamların kayıtları. Her biri bir zamanlar senin kadar korktu.", "The coast of Attica. A wall of hoplite shields before you. Varro: These are records of men who really lived. Every one of them was once as scared as you."],
+  ["Kıyı senin. Ufuk bir an kare kare kırıldı, sonra düzeldi. Varro: Gördün mü? Makine yoruluyor.", "The shore is yours. The horizon shattered into squares for a moment, then mended. Varro: Did you see that? The machine is getting tired."],
+  ["Nil tapınağı. Kum kızgın ama ayağının altındaki her kum tanesi aynı deseni tekrarlıyor.", "The Nile temple. The sand is scorching, yet every grain under your feet repeats the same pattern."],
+  ["Firavun sana altın bir bilezik verdi. İçine bir seri numarası kazınmış. Varro sustu: Severus'unkinde de aynısı vardı.", "The pharaoh gave you a golden bracelet. A serial number is engraved inside it. Varro went quiet: Severus has the same one."],
+  ["Karayipler. Güverte dalgayla yatıyor. Varro: Makine dövüşleri en çok izlenenlerden seçer. Kan ne kadar çoksa izleyici o kadar çok.", "The Caribbean. The deck rolls with the waves. Varro: The machine picks the fights people watch most. The more blood, the more viewers."],
+  ["Kaptanın kılıcı denize düştü ve suya değmeden kayboldu. İzleyici sayısı ilk kez bir milyarı geçti.", "The captain's sword fell overboard and vanished before it touched the water. Viewers passed one billion for the first time."],
+  ["Fiyort. Kar diz boyu. Jarlın adamları seni bir av gibi izliyor. Soğuk gerçek değil, dedi Varro. Ama titremen gerçek.", "The fjord. Knee deep snow. The jarl's men watch you like prey. The cold is not real, said Varro. But your shivering is."],
+  ["Skaldlar adını söylemeye başladı. Varro'nun sesi bir an kesildi. Geri geldiğinde nefes nefeseydi: Biri bağlantımı koparmaya çalışıyor.", "The skalds began to sing your name. Varro's voice cut out for a moment. When it came back he was out of breath: Someone is trying to cut my link."],
+  ["Neon ışıklar, kameralar, ipler. Burada silah yok. Varro: Bu bölümü şirket kendisi yazdı. Seyirci gerçek, yumruklar gerçek, kemer sahte.", "Neon lights, cameras, ropes. No weapons here. Varro: The company wrote this one itself. The crowd is real, the punches are real, the belt is fake."],
+  ["Kemer senin. Kameraların arkasında takım elbiseli adamlar not alıyor. Hiçbirinin yüzü yok.", "The belt is yours. Behind the cameras, men in suits take notes. None of them have faces."],
+  ["Kyoto avlusu. Kimse bağırmaz, Varro bile susuyor. Burada tek bir kesik yeter.", "A courtyard in Kyoto. Nobody shouts, not even Varro. Here a single cut is enough."],
+  ["Daimyo sana bir kılıç hediye etti. Kınında senin adın yazılı. Sen daha gelmeden yazılmış.", "The daimyo gave you a sword. Your name is written on the scabbard. It was written before you arrived."],
+  ["Uçsuz bucaksız çimen. Ne kadar at sürersen sür, ufuk hep aynı uzaklıkta.", "Endless grass. No matter how far you ride, the horizon stays the same distance away."],
+  ["Noyan seni çadırında ağırladı. Severus'un geçen sezon burada bir keşiği sildiğini anlattı. Öldürmedi, sildi.", "The noyan hosted you in his tent. He told you Severus deleted one of his keshig here last season. Not killed. Deleted."],
+  ["Bambu gecesi. Ay ışığı titriyor. Varro: Buradaki gölgeleri makine çizmedi. Görmediği tek yer belki de burası.", "Bamboo night. The moonlight trembles. Varro: The machine did not draw these shadows. This may be the one place it cannot see."],
+  ["Shinobi son nefesinde avucuna bir şey bıraktı: istasyonun haritası. Çekirdeğe giden yol işaretlenmiş.", "With his last breath the shinobi pressed something into your palm: a map of the station. The way to the core is marked."],
+  ["Edirne meydanı. Mehterin davulu göğsünde atıyor. Varro: Ritme uy. Davulla inen vuruş ağır gelir.", "Edirne square. The war band's drum beats in your chest. Varro: Follow the rhythm. A blow that lands with the drum hits harder."],
+  ["Ağanın börkü yerde. Meydan senin adını konuşuyor. SİSTEM: ŞAMPİYONLUK ELEMESİNE ÇAĞRILDIN.", "The agha's cap is in the dust. The whole square speaks your name. SYSTEM: YOU ARE CALLED TO THE CHAMPIONSHIP TRIALS."],
+  ["Neo İstanbul, 2077. Yağmur, neon, kıvılcım saçan kollar. Gerçek dünyaya en yakın simülasyon. Reklam panolarında senin yüzün var.", "Neo Istanbul, 2077. Rain, neon, arms spitting sparks. The simulation closest to the real world. Your face is on the billboards."],
+  ["Ağ koşucusu ölürken fısıldadı: Bir sonraki kapı simülasyon değil. Kabloların ucundaki dünya.", "The netrunner whispered as he died: The next door is not a simulation. It is the world at the end of the cables."],
+  ["Marienburg. Yağmur zırhlardan akıyor. Çelik düz kesiği umursamaz, dedi Varro. Aralığı bul.", "Marienburg. Rain runs off the armor. Steel ignores a straight cut, said Varro. Find the gap."],
+  ["Büyük usta yerde. Miğferini açtın: zırhın içi boş. Hiç dolu olmamış.", "The grand master is down. You opened his helm: the armor is empty. It never held anyone."],
+  ["Borazanlar çalıyor. Varro atın yularını tuttu: Tek bir an, dedi. Mızrağı o an indir.", "Trumpets sound. Varro held the horse's reins: One moment, he said. Lower the lance in that moment."],
+  ["Kraliçenin mendili senin için sallandı. Sonra kraliçe, atlar ve tribünler yavaşça beyaza döndü. Geriye tek bir kapı kaldı.", "The queen waved her kerchief for you. Then the queen, the horses and the stands slowly faded to white. Only a single door remained."],
+  ["Gözlerini açtın. Kablo yok, ekran yok. ARES'in kendi dojosu, bu sefer gerçek. Şirketin muhafızları plazma kılıçlarıyla karşında. Burada ölürsen uyanamazsın.", "You open your eyes. No cables, no screens. ARES station's own dojo, real this time. The company guards face you with plasma blades. Die here and you do not wake up."],
+  ["Muhafızlar yerde, yanık kokusu gerçek. Varro koridorun ucunda tek koluyla el sallıyor: Çekirdek aşağıda. Son bir kez bağlanman gerek.", "The guards are down and the smell of burning is real. Varro waves his one arm from the end of the corridor: The core is below. You have to plug in one last time."],
+  ["Makinenin çekirdeği. Mermer, bulutlar ve tahtlarda tanrılar: sistemi yönetenlerin avatarları. Severus son basamakta. Bütün çağların şampiyonları onun içinde.", "The core of the machine. Marble, clouds and gods on their thrones: the avatars of the people who run the system. Severus waits on the last step. The champions of every age live inside him."],
+  ["Severus dağıldı ve bu sefer geri toplanmadı. Tanrılar ayağa kalktı: YENİ ŞAMPİYON. Varro'nun sesi: Fişi çek. Kabloyu tuttun ve çektin. Milyarlarca ekran karardı.", "Severus came apart and this time did not come back together. The gods rose: NEW CHAMPION. Varro's voice: Pull the plug. You grabbed the cable and pulled. Billions of screens went dark."],
+  ["KARAYİPLER", "THE CARIBBEAN"],
+  ["BAMBU GECESİ", "BAMBOO NIGHT"],
+  ["NEO İSTANBUL", "NEO ISTANBUL"],
+  ["GERÇEK DÜNYA", "THE REAL WORLD"],
+  ["MAKİNENİN ÇEKİRDEĞİ", "THE MACHINE CORE"],
+  ["Severus'un yüzü bir an titredi, altında başka yüzler göründü. Bu sokak köpeği mi beni yenecek?", "Severus's face flickered and other faces showed underneath. This street dog is going to beat me?"],
+  ["Severus kılıcını yere sapladı. Seni kaydettim, dedi. Her hareketini biliyorum.", "Severus drove his sword into the ground. I recorded you, he said. I know every move you make."],
+  ["Severus düşerken görüntüsü dağıldı, bir saniye sonra yeniden toplandı. Sesi hiç değişmemişti: Güncelleniyorum.", "As Severus fell his image broke apart, then pulled itself together a second later. His voice had not changed at all: Updating."],
+  ["Şirketin tahsildarı sözleşmeyi önüne koydu. Her zafer borcundan düşecek. Kardeşin ancak borç bitince uyanacak.", "The company collector put the contract in front of you. Every win comes off the debt. Your sibling wakes only when it is paid."],
+  ["Borç ekranı sıfırı gösterdi. Kardeşin kapsülde gözlerini açtı ve adını söyledi.", "The debt screen showed zero. Your sibling opened their eyes in the pod and said your name."],
+  ["Ağabeyinin kapsülünün camına elini koydun. Severus'u bulana kadar geri dönmeyeceksin.", "You laid your hand on the glass of your brother's pod. You will not come back until you find Severus."],
+  ["Severus silindi. Ağabeyinin kapsülüne döndün. İlk kez makinenin uğultusu yoktu, sadece kendi nefesin vardı.", "Severus is deleted. You went back to your brother's pod. For the first time the machine was silent. There was only your own breathing."],
+  ["Kayıt formuna gerçek adını yazdın. Takma ad kullanmadın. Herkes bilsin istedin.", "You wrote your real name on the entry form. No alias. You wanted everyone to know."],
+  ["Ekranlar kararmadan önceki son görüntü senin yüzündü. Sokaklarda çocuklar hâlâ seni oynuyor.", "The last image before the screens went dark was your face. Children in the streets still play at being you."],
+  ["Şirket temsilcisi sözleşmeni göğsüne bastırdı. Yeterince izleyici getir, dedi.", "The company agent pressed your contract to your chest. Bring in enough viewers, he said."],
+  ["Sözleşmen bir veriydi. Fişi çekince o da silindi. İstasyonun camından ilk kez yıldızlara baktın.", "Your contract was only data. When you pulled the plug it was erased too. For the first time you looked out of the station window at the stars."],
+];
+PAIRS.push(...STORY_PAIRS);
+PAIRS.push(...HERO_PAIRS, ['RİVAYET', 'DISPUTED']);
+// ana menü (ARES arayüzü)
+PAIRS.push(['MÜZİK', 'MUSIC'], ['DİYARIN EZGİSİ, CAN AZALDIKÇA SERTLEŞİR', "THE REALM'S TUNE, FIERCER AS HEALTH DROPS"]);
+PAIRS.push(['AYARLAR', 'SETTINGS'], ['KARİYER', 'CAREER'], ['ARES SİMÜLASYONU', 'ARES SIMULATION'], ['YIL 3077', 'YEAR 3077'],
+  ['TARİHİN SAVAŞÇILARI YENİDEN UYANDI', "HISTORY'S WARRIORS HAVE AWOKEN"], ['SİMÜLASYON SENİ İZLİYOR', 'THE SIMULATION IS WATCHING'], ['HER DÜELLO BİR VERİ', 'EVERY DUEL IS DATA'],
+  ['SİSTEM ŞAMPİYONUNU BEKLİYOR', 'THE SYSTEM AWAITS ITS CHAMPION'], ['GERÇEK OLAN TEK ŞEY ACI', 'PAIN IS THE ONLY REAL THING'],
+  ['KENDİ SAVAŞÇINI YARAT VE ARES ŞAMPİYONUNA KADAR YÜKSEL', 'CREATE YOUR FIGHTER AND RISE TO FACE THE ARES CHAMPION'], ['RASTGELE İKİ SAVAŞÇI, TEK DÜELLO', 'TWO RANDOM WARRIORS, ONE DUEL'],
+  ['AYNI EKRANDA İKİ OYUNCU', 'TWO PLAYERS, ONE SCREEN'], ['HAMLELERİ VE ZİNCİRLERİ RAHATÇA DENE', 'PRACTICE MOVES AND CHAINS FREELY'], ['ZORLUK, DİL, TİTREŞİM VE BUSHIDO', 'DIFFICULTY, LANGUAGE, RUMBLE AND BUSHIDO'],
+  ['KLAVYE VE KOL TUŞLARI', 'KEYBOARD AND CONTROLLER BUTTONS'], ['KAYITLI SAVAŞÇIYA DEVAM ET', 'CONTINUE WITH YOUR SAVED FIGHTER'], ['CANLI YAYIN', 'LIVE FEED'], ['STABİL', 'STABLE'],
+  ['YÖN TUŞLARI / FARE / KOL', 'ARROWS / MOUSE / PAD'], ['ENTER SEÇ', 'ENTER SELECT'], ['F TAM EKRAN', 'F FULLSCREEN'], ['PS5 TETİK', 'PS5 TRIGGERS'], ['DESTEK YOK', 'UNSUPPORTED'], ['ENGELLİ', 'BLOCKED'],
+  ['RAKİBİN HASARI VE ZİNCİR PENCERESİ', 'RIVAL DAMAGE AND CHAIN WINDOW'], ['OYUN DİLİ', 'GAME LANGUAGE'], ['BUSHIDO: HER TEMİZ VURUŞ ÖLDÜRÜR', 'BUSHIDO: EVERY CLEAN HIT KILLS'],
+  ['VURUŞ, BLOK VE KO TİTREŞİMİ', 'RUMBLE ON HITS, BLOCKS AND KO'], ['DUALSENSE TETİK DİRENCİ (CHROME / EDGE)', 'DUALSENSE TRIGGER RESISTANCE (CHROME / EDGE)'], ['ANA MENÜYE DÖN', 'BACK TO MAIN MENU'],
+  ['PS5 KOLU ALGILANDI', 'PS5 CONTROLLER DETECTED'], ['YÖN TUŞLARI', 'ARROWS'], ['FARE', 'MOUSE'], ['G  DİL', 'G  LANGUAGE'], ['DİL', 'LANGUAGE'], ['AYARLARDAN BAĞLA', 'CONNECT IN SETTINGS'], ['KOL BAĞLI', 'PAD CONNECTED']);
+// müze galerisi menüsü ve savaş öncesi sayfalar
+PAIRS.push(['Tarih bir duvarda asılı. Sıra sende.', 'History hangs on a wall. Your turn.'], ['Kendi savaşçını yarat, ARES şampiyonuna kadar yüksel.', 'Create your fighter and rise to face the ARES champion.'],
+  ['Rastgele iki savaşçı, tek düello.', 'Two random warriors, one duel.'], ['Aynı ekranda iki oyuncu.', 'Two players, one screen.'], ['Hamleleri ve zincirleri rahatça dene.', 'Practice moves and chains freely.'],
+  ['Zorluk, dil, titreşim ve Bushido.', 'Difficulty, language, rumble and Bushido.'], ['Klavye ve kol tuşları.', 'Keyboard and controller buttons.'],
+  ['BALODAN SONRA DÜELLO', 'THE DUEL AFTER THE MASQUERADE'], ['SOPALARLA DÜELLO', 'FIGHT WITH CUDGELS'], ['GANRYU ADASI', 'VENGEANCE AT GANRYUJIMA'], ['AKHİLLEUS VE PENTHESİLEİA', 'ACHILLES AND PENTHESILEA'], ['ONEGİN VE LENSKİ', 'ONEGIN AND LENSKY'],
+  ['Exekias, MÖ 540-530', 'Exekias, 540-530 BC'], ['İlya Repin, 1899', 'Ilya Repin, 1899'], ['ARES SUSTU', 'ARES FELL SILENT'], ['RAKİP HASARI', 'RIVAL DAMAGE']);
+PAIRS.push(...BRUTAL_PAIRS);
+PAIRS.push(...DUELS_PAIRS, ...CONSCIENCE_PAIRS, ...EVENT_PAIRS, ['USTALIĞI', 'MASTERY']);
 const MAP = new Map();
 const key = s => s.toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim();
 for (const [tr, en] of PAIRS) MAP.set(key(tr), en);
 // sayılı ya da isimli parçalar için önek ve sonek kuralları
-const PREFIX = [['DİP ', 'BUTT '], ['SV ', 'LV '], ['BÖLÜM ', 'CHAPTER '], ['DÖVÜŞ ', 'FIGHT '], ['ZIRH %', 'ARMOR %'], ['HASAR X', 'DAMAGE x'], ['HIZ X', 'SPEED x'], ['KARİYER: ', 'CAREER: '], ['PASLI ', 'RUSTY '], ['DEMİR ', 'IRON '], ['ÇELİK ', 'STEEL '], ['USTA İŞİ ', 'MASTERWORK '], ['EFSANEVİ ', 'LEGENDARY '],['MÖ ', 'BC '], ['MS ', 'AD '], ['ZAMANLAMA %', 'TIMING '], ['RAKİP HASARI %', 'RIVAL DAMAGE '], ['KOMBO ', 'COMBO '], ['ÇEŞİTLİLİK ', 'VARIETY '],
+const PREFIX = [['SEVİYE ', 'LEVEL '], ['SİM ', 'SIM '], ['ARES-OS ', 'ARES-OS '], ['DİP ', 'BUTT '], ['SV ', 'LV '], ['BÖLÜM ', 'CHAPTER '], ['DÖVÜŞ ', 'FIGHT '], ['ZIRH %', 'ARMOR %'], ['HASAR X', 'DAMAGE x'], ['HIZ X', 'SPEED x'], ['KARİYER: ', 'CAREER: '], ['PASLI ', 'RUSTY '], ['DEMİR ', 'IRON '], ['ÇELİK ', 'STEEL '], ['USTA İŞİ ', 'MASTERWORK '], ['EFSANEVİ ', 'LEGENDARY '],['MÖ ', 'BC '], ['MS ', 'AD '], ['ZAMANLAMA %', 'TIMING '], ['RAKİP HASARI %', 'RIVAL DAMAGE '], ['KOMBO ', 'COMBO '], ['ÇEŞİTLİLİK ', 'VARIETY '],
   ['ALINAN HASAR ', 'DAMAGE TAKEN '], ['TUR ', 'ROUND '], ['FAZ ', 'PHASE '], ['TEKNİK AÇILDI', 'TECHNIQUE UNLOCKED'], ['MİTLER ÇAĞI', 'AGE OF MYTH'], ['TİTANLAR ÇAĞI', 'AGE OF TITANS'],
   ['DOĞUM ', 'BORN '], ['ÖLÜM ', 'DIED '], ['I: ', 'I: ']];
 const SUFFIX = [[' ALTIN', ' GOLD'], [' ÜN', ' FAME'], [' PUAN', ' POINTS'], [' KOMBO', ' COMBOS'], [' A', ' G'],[' YAŞINDA', ' YEARS OLD'], [' ALTIN MADALYA', ' GOLD MEDALS'], [' ZAFER', ' WINS'], [' ATTAN DÜŞTÜ', ' WAS UNHORSED'], [' FARKLI SAVAŞÇI, HER EL YENİ BEDEN', ' WARRIOR TYPES, A NEW BODY EVERY ROUND'], [' - AI', ' - AI']];
@@ -496,7 +605,7 @@ function piece(p) {
   const k = key(p); if (!k) return p;
   if (MAP.has(k)) return MAP.get(k);
   for (const [a, b] of PREFIX) if (k.startsWith(a)) { const rest = p.trim().slice(a.length); return b + L(rest); }
-  for (const [a, b] of SUFFIX) if (k.endsWith(a)) return L(p.trim().slice(0, p.trim().length - a.length)) + b;
+  for (const [a, b] of SUFFIX) if (k.endsWith(a) && (a !== ' A' || /\d A$/.test(k))) return L(p.trim().slice(0, p.trim().length - a.length)) + b;
   return p;
 }
 const cache = new Map();

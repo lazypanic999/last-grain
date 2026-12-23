@@ -4270,6 +4270,765 @@
      "heard": null
     }
    ]
+  },
+  {
+   "id": "v_hurt",
+   "event": "cough/person",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "v_hurt_1.mp3",
+     "sha256": "db12aa5982eea53118e3bb2a18268ef2c0d6d9c5225db333a5c5ade9ae227d4e",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_hurt_2.mp3",
+     "sha256": "bc6b3bf6df7209d1b71dd11eb5a21c413dd56ee63781cb725e5502d5218c9e27",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_hurt_3.mp3",
+     "sha256": "55f4e4eedcb4228fb97c86b12df5a66d9f053ab12424099f1c4d7db59564e435",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "v_heavy",
+   "event": "cough/person + blow/puff",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "v_heavy_1.mp3",
+     "sha256": "d1c7698643861d6a35f7446c5cec9009a8d3fefd8cfa6602c94f6db46882c4ba",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person + blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_heavy_2.mp3",
+     "sha256": "176cbb7c39bf0c1ec32dea11cd4788fd9ead230e8849cd7fcbdbb78ce4793d05",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person + blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_heavy_3.mp3",
+     "sha256": "a55b57311143a986bb939c7ce0820afef7fa7633810b2c56276dece116e26247",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person + blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "v_effort",
+   "event": "blow/puff",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "v_effort_1.mp3",
+     "sha256": "bed760d6bc51265272328a6d3fc6ffd119228242496cdd86a26999ea134b021d",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_effort_2.mp3",
+     "sha256": "96bb6090e74c620d5b624d66217150cc6fc25b391a988f0933e4fddb9ab8f389",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_effort_3.mp3",
+     "sha256": "133af70f1dc460ce5653fe1aaf6ead84b6099b52139b862285a79f6ed2b1efd6",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "blow/puff",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "v_gasp",
+   "event": "gasp/breath",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "v_gasp_1.mp3",
+     "sha256": "e2cd56cbd07e173e99d561c5bc186a8b1397fde43f7484f65608538d5d0ad8ab",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "gasp/breath",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_gasp_2.mp3",
+     "sha256": "56a2155daa416fa5bdd45a7b8601a43f2515904a1ad16c2610bc391eaad49528",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "gasp/breath",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_gasp_3.mp3",
+     "sha256": "65cad465b80520d7869db41d44ae1b092d57db40fc24456196677f2582161442",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "gasp/breath",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "v_die",
+   "event": "cough/person + sigh/person",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 2,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "v_die_1.mp3",
+     "sha256": "2f3ff9151ed283243aefe7f65e8b70d714e6b67543147ef57a398fb14495a4df",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person + sigh/person",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "v_die_2.mp3",
+     "sha256": "50cdc9b9e4c08cbc8e2e5d77a651f812ba268882b079a6f53ebc425a1a028b0a",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cough/person + sigh/person",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "cloth",
+   "event": "cloth/rustle",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "cloth_1.mp3",
+     "sha256": "4a38704592e6807543b59d5c86fc07fbc223fc964b0371a1342bb4fb07d96060",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cloth/rustle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "cloth_2.mp3",
+     "sha256": "9644d6ee959fa1e6f0b02d144165e754021fa41fd327cf27ed4bfa811990710d",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cloth/rustle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "cloth_3.mp3",
+     "sha256": "ca7dd3a61732a9150100e879a2062ea083b25fd91f04519204b568354efd2b31",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cloth/rustle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "mail",
+   "event": "chain/rattle",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 2,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "mail_1.mp3",
+     "sha256": "4f0224abb895699afaeeb4f28c436142af39eacfa9f086fb5f026270b8922efe",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "chain/rattle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "mail_2.mp3",
+     "sha256": "306d8b5adb124bb0287ceb40503f6d4907eab64717c264fed46b11e3addb9081",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "chain/rattle",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "tear",
+   "event": "cloth/tear",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 2,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "tear_1.mp3",
+     "sha256": "c1255d0d73503d3e00eadb8fdcc4c83dea47ef80bd651a58665ac83082506a90",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cloth/tear",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "tear_2.mp3",
+     "sha256": "8dfe8ecb5eb97f3ed9b3959485ebcc9428140efda68be08b661f998c3da9c932",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "cloth/tear",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "kick",
+   "event": "punch/body + leather/grab",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 3,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "kick_1.mp3",
+     "sha256": "91b3c3fb497586e6574fc5f3639c4b94986144624b9852c032e099a3c40fab2d",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "punch/body + leather/grab",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "kick_2.mp3",
+     "sha256": "d688c1ad10daa37c695a3fb54638e33046a34f1ac84ff8ae57dcd73b6be76f50",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "punch/body + leather/grab",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "kick_3.mp3",
+     "sha256": "bc668c2d189c1c1c27692599128680a4a6a79b39ad60a6b893887eb8a9baac5b",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "punch/body + leather/grab",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "sandthrow",
+   "event": "step/pebbles + swipe/cloth",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 2,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "sandthrow_1.mp3",
+     "sha256": "8abb6e1898721be3df423bf97e10bae8cecbcc76fbd8f9d53639a3de0ca9ce71",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "step/pebbles + swipe/cloth",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    },
+    {
+     "file": "sandthrow_2.mp3",
+     "sha256": "9bc116f82cc52ead635658a6fbed8bdef41c6f73f19870a13e7bb99574b62629",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "step/pebbles + swipe/cloth",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "event": "heart/beat",
+   "kind": "one-shot",
+   "category": "",
+   "brief": "",
+   "layers": [],
+   "variations": 1,
+   "loudness": "",
+   "format": "mp3",
+   "route": "undecided",
+   "status": "rendered",
+   "takes": [
+    {
+     "file": "heart.mp3",
+     "sha256": "06da39f9a30611002095028ccd8f6c70bb679943949b07e106a7e4a479d0dffb",
+     "source": {
+      "type": "generated",
+      "licence": "own",
+      "library": "earshot",
+      "author": "earshot",
+      "title": "heart/beat",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "date": "2026-12-22",
+      "ai_generated": false
+     },
+     "processing": [
+      {
+       "op": "tools/fighter_voices.py",
+       "value": null,
+       "date": "2026-12-22"
+      }
+     ],
+     "heard": null
+    }
+   ]
   }
  ]
 }

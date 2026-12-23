@@ -1,15 +1,16 @@
 // Kariyer modu: kendi savaşçını yarat, sokak kavgalarından efsaneye yüksel.
 // Veriler ve kurallar burada; ekranlar main.js içinde (drawCreator, drawCamp...).
 
+import { CONSCIENCE_NICKS } from './conscience.js';
 export const ORIGINS = [
-  { id: 'rome', name: 'ROMA', town: 'Subura', helm: 'murmillo', bonus: { str: 1 }, skins: ['#e8b48a', '#d49a70', '#b87a52'], names: ['MARCUS', 'LUCIUS', 'TITUS', 'GAIUS'], blurb: 'Subura\'nın dar sokaklarında büyüdün. Arenanın sesi evinin duvarlarından duyulurdu.' },
-  { id: 'hellas', name: 'YUNAN', town: 'Pire limanı', helm: 'hellas', bonus: { agi: 1 }, skins: ['#e0b088', '#c89068', '#a87050'], names: ['NİKİAS', 'DEMOS', 'THEON', 'LYKOS'], blurb: 'Pire limanında balıkçı ağları ördün. Gymnasiondan gelen bağırışları dinleyerek büyüdün.' },
-  { id: 'egypt', name: 'MISIR', town: 'Teb pazarı', helm: 'egypt', bonus: { end: 1 }, skins: ['#a0603a', '#8a5030', '#6a3a22'], names: ['NAKHT', 'PASER', 'HORİ', 'AMENİ'], blurb: 'Teb pazarında su taşıdın. Tapınak muhafızlarının talimini gizlice izlerdin.' },
-  { id: 'north', name: 'KUZEY', town: 'Hedeby', helm: 'viking', bonus: { str: 1 }, skins: ['#f0d0b8', '#e8c0a0', '#d8a888'], names: ['ULFR', 'EİRİK', 'HİLDA', 'ARNE'], blurb: 'Hedeby\'nin buzlu iskelesinde balık temizledin. Ellerin soğuğa, yüzün rüzgâra alıştı.' },
-  { id: 'japan', name: 'JAPONYA', town: 'Sakai', helm: 'kabuto', bonus: { tech: 1 }, skins: ['#f0d0b0', '#e8c0a0', '#d8b090'], names: ['KENJİ', 'RYU', 'TOMOE', 'SABURO'], blurb: 'Sakai\'de bir demircinin çırağıydın. Kılıç dövmeyi öğrendin, kullanmayı değil.' },
-  { id: 'steppe', name: 'BOZKIR', town: 'Kerulen kıyısı', helm: 'steppe', bonus: { agi: 1 }, skins: ['#d8a878', '#c89868', '#e0b088'], names: ['ALTAN', 'BATU', 'ESEN', 'BORU'], blurb: 'Kerulen kıyısında at sürüleri güttün. Bir yay ve bir bıçaktan başka mülkün olmadı.' },
-  { id: 'ottoman', name: 'OSMANLI', town: 'Edirne çarşısı', helm: 'ottoman', bonus: { end: 1 }, skins: ['#e0b088', '#c8946a', '#a87050'], names: ['DOĞAN', 'YUSUF', 'HALİL', 'KASIM'], blurb: 'Edirne çarşısında hamallık yaptın. Pehlivan güreşlerinde kimse sırtını yere getiremedi.' },
-  { id: 'teuton', name: 'GERMEN', town: 'Lübeck', helm: 'bascinet', bonus: { tech: 1 }, skins: ['#f0c8a8', '#e0b090', '#d0a080'], names: ['KONRAD', 'OTTO', 'ULRİCH', 'JAN'], blurb: 'Lübeck\'te bir zırhçının yanında çekiç salladın. Çeliği tanırsın, nereden kırılacağını bilirsin.' },
+  { id: 'rome', name: 'ROMA', town: 'Subura', helm: 'murmillo', bonus: { str: 1 }, skins: ['#e8b48a', '#d49a70', '#b87a52'], names: ['MARCUS', 'LUCIUS', 'TITUS', 'GAIUS'], blurb: 'Makine seni ilk kez Subura\'nın dar sokaklarında uyandırdı. Arenanın sesi duvarların içinden geliyordu.' },
+  { id: 'hellas', name: 'YUNAN', town: 'Pire limanı', helm: 'hellas', bonus: { agi: 1 }, skins: ['#e0b088', '#c89068', '#a87050'], names: ['NİKİAS', 'DEMOS', 'THEON', 'LYKOS'], blurb: 'İlk uyanışın Pire limanındaydı, elinde balıkçı ağları. Gymnasiondan bağırışlar geliyordu.' },
+  { id: 'egypt', name: 'MISIR', town: 'Teb pazarı', helm: 'egypt', bonus: { end: 1 }, skins: ['#a0603a', '#8a5030', '#6a3a22'], names: ['NAKHT', 'PASER', 'HORİ', 'AMENİ'], blurb: 'Makine sana Teb pazarında bir sakanın bedenini verdi. Tapınak muhafızlarının talimini gizlice izledin.' },
+  { id: 'north', name: 'KUZEY', town: 'Hedeby', helm: 'viking', bonus: { str: 1 }, skins: ['#f0d0b8', '#e8c0a0', '#d8a888'], names: ['ULFR', 'EİRİK', 'HİLDA', 'ARNE'], blurb: 'Hedeby\'nin buzlu iskelesinde uyandın. Soğuk sahteydi ama ellerin yine de dondu.' },
+  { id: 'japan', name: 'JAPONYA', town: 'Sakai', helm: 'kabuto', bonus: { tech: 1 }, skins: ['#f0d0b0', '#e8c0a0', '#d8b090'], names: ['KENJİ', 'RYU', 'TOMOE', 'SABURO'], blurb: 'Sakai\'de bir demircinin çırağı olarak uyandın. Kılıç dövmeyi biliyorsun, kullanmayı değil.' },
+  { id: 'steppe', name: 'BOZKIR', town: 'Kerulen kıyısı', helm: 'steppe', bonus: { agi: 1 }, skins: ['#d8a878', '#c89868', '#e0b088'], names: ['ALTAN', 'BATU', 'ESEN', 'BORU'], blurb: 'Kerulen kıyısında at sürülerinin arasında uyandın. Sana bir yay ve bir bıçaktan başka bir şey verilmedi.' },
+  { id: 'ottoman', name: 'OSMANLI', town: 'Edirne çarşısı', helm: 'ottoman', bonus: { end: 1 }, skins: ['#e0b088', '#c8946a', '#a87050'], names: ['DOĞAN', 'YUSUF', 'HALİL', 'KASIM'], blurb: 'Makine seni Edirne çarşısında bir hamal yaptı. Pehlivan güreşlerinde kimse sırtını yere getiremedi.' },
+  { id: 'teuton', name: 'GERMEN', town: 'Lübeck', helm: 'bascinet', bonus: { tech: 1 }, skins: ['#f0c8a8', '#e0b090', '#d0a080'], names: ['KONRAD', 'OTTO', 'ULRİCH', 'JAN'], blurb: 'Lübeck\'te bir zırhçının yanında uyandın. Çeliği tanırsın, nereden kırılacağını bilirsin.' },
 ];
 export const FIGHT_STYLES = [
   { id: 'sword', name: 'KILIÇ VE KALKAN', base: 'murmillo', weapon: 'gladius', shield: 'parma', desc: 'Dengeli. Kalkan arkasından kısa ve hızlı vuruşlar.' },
@@ -22,10 +23,10 @@ export const FIGHT_STYLES = [
   { id: 'mace', name: 'GÜRZ VE KALKAN', base: 'viking', weapon: 'mace', shield: 'round', desc: 'Kalkan ve miğfer ezer. Yavaş ama sarsıcı.' },
 ];
 export const MOTIVES = [
-  { id: 'debt', name: 'BORÇ', text: 'Baban bir tefeciye borçlu öldü. Borç şimdi senin, faizi her ay büyüyor. Kardeşin onun yanında rehin çalışıyor.' },
-  { id: 'revenge', name: 'İNTİKAM', text: 'Ağabeyin bir arenada öldü. Onu öldüren adam kalabalığın önünde ona hile yaptı ve adı şimdi her yerde: SEVERUS.' },
-  { id: 'glory', name: 'ŞAN', text: 'Bir gün bütün dünya adını bilecek. Şarkılarda, duvar yazılarında, çocukların oyunlarında.' },
-  { id: 'freedom', name: 'ÖZGÜRLÜK', text: 'Bir köle olarak doğdun. Efendin sana söz verdi: yeterince altın kazandırırsan azat kâğıdın senin.' },
+  { id: 'debt', name: 'BORÇ', text: 'Baban istasyona borçlu öldü. Borç şimdi senin ve faizi her gün büyüyor. Kardeşin borç karşılığı bir kapsülde uyutuluyor.' },
+  { id: 'revenge', name: 'İNTİKAM', text: 'Ağabeyin makineye bağlandı ve bir daha uyanmadı. Onu simülasyonda yenen savaşçının adı şimdi her ekranda: SEVERUS.' },
+  { id: 'glory', name: 'ŞAN', text: 'Milyarlarca ekran var. Bir gün hepsinde senin yüzün olacak ve çocuklar senin hareketlerini taklit edecek.' },
+  { id: 'freedom', name: 'ÖZGÜRLÜK', text: 'İstasyonda borç kölesi olarak doğdun. Şirket sözleşmeni elinde tutuyor: yeterince izleyici getirirsen serbestsin.' },
 ];
 export const APPEAR = {
   hair: ['KISA', 'UZUN', 'KEL', 'TOPUZ', 'ÖRGÜ', 'İBİK'],
@@ -91,6 +92,18 @@ export function perksOf(c) {
   return out;
 }
 
+// ---------------- rakip ustalığı ----------------
+// İlerleyen bölümlerde rakipler oyuncunun yeteneklerinden taşır: aynı rakip hep aynı ustalıkla gelir. Efendiler bir fazla ve SON NEFES alır.
+const MASTERY = ['DEMİR DERİ', 'KASAP', 'KALKAN KIRAN', 'RÜZGÂR', 'YIKILMAZ', 'USTA ZİNCİR', 'DEV', 'EFSANE'];
+export function rivalMastery(ch, title, boss, shielded = true) {
+  const n = (ch >= 4) + (ch >= 8) + (ch >= 12) + (boss && ch >= 4 ? 1 : 0), out = boss && ch >= 5 ? ['SON NEFES'] : []; let h = 7; for (const x of title) h = h * 31 + x.charCodeAt(0) >>> 0;
+  const pool = MASTERY.filter(p => (p !== 'KALKAN KIRAN' || shielded) && (ch >= 8 || p !== 'DEV' && p !== 'EFSANE'));
+  while (out.length < n && pool.length) out.push(pool.splice(h % pool.length, 1)[0]), h = h * 31 + 11 >>> 0;
+  return out;
+}
+// Kolay ve Normal, geç bölümlerde donanımın gerisinde kalmasın: kazanç bölümle büyür, Zor'a eklenmez.
+export const lateEdge = (ch, dif) => { const k = Math.max(0, ch - 3) / 12 * ({ easy: 1, normal: .5 }[dif] || 0); return { dmg: 1 + .5 * k, armor: .12 * k }; };
+
 // ---------------- lakaplar ----------------
 export const NICKNAMES = [
   { name: 'ÇAYLAK', test: c => true },
@@ -104,6 +117,7 @@ export const NICKNAMES = [
   { name: 'KALABALIĞIN GÖZDESİ', test: c => c.fame >= 400 },
   { name: 'DİYARLARIN KILICI', test: c => c.chapter >= 6 },
   { name: 'EFSANE', test: c => c.done },
+  ...CONSCIENCE_NICKS,
 ];
 export const earnedNicknames = c => NICKNAMES.filter(n => n.test(c)).map(n => n.name);
 export const SCARS = ['YANAK', 'KAŞ', 'GÖZ', 'BURUN', 'ÇENE'];
@@ -111,40 +125,46 @@ export const SCARS = ['YANAK', 'KAŞ', 'GÖZ', 'BURUN', 'ÇENE'];
 // ---------------- hikâye ----------------
 export const MENTOR = 'USTA VARRO';
 export const RIVAL = 'SEVERUS';
-// sıradaki diyarlar: sokak, köken diyarı, sonra güce göre diğerleri, en son Olimpos oyunları
+// Son Arena: her diyar ARES istasyonundaki makinenin bir simülasyonu. Sokak, köken diyarı, güce göre diğerleri,
+// sonra gerçek dünya (plazma dojosu) ve en son makinenin çekirdeği (Olimpos).
 export function careerPath(origin, order) {
-  const rest = order.filter(id => !['alley', 'olympus', origin].includes(id) && CH_TEXT.chapters[id]);
-  return ['alley', origin, ...rest, 'olympus'];
+  const rest = order.filter(id => !['alley', 'olympus', 'plasma', origin].includes(id) && CH_TEXT.chapters[id]);
+  return ['alley', origin, ...rest, 'plasma', 'olympus'];
 }
 export const CH_TEXT = {
   prologue: [
-    { title: 'SON TANE', sub: 'USTA VARRO', text: 'Yaşlı Varro tek koluyla kum saatini çevirdi. Her dövüş bunun kadar sürer, dedi. Son tane düşene kadar ayakta kalırsan kazanırsın.' },
-    { title: 'SON TANE', sub: 'USTA VARRO', text: 'Bir zamanlar dünyanın bütün arenalarında dövüştü. Kolunu Olimpos oyunlarında bıraktı. Şimdi kendine bir öğrenci arıyor.' },
+    { title: 'ARES İSTASYONU', sub: 'YIL 3077', text: 'Dünyanın üstünde dönen istasyonun adı ARES. İçinde bir makine var: tarihteki bütün büyük savaşçıları kayıtlardan yeniden kuruyor. Milyarlarca insan her gece onları dövüşürken izliyor.' },
+    { title: 'ARES İSTASYONU', sub: 'USTA VARRO', text: 'Varro makineye bağlanıp aklı yerinde dönen tek şampiyon. Kolunu orada bıraktı. Kabloları enseine takarken fısıldadı: İçerideki acı gerçek. Ama içerideki her şey gerçek değil.' },
+    { title: 'ARES İSTASYONU', sub: 'SİSTEM', text: 'BAĞLANTI KURULDU. Hoş geldin aday. Kazanırsan ödülün senin. Kaybedersen bir sonraki dövüşe kadar uyanmazsın.' },
   ],
   chapters: {
-    alley: { era: 'SOKAK KAVGALARI', intro: 'Varro seni bir meyhanenin arkasına götürdü. Önce sokakta kazan, dedi. Arenalar sokakta ayakta kalanları alır.', outro: 'Çete başı yerde. Varro ilk kez gülümsedi. Artık seni arenaya sokabilirim, dedi.' },
-    rome: { era: 'KOLEZYUM', intro: 'Kolezyumun kapısında bir lanista seni ölçüp biçti. Varro\'nun öğrencisi mi, dedi. Bakalım ne kadar dayanacak.', outro: 'Kalabalık adını haykırıyor. Tribünlerde siyah zırhlı biri seni izliyordu: Severus.' },
-    hellas: { era: 'ATTİKA', intro: 'Hoplitlerin kalkan duvarı karşında. Varro kulağına fısıldadı: Mızrağın ucunu geç. Ötesi senin.', outro: 'Kıyı senin. Bir haberci Severus\'un Mısır\'da yenilmeden dövüştüğünü söylüyor.' },
-    egypt: { era: 'NİL TAPINAĞI', intro: 'Tapınağın avlusu kızgın kum. Firavunun muhafızları yabancılara güvenmez.', outro: 'Firavun sana altın bir bilezik verdi. Varro bileziği tartıp sustu. Severus da bir tane almış.' },
-    north: { era: 'FİYORT', intro: 'Kar diz boyu. Jarlın adamları seni bir yabancı gibi değil, bir av gibi izliyor.', outro: 'Skaldlar adını söylemeye başladı. Varro ateşin başında eski bir yarasını ovuyor.' },
-    boxing: { era: 'NEON RİNG', intro: 'Neon ışıklar, kameralar, ipler. Burada silah yok. Varro eldivenlerini bağladı ve güldü: Yumrukların hâlâ seni dinliyor mu?', outro: 'Kemer senin. Kameraların ardında Severus\'un adamları seni not alıyor.' },
-    japan: { era: 'KYOTO', intro: 'Avluda kimse bağırmaz. Varro bile susuyor. Burada tek bir kesik yeter.', outro: 'Daimyo sana bir kılıç hediye etti. Varro kınına baktı: Bu kılıç bir gün Severus\'u görecek.' },
-    steppe: { era: 'BOZKIR', intro: 'Uçsuz bucaksız çimen. Noyanın keşikleri ok menzilinden seni izliyor.', outro: 'Noyan seni çadırında ağırladı. Severus\'un geçen yıl burada bir keşiği sakatladığını anlattı.' },
-    ottoman: { era: 'EDİRNE', intro: 'Mehterin davulu göğsünde atıyor. Varro: Ritme uy, dedi. Davulla inen vuruş ağır gelir.', outro: 'Ağanın börkü yerde. Meydan senin adını konuşuyor. Olimpos oyunlarının davetiyesi yolda.' },
-    teuton: { era: 'MARİENBURG', intro: 'Yağmur zırhlardan akıyor. Çelik düz kesiği umursamaz, dedi Varro. Aralığı bul.', outro: 'Büyük usta yerde. Bir şövalye sana mühürlü bir mektup uzattı: Olimpos oyunlarına çağrılıyorsun.' },
-    tilt: { era: 'TURNUVA', intro: 'Borazanlar çalıyor. Varro atın yularını tuttu: Tek bir an, dedi. Mızrağı o an indir.', outro: 'Kraliçenin mendili senin için sallandı. Gökyüzüne bakıyorsun. Sıradaki yer Olimpos.' },
-    olympus: { era: 'OLİMPOS OYUNLARI', intro: 'Bulutların üstünde mermer bir arena. Tanrılar tahtlarında. Severus seni son basamakta bekliyor.', outro: 'Severus yerde. Varro kum saatini sana uzattı: Artık senin. Son tane düşene kadar.' },
+    alley: { era: 'SOKAK KAVGALARI', intro: 'İlk simülasyon: bir meyhanenin arkası, yağmur ve çamur. Varro\'nun sesi kulağında: Makine seni önce sokakta dener. Sokakta ayakta kalanı arenaya alır.', outro: 'Çete başı yerde. Bir an her şey dondu, yağmur damlaları havada asılı kaldı. SİSTEM: ADAY ONAYLANDI. Varro\'nun sesinde ilk kez bir gülümseme vardı.' },
+    rome: { era: 'KOLEZYUM', intro: 'Kolezyum. Tribündeki her yüz bir izleyicinin avatarı. Bir lanista seni süzdü: Varro\'nun öğrencisi mi? Bakalım kaç dövüş dayanacak.', outro: 'Kalabalık adını haykırıyor. Tribünlerin en üstünde siyah zırhlı biri kıpırdamadan seni izliyor. Yüzü bir an karıncalandı: Severus.' },
+    hellas: { era: 'ATTİKA', intro: 'Attika kıyısı. Hoplitlerin kalkan duvarı karşında. Varro: Bunlar gerçekten yaşamış adamların kayıtları. Her biri bir zamanlar senin kadar korktu.', outro: 'Kıyı senin. Ufuk bir an kare kare kırıldı, sonra düzeldi. Varro: Gördün mü? Makine yoruluyor.' },
+    egypt: { era: 'NİL TAPINAĞI', intro: 'Nil tapınağı. Kum kızgın ama ayağının altındaki her kum tanesi aynı deseni tekrarlıyor.', outro: 'Firavun sana altın bir bilezik verdi. İçine bir seri numarası kazınmış. Varro sustu: Severus\'unkinde de aynısı vardı.' },
+    pirate: { era: 'KARAYİPLER', intro: 'Karayipler. Güverte dalgayla yatıyor. Varro: Makine dövüşleri en çok izlenenlerden seçer. Kan ne kadar çoksa izleyici o kadar çok.', outro: 'Kaptanın kılıcı denize düştü ve suya değmeden kayboldu. İzleyici sayısı ilk kez bir milyarı geçti.' },
+    north: { era: 'FİYORT', intro: 'Fiyort. Kar diz boyu. Jarlın adamları seni bir av gibi izliyor. Soğuk gerçek değil, dedi Varro. Ama titremen gerçek.', outro: 'Skaldlar adını söylemeye başladı. Varro\'nun sesi bir an kesildi. Geri geldiğinde nefes nefeseydi: Biri bağlantımı koparmaya çalışıyor.' },
+    boxing: { era: 'NEON RİNG', intro: 'Neon ışıklar, kameralar, ipler. Burada silah yok. Varro: Bu bölümü şirket kendisi yazdı. Seyirci gerçek, yumruklar gerçek, kemer sahte.', outro: 'Kemer senin. Kameraların arkasında takım elbiseli adamlar not alıyor. Hiçbirinin yüzü yok.' },
+    japan: { era: 'KYOTO', intro: 'Kyoto avlusu. Kimse bağırmaz, Varro bile susuyor. Burada tek bir kesik yeter.', outro: 'Daimyo sana bir kılıç hediye etti. Kınında senin adın yazılı. Sen daha gelmeden yazılmış.' },
+    steppe: { era: 'BOZKIR', intro: 'Uçsuz bucaksız çimen. Ne kadar at sürersen sür, ufuk hep aynı uzaklıkta.', outro: 'Noyan seni çadırında ağırladı. Severus\'un geçen sezon burada bir keşiği sildiğini anlattı. Öldürmedi, sildi.' },
+    ninja: { era: 'BAMBU GECESİ', intro: 'Bambu gecesi. Ay ışığı titriyor. Varro: Buradaki gölgeleri makine çizmedi. Görmediği tek yer belki de burası.', outro: 'Shinobi son nefesinde avucuna bir şey bıraktı: istasyonun haritası. Çekirdeğe giden yol işaretlenmiş.' },
+    ottoman: { era: 'EDİRNE', intro: 'Edirne meydanı. Mehterin davulu göğsünde atıyor. Varro: Ritme uy. Davulla inen vuruş ağır gelir.', outro: 'Ağanın börkü yerde. Meydan senin adını konuşuyor. SİSTEM: ŞAMPİYONLUK ELEMESİNE ÇAĞRILDIN.' },
+    cyber: { era: 'NEO İSTANBUL', intro: 'Neo İstanbul, 2077. Yağmur, neon, kıvılcım saçan kollar. Gerçek dünyaya en yakın simülasyon. Reklam panolarında senin yüzün var.', outro: 'Ağ koşucusu ölürken fısıldadı: Bir sonraki kapı simülasyon değil. Kabloların ucundaki dünya.' },
+    teuton: { era: 'MARİENBURG', intro: 'Marienburg. Yağmur zırhlardan akıyor. Çelik düz kesiği umursamaz, dedi Varro. Aralığı bul.', outro: 'Büyük usta yerde. Miğferini açtın: zırhın içi boş. Hiç dolu olmamış.' },
+    tilt: { era: 'TURNUVA', intro: 'Borazanlar çalıyor. Varro atın yularını tuttu: Tek bir an, dedi. Mızrağı o an indir.', outro: 'Kraliçenin mendili senin için sallandı. Sonra kraliçe, atlar ve tribünler yavaşça beyaza döndü. Geriye tek bir kapı kaldı.' },
+    plasma: { era: 'GERÇEK DÜNYA', intro: 'Gözlerini açtın. Kablo yok, ekran yok. ARES\'in kendi dojosu, bu sefer gerçek. Şirketin muhafızları plazma kılıçlarıyla karşında. Burada ölürsen uyanamazsın.', outro: 'Muhafızlar yerde, yanık kokusu gerçek. Varro koridorun ucunda tek koluyla el sallıyor: Çekirdek aşağıda. Son bir kez bağlanman gerek.' },
+    olympus: { era: 'MAKİNENİN ÇEKİRDEĞİ', intro: 'Makinenin çekirdeği. Mermer, bulutlar ve tahtlarda tanrılar: sistemi yönetenlerin avatarları. Severus son basamakta. Bütün çağların şampiyonları onun içinde.', outro: 'Severus dağıldı ve bu sefer geri toplanmadı. Tanrılar ayağa kalktı: YENİ ŞAMPİYON. Varro\'nun sesi: Fişi çek. Kabloyu tuttun ve çektin. Milyarlarca ekran karardı.' },
   },
   rivalLines: [
-    'Severus kalabalığa döndü: Bu sokak köpeği mi beni yenecek?',
-    'Severus kılıcını yere sapladı. Geçen sefer şanslıydın, dedi.',
-    'Severus miğferini çıkardı. Yüzünde senin bıraktığın yara izi var.',
+    'Severus\'un yüzü bir an titredi, altında başka yüzler göründü. Bu sokak köpeği mi beni yenecek?',
+    'Severus kılıcını yere sapladı. Seni kaydettim, dedi. Her hareketini biliyorum.',
+    'Severus düşerken görüntüsü dağıldı, bir saniye sonra yeniden toplandı. Sesi hiç değişmemişti: Güncelleniyorum.',
   ],
   motive: {
-    debt: { start: 'Tefecinin adamları kapını çaldı. Ödemeye kadar kardeşin onlarda kalacak.', end: 'Son altını tefecinin masasına bıraktın. Kardeşin kapıda bekliyordu.' },
-    revenge: { start: 'Ağabeyinin kılıcını kınından çıkardın. Severus\'u bulana kadar geri koymayacaksın.', end: 'Severus yerde. Ağabeyinin kılıcını kınına koydun. Kalabalık susunca ilk kez rüzgârı duydun.' },
-    glory: { start: 'Bir duvara adını kazıdın. Bir gün bu duvarlar senin heykelinle dolacak.', end: 'Heykeltıraşlar seni yontmak için sıraya girdi. Çocuklar sokakta senin adınla oynuyor.' },
-    freedom: { start: 'Efendin azat kâğıdını göğsüne bastırdı. Yeterince altın getir, dedi.', end: 'Azat kâğıdını yaktın. Artık ne efendin var ne de zincirin. Sadece arenaların var.' },
+    debt: { start: 'Şirketin tahsildarı sözleşmeyi önüne koydu. Her zafer borcundan düşecek. Kardeşin ancak borç bitince uyanacak.', end: 'Borç ekranı sıfırı gösterdi. Kardeşin kapsülde gözlerini açtı ve adını söyledi.' },
+    revenge: { start: 'Ağabeyinin kapsülünün camına elini koydun. Severus\'u bulana kadar geri dönmeyeceksin.', end: 'Severus silindi. Ağabeyinin kapsülüne döndün. İlk kez makinenin uğultusu yoktu, sadece kendi nefesin vardı.' },
+    glory: { start: 'Kayıt formuna gerçek adını yazdın. Takma ad kullanmadın. Herkes bilsin istedin.', end: 'Ekranlar kararmadan önceki son görüntü senin yüzündü. Sokaklarda çocuklar hâlâ seni oynuyor.' },
+    freedom: { start: 'Şirket temsilcisi sözleşmeni göğsüne bastırdı. Yeterince izleyici getir, dedi.', end: 'Sözleşmen bir veriydi. Fişi çekince o da silindi. İstasyonun camından ilk kez yıldızlara baktın.' },
   },
 };
 

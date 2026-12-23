@@ -85,3 +85,17 @@ None recorded.
 - hooves.mp3 — earshot horse/trot · sfxwright
 
 - bugle.mp3 — earshot snare/fat · sfxwright
+
+- v_hurt (3) — earshot cough/person · tools/fighter_voices.py
+- v_heavy (3) — earshot cough/person + blow/puff · tools/fighter_voices.py
+- v_effort (3) — earshot blow/puff · tools/fighter_voices.py
+- v_gasp (3) — earshot gasp/breath · tools/fighter_voices.py
+- v_die (2) — earshot cough/person + sigh/person · tools/fighter_voices.py
+- cloth (3) — earshot cloth/rustle · tools/fighter_voices.py
+- mail (2) — earshot chain/rattle · tools/fighter_voices.py
+- tear (2) — earshot cloth/tear · tools/fighter_voices.py
+- kick (3) — earshot punch/body + leather/grab · tools/fighter_voices.py
+- sandthrow (2) — earshot step/pebbles + swipe/cloth · tools/fighter_voices.py
+- heart (1) — earshot heart/beat · tools/fighter_voices.py
+
+- score/*.mp3 : MuseScore_General SoundFont (S. Christian Collins, Frank Wen and contributors, MIT; parts CC0/PD), rendered with FluidSynth by vendor/score/engine.py; percussion partly from the earshot files above. Melodies: Seikilos epitaph (hellas), Dies irae (teuton) and Drunken Sailor (pirate) are public domain, the rest is original.

@@ -1,49 +1,6 @@
 export function hellas({Q,MS,FX,PAL,SFX,player,enemy,game,limb,seg,dot,polyOut,sparks,dust}) {
   const scene={
-    colors:['#396a9c','#ffe6b3','#eac681','#985e3c'],sun:[383,84,34,'#fff6c3'],
-    grade:['#fff8ed','#fff9de','#ffebc7'],loops:{wind:.18,crowd:.16},lights:[['brazier',96,207],['brazier',624,207]],
-    rows:2,crowd:['#b7634c','#a29182','#756357','#ffdea1'],gap:x=>x%220>118,
-    sky({repeat,box,rnd}){ repeat(68,x=>box(x,rnd(36,89),49,2,'#ffedbc'),24); },
-    far({box,shape,repeat,line,rnd,w}) {
-      shape([[0,140],[71,88],[115,110],[192,74],[344,145],[450,90],[w,124],[w,175],[0,170]],'#798495');
-      for(let x=0;x<w;x+=2){const y=98+Math.sin(x*.017)*10+Math.sin(x*.05)*4;box(x,y,2,40,'#8e98aa');}
-      shape([[0,140],[71,88],[115,110],[192,74],[344,145],[450,90],[w,124],[w,175],[0,170]],'#798495');
-      shape([[71,88],[115,110],[140,145],[90,145]],'#646e82');shape([[192,74],[344,145],[260,145]],'#646e82');shape([[450,90],[w,124],[w,145],[480,145]],'#646e82');
-      for(const [x,y] of [[176,80],[456,94]])for(let k=0;k<6;k++)box(x+k*3,y+k*2,4,1,'#c8cede');
-      box(0,137,w,79,'#4e8696');
-      for(let y=137;y<200;y+=3)box(0,y,w,1,y%2?'#5a94a0':'#47808e');
-      for(let i=0;i<420;i++)box(rnd(0,w),rnd(137,190),rnd(1,14),1,'#92b9b4');
-      for(let i=0;i<120;i++)box(rnd(300,460),rnd(138,170),rnd(2,8),1,'#fff2c8');
-      for(const x of [120,520,640]){const y=150+(x%5)*3;shape([[x-10,y],[x+12,y],[x+8,y+3],[x-7,y+3]],'#5a3424');line(x,y,x,y-16,1,'#3a2418');shape([[x-6,y-15],[x+7,y-15],[x+7,y-3],[x-6,y-3]],'#f4e8d0');box(x-6,y-10,13,2,'#b0302a');}
-      repeat(244,x=>{line(x,128,x,157,1,'#735146');shape([[x,130],[x,151],[x+20,151]],'#fff2cf');box(x-6,154,29,4,'#773e35');},64);
-    },
-    stand({post,shape,box,line,repeat,point}) {
-      repeat(315,x=>{
-        box(x,182,177,10,'#b78361');
-        box(x,111,177,72,'#8a6a5a');
-        for(let i=0;i<8;i++){post(x+4+i*23,111,11,72,'#eec78b');for(let y=116;y<180;y+=4)box(x+7+i*23,y,1,2,'#c89a68');}
-        for(let i=0;i<7;i++)box(x+18+i*23,112,9,70,'#4a3632');
-        box(x-3,102,184,11,'#edcc96');
-        shape([[x-10,102],[x+88,65],[x+189,102]],'#c68354');
-        shape([[x+4,98],[x+88,70],[x+172,98]],'#8b4741');
-        point(x+88,87,14,'#e9b754');
-        for(let i=0;i<10;i++)box(x+3+i*18,103,5,8,'#a06647');
-        line(x-8,101,x+88,65,3,'#ffe0a2');line(x+88,65,x+188,101,3,'#ffe0a2');
-      },-78);
-    },
-    arena({box,repeat}){repeat(53,x=>{box(x,190,52,17,'#bb845b');box(x,190,52,3,'#ffe1a3');box(x,207,52,3,'#8b533b');});},
-    detail({line,point,rnd,repeat}) {
-      repeat(317,x=>{
-        line(x,207,x-7,155,9,'#533833');
-        for(let i=0;i<11;i++){
-          const a=x+rnd(-34,33),y=rnd(113,155);
-          line(x-7,177,a,y,4,'#694539');point(a,y,32,'#465239');
-          for(let j=0;j<24;j++)point(a+rnd(-14,14),y+rnd(-17,4),rnd(2,7),j%3?'#748343':'#babe64');
-        }
-      },146);
-    },
-    awn({repeat,shape}){repeat(105,x=>shape([[x,0],[x+36,0],[x+16,22]],'#892f28'));},
-    fore({line,repeat,rnd}){repeat(4,x=>line(x,270,x+3,rnd(259,270),2,'#51412d'));},
+    grade:['#fff8ed','#fff9de','#ffebc7'],loops:{wind:.18,crowd:.16},
   };
   const dory={mid:24,tip:43,reach:61,shaft:true,draw(g,A,C){
     limb(g,A(-10),A(37),2,'#925632');seg(g,A(-8,1),A(36,1),1,'#ffc578');

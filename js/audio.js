@@ -1,10 +1,12 @@
 // Ses: earshot ile üretilip sfxwright ile kırpılıp seviyelenen dosyalar (sfx/), WebAudio ile çalınır.
 // Dosya yüklenemezse küçük bir sentez yedeği devreye girer.
+import { TRACKS, makeScore, heatOf, musicVolume, saveVolume } from './score.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 
 const FILES = {
   bugle: ['bugle'],
+  e_swing: ['e_swing_1', 'e_swing_2', 'e_swing_3'], e_heavy: ['e_heavy_1', 'e_heavy_2'], e_clash: ['e_clash_1', 'e_clash_2', 'e_clash_3'], e_burn: ['e_burn_1', 'e_burn_2'], e_on: ['e_on'],
   ui_move: ['ui_move_1', 'ui_move_2', 'ui_move_3'], ui_ok: ['ui_ok'], ui_draw: ['ui_draw'], ui_back: ['ui_back'], ui_start: ['ui_start'],
   thump: ['thump_1', 'thump_2', 'thump_3'], ring: ['ring_1', 'ring_2', 'ring_3'], sswing: ['sswing_1', 'sswing_2', 'sswing_3'], hswing: ['hswing_1', 'hswing_2', 'hswing_3'], slice: ['slice_1', 'slice_2', 'slice_3'],
   ringbell: ['ringbell'], flashbulb: ['flashbulb'], ringwhistle: ['ringwhistle'], heaven: ['heaven'], olympus: ['olympus'],
@@ -22,6 +24,8 @@ const FILES = {
   goblet: ['goblet'],
   tavern: ['tavern'],
   fist: ['fist'],
+  v_hurt: ['v_hurt_1', 'v_hurt_2', 'v_hurt_3'], v_heavy: ['v_heavy_1', 'v_heavy_2', 'v_heavy_3'], v_effort: ['v_effort_1', 'v_effort_2', 'v_effort_3'], v_gasp: ['v_gasp_1', 'v_gasp_2', 'v_gasp_3'], v_die: ['v_die_1', 'v_die_2'],
+  cloth: ['cloth_1', 'cloth_2', 'cloth_3'], mail: ['mail_1', 'mail_2'], tear: ['tear_1', 'tear_2'], kick: ['kick_1', 'kick_2', 'kick_3'], sandthrow: ['sandthrow_1', 'sandthrow_2'], heart: ['heart'],
   jeer: ['jeer'],
   acclaim: ['acclaim'],
   exhale: ['exhale'],
@@ -40,8 +44,8 @@ const FILES = {
 const LOOPS = { crowd: 'amb_stadium', fire: 'amb_fire', wind: 'amb_wind', mountain: 'amb_mountain', bigfire: 'amb_bigfire', trees: 'amb_trees', crickets: 'amb_crickets', rain: 'amb_rain', burn: 'amb_burn' };
 
 export const SFX = (() => {
-  let ac = null, master, sfx, mus, verb, muted = false, buf = {}, loops = {}, loaded = false;
-  let musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {}, cfg = { loops: { crowd: 0.5, wind: 0.1, fire: 0.08 }, step: 'step', swing: 'swing', clash: 'clash', crowdRate: 1, music: 'rome' }, loopSrc = {}, loopMute = false, burnL = [0, 0];
+  let ac = null, master, amb, tone, side = 0, dimK = 0, dazeT = 0, sfx, mus, verb, muted = false, buf = {}, loops = {}, loaded = false;
+  let score = null, musicOn = false, nextBeat = 0, beat = 0, intensity = 0, lastPlay = {}, cfg = { loops: { crowd: 0.5, wind: 0.1, fire: 0.08 }, step: 'step', swing: 'swing', clash: 'clash', crowdRate: 1, music: 'rome' }, loopSrc = {}, loopMute = false, burnL = [0, 0];
   async function load(name, ext) {
     try { const r = await fetch(`sfx/${name}.${ext}`); if (!r.ok) throw 0; buf[name] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* yedek sentez kullanılır */ }
   }
@@ -49,9 +53,11 @@ export const SFX = (() => {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination);
-    master = ac.createGain(); master.gain.value = 0.85; master.connect(comp);
+    master = ac.createGain(); master.gain.value = 0.85; tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 20000; master.connect(tone); tone.connect(comp);
+    amb = ac.createGain(); amb.connect(master);                                    // müzik ve ortam: ağır darbede kısılır (duck)
     sfx = ac.createGain(); sfx.connect(master);
-    mus = ac.createGain(); mus.gain.value = 0; mus.connect(master);
+    mus = ac.createGain(); mus.gain.value = 0; mus.connect(amb);
+    score = makeScore(ac, comp); score.mute(muted); score.tune(cfg.music); score.run(musicOn);      // diyarın canlı müziği: js/score.js. Alttaki davul deseni yalnız dosyalar yüklenemezse çalar
     // taş arena yankısı
     const conv = ac.createConvolver(), len = ac.sampleRate * 1.8, ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
@@ -65,7 +71,7 @@ export const SFX = (() => {
     for (const [k, n] of Object.entries(LOOPS)) {
       if (!buf[n]) continue;
       const s = ac.createBufferSource(); s.buffer = buf[n]; s.loop = true;
-      const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(master); s.start();
+      const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(amb); s.start();
       loops[k] = g; loopSrc[k] = s;
     }
     applyLoops();
@@ -73,14 +79,20 @@ export const SFX = (() => {
   let wx = {};
   function applyLoops() { for (const k in loops) if (k !== 'burn') setLoop(k, loopMute ? 0 : Math.max(cfg.loops[k] || 0, wx[k] || 0), 0.8); if (loopSrc.crowd) loopSrc.crowd.playbackRate.value = cfg.crowdRate; }
   function setLoop(k, v, tc = 0.4) { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, tc); }
+  // Işın kılıcı diyarında hiçbir çelik sesi çıkmaz: oyunun her yerinden gelen metal/kesik istekleri burada karşılığına çevrilir
+  // (null = hiç çalma). Tahta, taş, düşme ve seyirci sesleri aynen kalır.
+  const ENERGY = { swing: 'e_swing', blade: 'e_swing', sswing: 'e_swing', whoosh: 'e_heavy', hswing: 'e_heavy', plasmaswing: 'e_swing', clash: 'e_clash', plasmaclash: 'e_clash', metalhit: 'e_clash', block: 'e_clash', g_dent: 'e_clash', chain: null, ring: null, mail: null, tear: null,
+    slice: 'e_burn', cut: 'e_burn', plasmaburn: 'e_burn', g_stab: 'e_burn', crit: 'e_burn', draw: 'e_on', ui_draw: 'ui_draw' };
   // tek atım: varyantlardan rastgele, hafif pitch/ses farkı (tekrar hissini kırar)
   function play(key, { vol = 1, rate = 1, jitter = 0.06, delay = 0, out = sfx, verbOnly = false } = {}) {
     if (!ac || muted) return false;
+    if (/plasma/.test(cfg.clash) && key in ENERGY) { key = ENERGY[key]; if (!key) return true; if (cfg.music === 'cyber') rate *= 1.22; }
     const now = ac.currentTime; if (lastPlay[key] && now - lastPlay[key] < 0.03) return true; lastPlay[key] = now;
     const name = pick(FILES[key] || [key]), b = buf[name]; if (!b) return false;
     const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate * rnd(1 - jitter, 1 + jitter);
     const g = ac.createGain(); g.gain.value = vol * rnd(0.88, 1);
-    s.connect(g); g.connect(out); s.start(now + delay);
+    s.connect(g); if (side && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = side; g.connect(p); p.connect(out); } else g.connect(out);
+    s.start(now + delay);
     return true;
   }
   // yedek sentez (dosya yoksa)
@@ -103,7 +115,7 @@ export const SFX = (() => {
     teuton: [96, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1], [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 0.7, 1.6, 'chain'],          // yürüyüş marşı
   };
   function schedule() {
-    if (!ac || !musicOn || muted || !buf.timpani) return;
+    if (!ac || !musicOn || muted || !buf.timpani || score.has(cfg.music)) return;
     const [bpm, K, T, A, kr, tr, acc] = STYLES[cfg.music] || STYLES.rome, spb = 60 / bpm / 4;
     if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
     while (nextBeat < ac.currentTime + 0.2) {
@@ -120,9 +132,9 @@ export const SFX = (() => {
     s.connect(g); g.connect(mus); s.start(ac.currentTime + dt); s.stop(ac.currentTime + dt + 0.7 / rate);
   }
   return {
-    init, play, setLoop,
+    init, play, setLoop, has: k => k in FILES,
     pulse() {
-      const quarter = 60 / STYLES.ottoman[0];
+      const quarter = 60 / STYLES.ottoman[0], live = musicOn && !muted ? score?.phase(quarter) : null; if (live != null) return live;
       const offset = ac && musicOn && !muted && nextBeat ? ac.currentTime-nextBeat+beat*quarter/4 : performance.now()/1000;
       return Math.abs(offset - Math.round(offset/quarter)*quarter);
     },
@@ -130,12 +142,24 @@ export const SFX = (() => {
       const bar = hits => Array.from({length:16},(_,i)=>hits.includes(i));
       STYLES[id]=[bpm,bar(k),bar(t),bar(a),kr,tr,acc];
     },
+    // sesin geldiği yan: -1 sol, 1 sağ. FE.pan her dövüşçünün adımından önce verir
+    from(v) { side = Math.abs(v) < .04 ? 0 : v; },
+    duck(v, t) { if (!ac) return; const n = ac.currentTime; amb.gain.cancelScheduledValues(n); amb.gain.setTargetAtTime(v, n, .012); amb.gain.setTargetAtTime(1, n + t, .22); score.duck(v, t); },
+    // dünya boğuklaşır: daze kısa süreli, dim can azaldıkça sürekli (0..1)
+    daze(t) { if (!ac) return; score.daze(t); const n = ac.currentTime; dazeT = n + t; tone.frequency.cancelScheduledValues(n); tone.frequency.setTargetAtTime(620, n, .015); tone.frequency.setTargetAtTime(20000 * .16 ** dimK, n + t, .28); },
+    dim(k) { if (!ac || Math.abs(k - dimK) < .04 && !(k === 0 && dimK)) return; dimK = k; score.dim(k); if (ac.currentTime > dazeT) tone.frequency.setTargetAtTime(20000 * .16 ** k, ac.currentTime, .5); },
     get ready() { return loaded; },
     ready() { return !!ac && ac.state === 'running'; },
-    toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); } return muted; },
-    music(on) { musicOn = on; if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
+    toggle() { muted = !muted; if (ac) { master.gain.setTargetAtTime(muted ? 0 : 0.85, ac.currentTime, 0.05); score.mute(muted); } return muted; },
+    hush(k) { if (ac) sfx.gain.setTargetAtTime(k, ac.currentTime, .15); },          // menünün arkasındaki dövüş kısık duyulur
+    // her karede: hararet katmanları açar. Menüde ve diyar seçiminde sakin ezgi kısık çalar
+    mood(g, a, b, menu) { if (menu && !musicOn) this.music(true); if (score) score.mood(menu ? .2 : g.paused ? .05 : heatOf(g, a, b), menu ? .5 : g.paused ? .45 : 1); },
+    finale() { score?.finale(); },
+    scored: ids => ids.every(k => k in TRACKS), score: () => score,
+    musicVolume, setMusicVolume(v) { saveVolume(v); score?.setVolume(v); },
+    music(on) { musicOn = on; score?.run(on); if (ac) mus.gain.setTargetAtTime(on && !muted ? 0.9 : 0, ac.currentTime, 0.6); },
     setIntensity(v) { intensity = v; if (!loopMute) setLoop('crowd', (cfg.loops.crowd || 0) * (0.9 + v * 1.1), 0.8); },
-    setLevel(c) { cfg = c; wx = {}; applyLoops(); },
+    setLevel(c) { cfg = c; score?.tune(c.music); wx = {}; applyLoops(); },
     weather(o) { wx = o || {}; applyLoops(); },
     setBurn(v, i) { burnL[i] = v; const m = Math.max(burnL[0], burnL[1]); if (loops.burn && ac) loops.burn.gain.setTargetAtTime(loopMute || muted ? 0 : m * 0.6, ac.currentTime, 0.2); },
     setLoopMute(m) { loopMute = m; applyLoops(); },

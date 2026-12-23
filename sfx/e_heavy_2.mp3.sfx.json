@@ -1,0 +1,18 @@
+{
+ "file": "e_heavy_2.mp3",
+ "sha256": "f96d83ea8e7179363b2ebdf2c74d91269ff0b398cc01471dde92740f4e0df8fe",
+ "source": {
+  "type": "generated",
+  "licence": "own",
+  "library": "earshot",
+  "title": "energy blade: laser/beam, zap/laser, water/sizzle, land/soft + synth hum",
+  "author": "",
+  "url": "",
+  "date": "2026-12-21",
+  "ai_generated": false
+ },
+ "processing": [
+  "tools/energy_synth.py"
+ ],
+ "parents": []
+}

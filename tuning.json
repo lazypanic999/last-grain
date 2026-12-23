@@ -3,14 +3,14 @@
   "values": [
     {
       "id": "hitstopLightMs",
-      "value": 65,
+      "value": 78,
       "min": 0,
       "max": 140,
       "label": "Hafif vuruş donması (ms)"
     },
     {
       "id": "hitstopHeavyMs",
-      "value": 115,
+      "value": 145,
       "min": 0,
       "max": 220,
       "label": "Ağır vuruş donması (ms)"
@@ -24,14 +24,14 @@
     },
     {
       "id": "hitstopKoMs",
-      "value": 170,
+      "value": 220,
       "min": 0,
       "max": 400,
       "label": "Nakavt donması (ms)"
     },
     {
       "id": "shakeMax",
-      "value": 11,
+      "value": 13,
       "min": 0,
       "max": 24,
       "label": "En büyük ekran sarsıntısı (px)"
@@ -45,7 +45,7 @@
     },
     {
       "id": "kick",
-      "value": 5,
+      "value": 7,
       "min": 0,
       "max": 12,
       "label": "Vuruş yönüne tepme (px)"
@@ -59,7 +59,7 @@
     },
     {
       "id": "animFps",
-      "value": 15,
+      "value": 30,
       "min": 8,
       "max": 60,
       "label": "Karakter animasyon kare hızı"
@@ -94,9 +94,9 @@
     },
     {
       "id": "bufferMs",
-      "value": 110,
+      "value": 190,
       "min": 16,
-      "max": 80,
+      "max": 260,
       "label": "Girdi tamponu (ms)"
     },
     {
@@ -168,6 +168,41 @@
       "min": 30,
       "max": 120,
       "label": "Savma süresi (ms)"
+    },
+    {
+      "id": "dmgScale",
+      "value": 0.38,
+      "min": 0.3,
+      "max": 1.5,
+      "label": "Hasar çarpanı (düşük = uzun maç)"
+    },
+    {
+      "id": "blood",
+      "value": 1.4,
+      "min": 0,
+      "max": 3,
+      "label": "Kan miktarı"
+    },
+    {
+      "id": "heavySlow",
+      "value": 0.5,
+      "min": 0.2,
+      "max": 1,
+      "label": "Ağır vuruş sonrası ağır çekim hızı"
+    },
+    {
+      "id": "heavySlowFrames",
+      "value": 8,
+      "min": 0,
+      "max": 30,
+      "label": "Ağır çekim süresi (kare)"
+    },
+    {
+      "id": "zoomPunch",
+      "value": 0.06,
+      "min": 0,
+      "max": 0.2,
+      "label": "Ağır vuruşta kamera yakınlaşması"
     }
   ]
 }
